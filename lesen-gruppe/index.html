@@ -130,19 +130,20 @@ const PROFIZ=/(genau|gruendlich|intensiv).*(ueberflieg|nur kurz|grob|quer)|(uebe
 const VERB=/ (weil|denn|deshalb|dadurch|damit|fuehrt|haengt|bedeutet|daher|also|dann|sonst|wenn|obwohl|aber) |→|->/;
 const PRAXIS=/praxis|kita|ogs|praktikum|wohngruppe|einrichtung|in meiner|bei uns|bei mir|zum beispiel|z b |beispiel|verein|klasse/;
 const NEG=/ nicht | kein| nie | ohne /;
-function minLv(t){return CFG.stufe>=4?(t.pflicht||2):1}
+const ST=t=>t.stufe||CFG.stufe;
+function minLv(t){return ST(t)>=4?(t.pflicht||2):1}
 const g=(t,n)=>{S[t]=S[t]||{};return S[t][n]||(S[t][n]={})};
 
+const HINT={2:'Wähle für jeden Abschnitt deine Stufe. Ampel rot → Einstieg, gelb → Sicher, grün → Profi. Bei jedem Schritt gibt es einen Tipp, falls du nicht weiterkommst.',
+ 3:'Du wählst deine Stufe selbst. Hilfen gibt es nur noch, wenn du sie ausdrücklich aufklappst. Versuch es zuerst ohne.',
+ 4:'<b>Hier startest du mindestens auf der Stufe Sicher.</b> Hilfen gibt es keine mehr. Ein Abschnitt gilt erst als geschafft, wenn deine Rückmeldung die verlangte Stufe zeigt.'};
 function intro(){
- const s=CFG.stufe;let h='<h3>So arbeitest du</h3>';
- h+='<p>Der Text liegt in OneNote oder auf Papier vor dir. Öffne hier den Abschnitt, den du gerade liest, und geh die Schritte durch.</p>';
- if(s===2)h+='<p>Wähle für jeden Abschnitt deine Stufe. Ampel rot → Einstieg, gelb → Sicher, grün → Profi. Bei jedem Schritt gibt es einen Tipp, falls du nicht weiterkommst.</p>';
- if(s===3)h+='<p>Du wählst deine Stufe selbst. Hilfen gibt es nur noch, wenn du sie ausdrücklich aufklappst. Versuch es zuerst ohne.</p>';
- if(s===4)h+='<p><b>Ab jetzt startest du mindestens auf der Stufe Sicher.</b>'+(CFG.texts.some(t=>t.pflicht===3)?' Bei '+CFG.texts.filter(t=>t.pflicht===3).map(t=>esc(t.name.split(':')[0])).join(' und ')+' ist Profi Pflicht.':'')+' Hilfen gibt es keine mehr. Ein Abschnitt gilt erst als geschafft, wenn deine Rückmeldung die verlangte Stufe zeigt.</p>';
+ let h='<h3>So arbeitest du</h3><p>Der Text liegt in OneNote oder auf Papier vor dir. Öffne hier den Abschnitt, den du gerade liest, und geh die Schritte durch.</p>';
+ const sts=[...new Set(CFG.texts.map(ST))];if(sts.length===1)h+='<p>'+HINT[sts[0]]+'</p>';else h+='<p>Die Hilfen werden von Text zu Text weniger. Was gilt, steht über jedem Text.</p>';
  document.getElementById('intro').innerHTML=h;
 }
-function stepHelp(a,d,step){
- if(CFG.stufe!==2)return '';const l=d.lv||0;if(!l)return '';
+function stepHelp(t,a,d,step){
+ if(ST(t)!==2)return '';const l=d.lv||0;if(!l)return '';
  const T={
   ziel:['Schreib auf, was du nach dem Abschnitt erklären können willst. Beginne mit „Ich will erklären können, …“.','Nenne genau, was du erklären willst, z. B. ein Fachbegriff oder einen Unterschied.','Lege fest, welchen Teil du genau liest und welchen du nur überfliegst.'],
   frage:['Übernimm die vorgegebene Frage und schreib sie an den Rand.','Nimm einen Frage-Starter und mach eine eigene Frage daraus, die den Kern des Abschnitts trifft.','Verbinde den Abschnitt in deiner Frage mit einem anderen Abschnitt, Text oder Thema (z. B. Beobachtung, Praxisstelle).'],
@@ -154,7 +155,8 @@ function render(){
  intro();let h='';
  for(const t of CFG.texts){
   h+=`<h2>${esc(t.name)}</h2>`;
-  if(CFG.stufe===3){const sf=(S[t.id]||{}).stopp||'';h+=`<div class="card"><label><b>Deine eigene Stopp-Frage für diesen Text</b><br><span class="mut">Welche Frage stellst du dir beim Stopp-Signal? Zum Beispiel zu deinem Ziel, deiner Technik oder was du dann anders machst.</span><input type="text" data-t="${t.id}" data-stopp value="${esc(sf)}"></label></div>`}
+  if([...new Set(CFG.texts.map(ST))].length>1)h+=`<p class="help">${HINT[ST(t)]}${t.pflicht===3?' <b>Bei diesem Text ist Profi Pflicht.</b>':''}</p>`;
+  if(ST(t)===3){const sf=(S[t.id]||{}).stopp||'';h+=`<div class="card"><label><b>Deine eigene Stopp-Frage für diesen Text</b><br><span class="mut">Welche Frage stellst du dir beim Stopp-Signal? Zum Beispiel zu deinem Ziel, deiner Technik oder was du dann anders machst.</span><input type="text" data-t="${t.id}" data-stopp value="${esc(sf)}"></label></div>`}
   for(const a of t.sec){
    const d=g(t.id,a.n);const ml=minLv(t);if(d.lv&&d.lv<ml)d.lv=0;
    const done=d.res!==undefined&&d.lv?((d.ok??d.res>=ml)?'<span class="ok">✓ '+LV[d.res]+'</span>':'<span class="mut">'+LV[d.res]+'</span>'):'';
@@ -162,19 +164,19 @@ function render(){
    h+=`<div class="row" role="group" aria-label="Stufe wählen"><b>Deine Stufe:</b> ${[1,2,3].map(l=>`<button class="lvl" data-lv="${l}" aria-pressed="${d.lv===l}" ${l<ml?'disabled title="Ab jetzt mindestens '+LV[ml]+'"':''}>${LV[l]}</button>`).join('')}</div>`;
    if(ml>1)h+=`<p class="mut">Hier ist mindestens <b>${LV[ml]}</b> verlangt.</p>`;
    if(!d.lv){h+=`<p class="mut">Wähle zuerst deine Stufe.</p></div></details>`;continue}
-   h+=`<div class="step"><span class="sn">1</span><b>Ziel setzen:</b> Was willst du nach diesem Abschnitt erklären können?<input type="text" data-f="ziel" value="${esc(d.ziel)}">${stepHelp(a,d,'ziel')}</div>`;
+   h+=`<div class="step"><span class="sn">1</span><b>Ziel setzen:</b> Was willst du nach diesem Abschnitt erklären können?<input type="text" data-f="ziel" value="${esc(d.ziel)}">${stepHelp(t,a,d,'ziel')}</div>`;
    h+=`<div class="step"><span class="sn">2</span><b>Ganz lesen</b>, ohne zu markieren.</div>`;
    let fh='';
-   if(CFG.stufe===2&&d.lv===1)fh=`<div class="row"><span class="mut">Vorgegebene Frage:</span> <button class="chip" data-given>${esc(a.q)}</button></div>`;
-   if(CFG.stufe===2&&d.lv>=2)fh=`<div class="row"><span class="mut">Frage-Starter:</span> ${['Woran erkennt man …?','Warum …?','Was ist der Unterschied zwischen … und …?','Was folgt daraus für …?'].map(x=>`<button class="chip" data-start="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
-   if(CFG.stufe===3)fh=`<details class="tip"><summary>Ich komme nicht weiter</summary><div class="help">Frage-Starter: Woran erkennt man …? · Warum …? · Was ist der Unterschied zwischen … und …? · Was folgt daraus für …?</div></details>`;
-   h+=`<div class="step"><span class="sn">3</span><b>Frage am Rand:</b> Schreib deine Frage an den Rand und hier hinein.${fh}<input type="text" data-f="frage" value="${esc(d.frage)}">${stepHelp(a,d,'frage')}</div>`;
-   h+=`<div class="step"><span class="sn">4</span><b>Noch einmal lesen und markieren.</b><label>Was hast du markiert? Schreib es ab.<textarea data-f="mark">${esc(d.mark)}</textarea></label><label>Deine Randnotiz: Wie hängt das zusammen?<textarea data-f="rand">${esc(d.rand)}</textarea></label>${stepHelp(a,d,'mark')}</div>`;
+   if(ST(t)===2&&d.lv===1)fh=`<div class="row"><span class="mut">Vorgegebene Frage:</span> <button class="chip" data-given>${esc(a.q)}</button></div>`;
+   if(ST(t)===2&&d.lv>=2)fh=`<div class="row"><span class="mut">Frage-Starter:</span> ${['Woran erkennt man …?','Warum …?','Was ist der Unterschied zwischen … und …?','Was folgt daraus für …?'].map(x=>`<button class="chip" data-start="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+   if(ST(t)===3)fh=`<details class="tip"><summary>Ich komme nicht weiter</summary><div class="help">Frage-Starter: Woran erkennt man …? · Warum …? · Was ist der Unterschied zwischen … und …? · Was folgt daraus für …?</div></details>`;
+   h+=`<div class="step"><span class="sn">3</span><b>Frage am Rand:</b> Schreib deine Frage an den Rand und hier hinein.${fh}<input type="text" data-f="frage" value="${esc(d.frage)}">${stepHelp(t,a,d,'frage')}</div>`;
+   h+=`<div class="step"><span class="sn">4</span><b>Noch einmal lesen und markieren.</b><label>Was hast du markiert? Schreib es ab.<textarea data-f="mark">${esc(d.mark)}</textarea></label><label>Deine Randnotiz: Wie hängt das zusammen?<textarea data-f="rand">${esc(d.rand)}</textarea></label>${stepHelp(t,a,d,'mark')}</div>`;
    const C=['Meine Markierung beantwortet meine Frage.','Ich habe die Fachbegriffe richtig verstanden.','Ich kann die Antwort in eigenen Worten sagen.'];
    h+=`<div class="step"><span class="sn">5</span><b>Prüfen und nachbessern.</b>${C.map((c,i)=>`<label class="ck"><input type="checkbox" data-ck="${i}" ${(d.ck||[])[i]?'checked':''}> ${c}</label>`).join('')}
    <label>Was hast du beim Prüfen falsch oder vergessen gefunden? Wie hast du nachgebessert?<textarea data-f="fehler">${esc(d.fehler)}</textarea></label>
    <label>Deck den Text ab: Erkläre die Antwort auf deine Frage in eigenen Worten, wenn du kannst mit einem Beispiel aus deiner Praxisstelle.<textarea data-f="erkl">${esc(d.erkl)}</textarea></label>
-   <label class="ck"><input type="checkbox" data-ohne ${d.ohne?'checked':''}> Ich habe beim Erklären nicht in den Text geschaut.</label>${stepHelp(a,d,'pruef')}</div>`;
+   <label class="ck"><input type="checkbox" data-ohne ${d.ohne?'checked':''}> Ich habe beim Erklären nicht in den Text geschaut.</label>${stepHelp(t,a,d,'pruef')}</div>`;
    h+=`<div class="row" style="margin-top:10px"><button data-fb>${d.res?'Rückmeldung aktualisieren':'Rückmeldung'}</button></div><div class="fb" id="fb_${t.id}_${a.n}" aria-live="polite">${d.res?feedback(t,a,d):''}</div>`;
    h+=`</div></details>`;
   }
@@ -225,21 +227,21 @@ function feedback(t,a,d){
  let inh='';
  const misc=(a.mis||[]).filter(([re])=>(all3.toLowerCase().split(/[.!?;\n]+/)).some(se=>new RegExp(re).test(norm(se)))).map(x=>x[1]);
  if(misc.length&&p>=2){p=1;rows[3]=['Prüfen',1,'Deine Erklärung enthält noch einen inhaltlichen Fehler.']}
- const res2=Math.min(...rows.map(r=>r[1]));d.res=res2;const okAll=res2>=ml&&(CFG.stufe<4||got.length>=need(a));d.ok=okAll;const res=res2;
+ const res2=Math.min(...rows.map(r=>r[1]));d.res=res2;const okAll=res2>=ml&&(ST(t)<4||got.length>=need(a));d.ok=okAll;const res=res2;
  if(got.length)inh+=`<p><b>Gut:</b> Du nennst ${got.map(esc).join(', ')}.</p>`;
  if(miss.length){
-  if(CFG.stufe===2)inh+=`<p><b>Noch nicht dabei:</b> ${miss.map(esc).join(', ')}. Such dazu die Stelle im Abschnitt.</p>`;
-  else if(CFG.stufe===3)inh+=`<p><b>Es fehlen noch ${miss.length} wichtige Punkte.</b> Such sie zuerst selbst im Abschnitt.</p><details class="tip"><summary>Welche Punkte?</summary><div class="help">${miss.map(esc).join(', ')}</div></details>`;
+  if(ST(t)===2)inh+=`<p><b>Noch nicht dabei:</b> ${miss.map(esc).join(', ')}. Such dazu die Stelle im Abschnitt.</p>`;
+  else if(ST(t)===3)inh+=`<p><b>Es fehlen noch ${miss.length} wichtige Punkte.</b> Such sie zuerst selbst im Abschnitt.</p><details class="tip"><summary>Welche Punkte?</summary><div class="help">${miss.map(esc).join(', ')}</div></details>`;
   else inh+=`<p><b>Es fehlen noch ${miss.length} wichtige Punkte.</b> Such sie im Abschnitt.</p>`;
  }
  misc.forEach(x=>inh+=`<p class="no">Achtung: ${esc(x)}</p>`);
  const lvTip=misc.length?['Inhalt','Korrigiere zuerst den inhaltlichen Fehler unten und prüfe die Stelle im Text.']:(res2>=ml&&!okAll)?['Inhalt','Such die fehlenden Punkte im Abschnitt und ergänze sie in deiner Erklärung.']:tips.find(x=>rows.find(r=>r[0].startsWith(x[0]))&&rows.find(r=>r[0].startsWith(x[0]))[1]===res)||tips[0];
  let head;
- if(okAll)head=`<p><b>Deine Stufe in diesem Abschnitt: ${LV[res]}</b>${CFG.stufe===4?' <span class="ok">✓ geschafft</span>':''}${d.lv>res?' (gewählt hattest du '+LV[d.lv]+')':''}</p>`;
+ if(okAll)head=`<p><b>Deine Stufe in diesem Abschnitt: ${LV[res]}</b>${ST(t)===4?' <span class="ok">✓ geschafft</span>':''}${d.lv>res?' (gewählt hattest du '+LV[d.lv]+')':''}</p>`;
  else head=`<p><b>Deine Stufe in diesem Abschnitt: ${LV[res]}</b> <span class="no">Noch nicht geschafft: ${res<ml?'verlangt ist '+LV[ml]+'.':'Es fehlen noch wichtige Punkte (mindestens '+need(a)+' nötig).'}</span> Bessere nach und hol dir die Rückmeldung noch einmal.</p>`;
  let tb='<table><tr><th>Kriterium</th><th>Stufe</th><th>Warum</th></tr>'+rows.map(r=>`<tr><td>${r[0]}</td><td class="lv">${LV[r[1]]}</td><td>${esc(r[2])}</td></tr>`).join('')+'</table>';
  const next=lvTip?`<div class="help warn"><b>Dein nächster Schritt:</b> ${esc(lvTip[1])}</div>`:'<div class="help">Du hast überall Profi erreicht. Weiter mit dem nächsten Abschnitt.</div>';
- const stopp=CFG.stufe===2?`<label><b>Stopp-Karte:</b> Was machst du im nächsten Abschnitt anders?<input type="text" data-f="stopp" value="${esc(d.stopp)}"></label>`:'';
+ const stopp=ST(t)===2?`<label><b>Stopp-Karte:</b> Was machst du im nächsten Abschnitt anders?<input type="text" data-f="stopp" value="${esc(d.stopp)}"></label>`:'';
  return head+next+tb+inh+stopp;
 }
 const app=document.getElementById('app');
