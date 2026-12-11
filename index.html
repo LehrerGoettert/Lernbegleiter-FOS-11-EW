@@ -68,7 +68,7 @@ a.btn{display:inline-block;background:var(--pe);color:var(--card);text-decoratio
 <header>
 <h1>SRL-Begleiter</h1>
 <div>FOS 11 · Erziehungswissenschaften · Beobachtung – Gruppe – Erziehung</div>
-<div class="who"><label for="nm">Ihr Name</label><input id="nm" autocomplete="off" placeholder="Vorname N."></div>
+<div class="who"><label for="nm">Dein Name</label><input id="nm" autocomplete="off" placeholder="Vorname N."></div>
 <nav id="nav">
 <a href="#pass">Strategie-Pass</a><a href="#ampel">Lernbegleiter</a><a href="#abruf">Abruf-Training</a><a href="#erklaeren">Erklären</a><a href="#abgabe">Abgabe</a><a href="#lehrkraft">Lehrkraft</a><a href="https://lehrergoettert.github.io/Lernbegleiter-FOS-11-EW/text14/">Text 14 üben ↗</a>
 </nav>
@@ -76,9 +76,11 @@ a.btn{display:inline-block;background:var(--pe);color:var(--card);text-decoratio
 <main>
 <section id="v-pass">
 <h2>Strategie-Pass</h2>
+<div class="card" style="border-left:4px solid #7FA7C9"><b>Worum geht es?</b> In allen drei Reihen lernst du nicht nur Stoff, sondern auch, dein Lernen selbst zu steuern: <b>planen</b> (Was will ich können, wie gehe ich vor?), <b>überwachen</b> (Klappt meine Technik gerade?) und <b>bewerten</b> (Was hat geklappt, was mache ich nächstes Mal anders?). Hier schätzt du ein, wie gut du eine Lerntechnik schon kannst. Die Hilfen werden über die Reihen weniger, bis du die Techniken allein nutzt.</div>
 <div class="card"><h3 style="margin-top:0">Übungsseite: Lesen mit Fragen an Text 14</h3><p style="margin:0 0 10px">Für jeden Abschnitt von Text 14: Stufe wählen, passende Hilfe bekommen, Foto der Markierung auswerten lassen und eine Rückmeldung nach der Einschätzungstabelle erhalten.</p><a class="btn" href="https://lehrergoettert.github.io/Lernbegleiter-FOS-11-EW/text14/">Übungsseite öffnen</a></div>
 <div class="card">
 <div class="row"><label style="flex:1">Doppelstunde<select id="pDs"></select></label><label style="flex:1">Technik<select id="pT"></select></label></div>
+<div class="flash" id="pWhy" style="display:block"></div>
 <h3>Einschätzungstabelle – tippe für jedes Kriterium die Stufe an, die erfüllt ist</h3>
 <div class="scroll"><table id="rub"></table></div>
 <div class="flash" id="pStufe"></div>
@@ -103,7 +105,7 @@ a.btn{display:inline-block;background:var(--pe);color:var(--card);text-decoratio
 
 <section id="v-abruf">
 <h2>Abruf-Training</h2>
-<p class="mut">Erst aus dem Kopf antworten, dann die Lösung ansehen und ehrlich bewerten. Fragen, die du nicht wusstest, kommen öfter. Fragen aus früheren Reihen werden immer mit gemischt.</p>
+<p class="mut"><b>Warum?</b> Wer sich erinnern muss, behält mehr als beim Wiederlesen, und du siehst selbst, was dir noch fehlt.<br>Erst aus dem Kopf antworten, dann die Lösung ansehen und ehrlich bewerten. Fragen, die du nicht wusstest, kommen öfter. Fragen aus früheren Reihen werden immer mit gemischt.</p>
 <div class="row" style="margin-bottom:12px"><div class="seg" id="qsecs"></div></div>
 <div class="card" id="qcard"></div>
 <div class="card" id="qstat"></div>
@@ -113,7 +115,7 @@ a.btn{display:inline-block;background:var(--pe);color:var(--card);text-decoratio
 <h2>Erklären</h2>
 <div class="card">
 <label>Begriff<select id="eT"></select></label>
-<p class="mut">Schreib eine Erklärung mit drei Teilen: Was bedeutet der Begriff? Ein eigenes Beispiel. Womit hängt er zusammen?</p>
+<p class="mut"><b>Warum?</b> Beim Erklären merkst du, ob du etwas wirklich verstanden hast oder es nur wiedererkennst.<br>Schreib eine Erklärung mit drei Teilen: Was bedeutet der Begriff? Ein eigenes Beispiel. Womit hängt er zusammen?</p>
 <textarea id="eTx" placeholder="Meine Erklärung …"></textarea>
 <h3>Selbstcheck</h3>
 <div id="eChk"></div>
@@ -172,7 +174,13 @@ $('pDs').innerHTML=DS.map(d=>`<option>${d}</option>`).join('');
 $('pT').innerHTML=Object.entries(D.rub).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('');
 $('pDs').onchange=()=>{const t=(PASS.find(x=>x[0]===$('pDs').value)||[])[1];if(t){$('pT').value=t;drawRub()}};
 let pick={};
-function drawRub(){const r=D.rub[$('pT').value];pick={};
+const WHY={T1:["Du stellst vor dem Lesen eine Frage, markierst nur die Antwort und prüfst danach ohne Text.","Die Frage lenkt deine Aufmerksamkeit, das Prüfen zeigt dir selbst, ob du verstanden hast."],
+T2:["Du trennst beim Beobachten, was du siehst, von dem, was du denkst.","So findest du deine eigenen Beobachtungsfehler, bevor jemand anderes sie findet."],
+T3:["Du antwortest erst ohne Heft und korrigierst dann selbst.","Abrufen festigt Wissen stärker als Wiederlesen, und jede Lücke zeigt dir, was du noch lernen musst."],
+T4:["Du erklärst einen Begriff mit eigenem Beispiel und einer Verknüpfung.","Beim Erklären merkst du, ob du etwas wirklich verstanden hast."],
+T5:["Du planst, was du wann lernst, und prüfst danach, was geklappt hat.","So steuerst du dein Lernen selbst, statt erst vor der Klausur zu merken, was fehlt."],
+T6:["Du verbindest Begriffe mit beschrifteten Pfeilen und baust Brücken zu früheren Themen.","Was du mit anderem verbindest, behältst du besser und kannst es besser erklären."]};
+function drawRub(){const r=D.rub[$('pT').value];pick={};const w=WHY[$('pT').value];if(w)$('pWhy').innerHTML='<b>Was tust du?</b> '+esc(w[0])+'<br><b>Warum?</b> '+esc(w[1]);
  $('rub').innerHTML='<tr><th>Kriterium</th><th>Einstieg</th><th>Sicher</th><th>Profi</th></tr>'+r.rows.map((row,i)=>`<tr><th>${esc(row[0])}</th>${row.slice(1).map((c,j)=>c==='–'?'<td>–</td>':`<td class="pick" tabindex="0" data-i="${i}" data-j="${j}">${esc(c)}</td>`).join('')}</tr>`).join('');stufe()}
 function stufe(){const r=D.rub[$('pT').value];const n=r.rows.length;const got=Object.keys(pick).length;
  document.querySelectorAll('#rub td.pick').forEach(td=>td.classList.toggle('sel',pick[td.dataset.i]===+td.dataset.j));

@@ -135,10 +135,10 @@ function minLv(t){return ST(t)>=4?(t.pflicht||2):1}
 const g=(t,n)=>{S[t]=S[t]||{};return S[t][n]||(S[t][n]={})};
 
 const HINT={2:'Wähle für jeden Abschnitt deine Stufe. Ampel rot → Einstieg, gelb → Sicher, grün → Profi. Bei jedem Schritt gibt es einen Tipp, falls du nicht weiterkommst.',
- 3:'Du wählst deine Stufe selbst. Hilfen gibt es nur noch, wenn du sie ausdrücklich aufklappst. Versuch es zuerst ohne.',
- 4:'<b>Hier startest du mindestens auf der Stufe Sicher.</b> Hilfen gibt es keine mehr. Ein Abschnitt gilt erst als geschafft, wenn deine Rückmeldung die verlangte Stufe zeigt.'};
+ 3:'Du wählst deine Stufe selbst. Hilfen gibt es nur noch, wenn du sie ausdrücklich aufklappst. Versuch es zuerst ohne. Denn am Ende sollst du ohne Hilfe lesen können.',
+ 4:'<b>Hier startest du mindestens auf der Stufe Sicher.</b> Hilfen gibt es keine mehr. Ein Abschnitt gilt erst als geschafft, wenn deine Rückmeldung die verlangte Stufe zeigt. So zeigst du, dass du die Technik allein beherrschst.'};
 function intro(){
- let h='<h3>So arbeitest du</h3><p>Der Text liegt in OneNote oder auf Papier vor dir. Öffne hier den Abschnitt, den du gerade liest, und geh die Schritte durch.</p>';
+ let h='<h3>So arbeitest du</h3><p>Der Text liegt in OneNote oder auf Papier vor dir. Öffne hier den Abschnitt, den du gerade liest, und geh die Schritte durch.</p><p><b>Warum?</b> Die Frage vor dem Lesen lenkt deine Aufmerksamkeit. Das Prüfen ohne Text zeigt dir selbst, ob du verstanden hast. So steuerst du dein Lesen selbst, statt nur zu markieren.</p>';
  const sts=[...new Set(CFG.texts.map(ST))];if(sts.length===1)h+='<p>'+HINT[sts[0]]+'</p>';else h+='<p>Die Hilfen werden von Text zu Text weniger. Was gilt, steht über jedem Text.</p>';
  document.getElementById('intro').innerHTML=h;
 }
