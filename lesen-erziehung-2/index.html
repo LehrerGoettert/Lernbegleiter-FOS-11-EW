@@ -104,7 +104,7 @@ texts:[
 
 /* Rückmeldung ohne KI: feste Regeln nach der Einschätzungstabelle „Lesen mit Fragen“ (Ziel, Frage am Rand, Markierung, Prüfen).
    Fading über CFG.stufe: 2 = Stufe frei + Tipps + Frage-Hilfen, 3 = Stufe frei, kaum Hilfe, 4 = mindestens Sicher, keine Hilfe. */
-const LV=['noch nicht','Einstieg','Sicher','Profi'];
+const LV=['noch keine','Einstieg','Sicher','Profi'];
 const KEY='lesen_'+CFG.id;
 let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){S={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -171,7 +171,7 @@ function render(){
    <label>Was hast du beim Prüfen falsch oder vergessen gefunden? Wie hast du nachgebessert?<textarea data-f="fehler">${esc(d.fehler)}</textarea></label>
    <label>Deck den Text ab: Erkläre die Antwort auf deine Frage in eigenen Worten, wenn du kannst mit einem Beispiel aus deiner Praxisstelle.<textarea data-f="erkl">${esc(d.erkl)}</textarea></label>
    <label class="ck"><input type="checkbox" data-ohne ${d.ohne?'checked':''}> Ich habe beim Erklären nicht in den Text geschaut.</label>${stepHelp(t,a,d,'pruef')}</div>`;
-   h+=`<div class="row" style="margin-top:10px"><button data-fb>${d.res?'Rückmeldung aktualisieren':'Rückmeldung'}</button></div><div class="fb" id="fb_${t.id}_${a.n}" aria-live="polite">${d.res?feedback(t,a,d):''}</div>`;
+   h+=`<div class="row" style="margin-top:10px"><button data-fb>${d.res!=null?'Rückmeldung aktualisieren':'Rückmeldung'}</button></div><div class="fb" id="fb_${t.id}_${a.n}" aria-live="polite">${d.res!=null?feedback(t,a,d):''}</div>`;
    h+=`</div></details>`;
   }
  }
@@ -234,7 +234,7 @@ function feedback(t,a,d){
  if(okAll)head=`<p><b>Deine Stufe in diesem Abschnitt: ${LV[res]}</b>${ST(t)===4?' <span class="ok">✓ geschafft</span>':''}${d.lv>res?' (gewählt hattest du '+LV[d.lv]+')':''}</p>`;
  else head=`<p><b>Deine Stufe in diesem Abschnitt: ${LV[res]}</b> <span class="no">Noch nicht geschafft: ${res<ml?'verlangt ist '+LV[ml]+'.':'Es fehlen noch wichtige Punkte (mindestens '+need(a)+' nötig).'}</span> Bessere nach und hol dir die Rückmeldung noch einmal.</p>`;
  let tb='<table><tr><th>Kriterium</th><th>Stufe</th><th>Warum</th></tr>'+rows.map(r=>`<tr><td>${r[0]}</td><td class="lv">${LV[r[1]]}</td><td>${esc(r[2])}</td></tr>`).join('')+'</table>';
- const next=lvTip?`<div class="help warn"><b>Dein nächster Schritt:</b> ${esc(lvTip[1])}</div>`:'<div class="help">Du hast überall Profi erreicht. Weiter mit dem nächsten Abschnitt.</div>';
+ const zero=misc.length?null:rows.find(r=>r[1]===0);const nx=zero?zero[2]:lvTip?lvTip[1]:(res<3?rows.find(r=>r[1]===res)[2]:'');const next=nx?`<div class="help warn"><b>Dein nächster Schritt:</b> ${esc(nx)}</div>`:'<div class="help">Du hast überall Profi erreicht. Weiter mit dem nächsten Abschnitt.</div>';
  const stopp=ST(t)===2?`<label><b>Stopp-Karte:</b> Was machst du im nächsten Abschnitt anders?<input type="text" data-f="stopp" value="${esc(d.stopp)}"></label>`:'';
  return head+next+tb+inh+stopp;
 }
