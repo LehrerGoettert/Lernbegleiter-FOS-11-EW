@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesen mit Fragen: Erziehung, Teil 2</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7fafb,#0d1b21);--card:light-dark(#fff,#13262e);--ink:light-dark(#12262e,#e5eef1);--mut:light-dark(#4d636b,#a5b7bd);--pe:light-dark(#1f4e66,#7fb6cf);--pe2:light-dark(#dbe9ef,#1c3a47);--line:light-dark(#c9d6db,#2b4652);--y:#e8b10e;--g:light-dark(#23803c,#6fd08a);--r:light-dark(#b3261e,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif;overflow-x:clip}
+header{background:var(--pe);color:light-dark(#fff,#0d1b21);padding:22px max(5vw,16px) 18px}
+header a{color:inherit;font-weight:700}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.15;margin:0 0 6px}
+h2{font-size:20px;margin:28px 0 10px;color:var(--pe)}
+h3{font-size:16px;margin:0 0 6px}
+main{max-width:900px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 14px}
+.mut{color:var(--mut);font-size:14px}
+details.abs{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 12px}
+details.abs>summary{cursor:pointer;padding:14px 16px;font-weight:700;font-size:17px;list-style:none;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+details.abs>summary::-webkit-details-marker{display:none}
+details.abs>summary::before{content:"▸";color:var(--pe)}
+details.abs[open]>summary::before{content:"▾"}
+.inner{padding:0 16px 16px}
+.step{border-top:1px solid var(--line);padding:12px 0 4px}
+.sn{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--pe);color:light-dark(#fff,#0d1b21);font-weight:700;font-size:14px;margin-right:6px}
+input[type=text],textarea{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:100%}
+textarea{min-height:76px}
+label{display:block;margin:6px 0}
+label.ck{display:flex;gap:8px;align-items:flex-start}
+label.ck input{width:20px;height:20px;margin-top:3px;flex:none}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 14px;border-radius:9px;border:1px solid var(--pe);background:var(--pe);color:light-dark(#fff,#0d1b21);cursor:pointer}
+button.ghost{background:transparent;color:var(--pe)}
+button.chip{min-height:38px;padding:4px 10px;font-weight:600;background:transparent;color:var(--pe)}
+button.lvl{background:transparent;color:var(--pe)}
+button.lvl[aria-pressed=true]{background:var(--pe);color:light-dark(#fff,#0d1b21)}
+button[disabled]{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--pe2);font-size:14px;font-weight:700}
+.help{border-left:5px solid var(--pe);padding:10px 12px;background:var(--pe2);border-radius:8px;margin:10px 0}
+.warn{border-left-color:var(--y)}
+details.tip{margin:6px 0}
+details.tip summary{cursor:pointer;color:var(--pe);font-weight:700}
+.fb table{border-collapse:collapse;width:100%;font-size:15px;margin-top:8px}
+.fb th,.fb td{border:1px solid var(--line);padding:7px;text-align:left;vertical-align:top}
+.fb th{background:var(--pe2)}
+.lv{font-weight:700;white-space:nowrap}
+.ok{color:var(--g);font-weight:700}
+.no{color:var(--r);font-weight:700}
+.copy{font-size:14px;background:var(--pe2);padding:10px;border-radius:8px;white-space:pre-wrap}
+@media(max-width:640px){.fb table{font-size:13px}.fb th,.fb td{padding:5px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<h1>Lesen mit Fragen: Erziehung, Teil 2</h1>
+<div>FOS 11 · Erziehungswissenschaften · Text 3 und Text 4 der Reihe Erziehung</div>
+<div><a href="https://lehrergoettert.github.io/Lernbegleiter-FOS-11-EW/">← Zurück zum SRL-Begleiter</a></div>
+</header>
+<main>
+<div class="card" id="intro"></div>
+<div id="app"></div>
+<div class="card">
+<h3>Für deinen Strategie-Pass</h3>
+<p class="mut">Hier steht, welche Stufe du in jedem Abschnitt erreicht hast, mit Beleg. Kopiere es in deinen Strategie-Pass.</p>
+<button class="ghost" id="pass">Ergebnis anzeigen</button>
+<div id="passOut"></div>
+</div>
+<div class="card">
+<h3>Alles löschen</h3>
+<p class="mut">Deine Eingaben werden nur in diesem Browser gespeichert. Dieser Knopf löscht sie.</p>
+<button class="ghost" id="reset">Alle Eingaben löschen</button> <span class="mut" id="resetMsg" role="status"></span>
+</div>
+</main>
+<script>
+const CFG={id:'erziehung2',stufe:4,
+other:['beobacht','wahrnehm','gruppe','rolle','asch','schindler','muendig','emanzip','roth','kompetenz','brezinka','praxisstelle','praktikum','papierflieger','fantakuchen','chris','juli','malik','parcours'],
+texts:[
+{id:'t3',nr:3,name:'Text 3: Erziehungsstile',pflicht:2,sec:[
+ {n:1,ti:'Was ist ein Erziehungsstil?',q:'Was ist ein Erziehungsstil?',min:2,k:[
+  ['typisches Muster über längere Zeit',['typisch','muster','laengere zeit','ueber laengere']],['nicht eine einzelne Reaktion',['einzelne reaktion','nicht eine einzelne','einzeln']],['Lenkung, Mitbestimmung, Wärme',['lenk','mitbestimm','warm','waerme','kuehl']]]},
+ {n:2,ti:'Das Experiment von Lewin',q:'Wie war Lewins Experiment aufgebaut?',min:3,k:[
+  ['Lewin, Lippitt, White',['lewin','lippitt','white']],['Jungen in Freizeitclubs',['jungen','club','masken','bastel','freizeit']],['Leiter mit festgelegtem Stil, Wechsel',['festgelegt','stil wechsel','wechselten','leiter']],['Beobachter protokollierten',['beobacht','protokoll']],['Leiter verließen den Raum',['verliess','verlassen','raum','ohne leit','abwesen']]]},
+ {n:3,ti:'Die drei Stile und ihre Wirkungen',q:'Wie wirken die drei Stile auf Leistung und Stimmung?',min:4,k:[
+  ['autoritär',['autoritaer','befehl','bestimmt alles']],['demokratisch',['demokrat','beteilig']],['Laissez-faire',['laissez','greift nicht ein','gewaehr']],['Arbeitsleistung',['leistung','qualitaet','menge','originell','ergebnis']],['ohne Leitung',['ohne leitung','bricht ein','arbeitet weiter','raum verl']],['Stimmung',['stimmung','aggress','zufrieden','gereizt','streit','suendenbock']]],
+  mis:[['demokratisch.*(keine regeln|alles selbst|greift nicht ein)','Demokratisch heißt nicht „ohne Leitung“: Die Leitung gibt einen Überblick, beteiligt und unterstützt. Ohne Eingreifen ist Laissez-faire.']]},
+ {n:4,ti:'Grenzen des Modells',q:'Wo hat Lewins Modell Grenzen?',min:3,k:[
+  ['Idealtypen, Stile mischen sich',['idealtyp','mischen','gemischt','nicht immer']],['Untersuchungsbedingungen',['nur jungen','wenige gruppen','1930','usa','freizeit','uebertrag']],['eigentlich Führungsstile',['fuehrungsstil','gruppenleitung','spaeter uebertragen']],['Wärme fehlt im Modell',['waerme','zuneigung','herzlich']]]},
+ {n:5,ti:'Weiterentwicklungen',q:'Welche Stile kamen nach Lewin dazu und wie unterscheiden sie sich?',min:3,k:[
+  ['zwei Dimensionen: Lenkung und Wärme',['zwei dimension','anforderung','zuwendung','lenkung und waerme']],['autoritativ',['autoritativ','baumrind']],['permissiv',['permissiv','nachgiebig','verwoehn']],['überbehütend',['ueberbehuet','abnehm','abgenommen']],['vernachlässigend',['vernachlaess','kuemmern sich kaum']]],
+  mis:[['autoritativ.*(befehl|ohne waerme|kalt|bestimmt alles)','Autoritativ ist nicht autoritär: autoritativ heißt viel Wärme und klare, erklärte Regeln.']]}]},
+{id:'t4',nr:4,name:'Text 4: Die Säulen der Erziehung',pflicht:3,sec:[
+ {n:1,ti:'Ein Haus mit Säulen',q:'Was beschreibt das Säulen-Modell und warum braucht es alle Säulen?',min:3,k:[
+  ['Tschöpe-Scheffler, Elternkurse',['tschoepe','scheffler','elternkurs']],['fördernd und hemmend',['foerder','hemm']],['fünf, später sieben Säulen',['sieben','fuenf','=7','=5']],['Säulen tragen nur zusammen',['allein traegt','fehlt eine','instabil','zusammen','gleichgewicht','waerme ohne struktur']],['Werkzeug zur Selbstreflexion',['selbstreflexion','eigenes verhalten','eigene verhalten','gegenpol']]]},
+ {n:2,ti:'Die sieben Säulen',q:'Woran erkenne ich die sieben Säulen im Alltag?',min:5,k:[
+  ['emotionale Wärme',['waerme']],['Achtung',['achtung','respekt']],['Kooperation',['kooperation','partizip','mitreden','beteilig']],['Struktur und Grenzen',['struktur','grenz','verbindlich','rituale']],['allseitige Förderung',['foerderung','anregung','allseitig']],['Gemeinschaft',['gemeinschaft','dazugehoer']],['Spiritualität',['spiritual','sinn','staunen','gaertner']]]},
+ {n:3,ti:'Die entwicklungshemmenden Gegenpole',q:'Was sind die Gegenpole und was bewirken sie beim Kind?',min:4,k:[
+  ['Kälte oder Überhitzung',['kaelte','ueberhitz']],['Missachtung',['missacht']],['Dirigismus',['dirigis']],['Chaos',['chaos','beliebig']],['mangelnde oder einseitige Förderung',['mangelnde','ueberfoerder','ueberforder']],['Isolation',['isolation']],['Allmachtsfantasien',['allmacht']],['Folgen für das Kind',['folge','unsicher','selbstwert','angst','rueckzug']]]},
+ {n:4,ti:'Was bedeutet das für Fachkräfte?',q:'Wie nutzt eine Fachkraft die Säulen in der Praxis?',min:3,k:[
+  ['niemand erzieht fehlerfrei',['fehlerfrei','fehler','korrigier']],['Brille, kein Notenschema',['brille','notenschema','nicht bewert']],['beobachten, analysieren, planen',['beobacht','analys','plan']],['schwache Säule stärken, ohne andere zu schwächen',['schwache','staerk','ohne eine andere']]]}]}
+]};
+
+/* Rückmeldung ohne KI: feste Regeln nach der Einschätzungstabelle „Lesen mit Fragen“ (Ziel, Frage am Rand, Markierung, Prüfen).
+   Fading über CFG.stufe: 2 = Stufe frei + Tipps + Frage-Hilfen, 3 = Stufe frei, kaum Hilfe, 4 = mindestens Sicher, keine Hilfe. */
+const LV=['noch nicht','Einstieg','Sicher','Profi'];
+const KEY='lesen_'+CFG.id;
+let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){S={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>' '+(s||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9αβγω§ ]/g,' ').replace(/\s+/g,' ').trim()+' ';
+const toks=s=>norm(s).trim().split(' ').filter(Boolean);
+const words=s=>toks(s).length;
+function lev(a,b){if(Math.abs(a.length-b.length)>1)return 9;let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+/* Stamm: "=wort" = genaues Wort, mit Leerzeichen = Wortgruppe, sonst Wortanfang (ab 6 Zeichen auch 1 Tippfehler) */
+function has(text,st){const t=norm(text);if(st.startsWith('='))return t.includes(' '+st.slice(1)+' ');const s=norm(st).trim();if(s.includes(' '))return t.includes(' '+s);
+ for(const w of t.trim().split(' ')){if(w.startsWith(s))return true;if(s.length>=6&&w.length>=s.length-1&&w.slice(0,2)===s.slice(0,2)&&lev(w.slice(0,s.length),s)<=1)return true}return false}
+const hits=(a,txt)=>a.k.filter(k=>k[1].some(st=>has(txt,st)));
+const need=a=>a.min||Math.min(a.k.length,Math.max(2,Math.ceil(a.k.length/2)));
+const QW=/^ *(wer|was|wann|wo|wie|warum|weshalb|wieso|wozu|welche[rsnm]?|woran|worin|womit|wofuer|wodurch|inwiefern|weswegen) /;
+const ZIELV=/erklaer|unterscheid|nenn|beschreib|begruend|versteh|wiss|weiss|kann|koennen|einordn|vergleich|anwend|zuordn/;
+const PROFIZ=/(genau|gruendlich|intensiv).*(ueberflieg|nur kurz|grob|quer)|(ueberflieg|grob|quer|nur kurz).*(genau|gruendlich|intensiv)/;
+const VERB=/ (weil|denn|deshalb|dadurch|damit|fuehrt|haengt|bedeutet|daher|also|dann|sonst|wenn|obwohl|aber) |→|->/;
+const PRAXIS=/praxis|kita|ogs|praktikum|wohngruppe|einrichtung|in meiner|bei uns|bei mir|zum beispiel|z b |beispiel|verein|klasse/;
+const NEG=/ nicht | kein| nie | ohne /;
+function minLv(t){return CFG.stufe>=4?(t.pflicht||2):1}
+const g=(t,n)=>{S[t]=S[t]||{};return S[t][n]||(S[t][n]={})};
+
+function intro(){
+ const s=CFG.stufe;let h='<h3>So arbeitest du</h3>';
+ h+='<p>Der Text liegt in OneNote oder auf Papier vor dir. Öffne hier den Abschnitt, den du gerade liest, und geh die Schritte durch.</p>';
+ if(s===2)h+='<p>Wähle für jeden Abschnitt deine Stufe. Ampel rot → Einstieg, gelb → Sicher, grün → Profi. Bei jedem Schritt gibt es einen Tipp, falls du nicht weiterkommst.</p>';
+ if(s===3)h+='<p>Du wählst deine Stufe selbst. Hilfen gibt es nur noch, wenn du sie ausdrücklich aufklappst. Versuch es zuerst ohne.</p>';
+ if(s===4)h+='<p><b>Ab jetzt startest du mindestens auf der Stufe Sicher.</b>'+(CFG.texts.some(t=>t.pflicht===3)?' Bei '+CFG.texts.filter(t=>t.pflicht===3).map(t=>esc(t.name.split(':')[0])).join(' und ')+' ist Profi Pflicht.':'')+' Hilfen gibt es keine mehr. Ein Abschnitt gilt erst als geschafft, wenn deine Rückmeldung die verlangte Stufe zeigt.</p>';
+ document.getElementById('intro').innerHTML=h;
+}
+function stepHelp(a,d,step){
+ if(CFG.stufe!==2)return '';const l=d.lv||0;if(!l)return '';
+ const T={
+  ziel:['Schreib auf, was du nach dem Abschnitt erklären können willst. Beginne mit „Ich will erklären können, …“.','Nenne genau, was du erklären willst, z. B. ein Fachbegriff oder einen Unterschied.','Lege fest, welchen Teil du genau liest und welchen du nur überfliegst.'],
+  frage:['Übernimm die vorgegebene Frage und schreib sie an den Rand.','Nimm einen Frage-Starter und mach eine eigene Frage daraus, die den Kern des Abschnitts trifft.','Verbinde den Abschnitt in deiner Frage mit einem anderen Abschnitt, Text oder Thema (z. B. Beobachtung, Praxisstelle).'],
+  mark:['Markiere die Antwort auf deine Frage. Schreib hier ab, was du markiert hast.','Markiere nur die Antwort auf deine Frage, keine ganzen Absätze.','Markiere nur Schlüsselbegriffe. Schreib den Zusammenhang am Rand auf, mit „weil“, „dadurch“ oder einem Pfeil.'],
+  pruef:['Hake die Checkliste ehrlich ab.','Lies deine Antwort noch einmal mit dem Text. Was hast du vergessen oder falsch? Schreib es auf und bessere nach.','Deck den Text ab. Erkläre die Antwort in eigenen Worten und mit einem Beispiel aus deiner Praxisstelle.']};
+ return `<details class="tip"><summary>Tipp für ${LV[l]}</summary><div class="help">${T[step][l-1]}</div></details>`;
+}
+function render(){
+ intro();let h='';
+ for(const t of CFG.texts){
+  h+=`<h2>${esc(t.name)}</h2>`;
+  if(CFG.stufe===3){const sf=(S[t.id]||{}).stopp||'';h+=`<div class="card"><label><b>Deine eigene Stopp-Frage für diesen Text</b><br><span class="mut">Welche Frage stellst du dir beim Stopp-Signal? Zum Beispiel zu deinem Ziel, deiner Technik oder was du dann anders machst.</span><input type="text" data-t="${t.id}" data-stopp value="${esc(sf)}"></label></div>`}
+  for(const a of t.sec){
+   const d=g(t.id,a.n);const ml=minLv(t);if(d.lv&&d.lv<ml)d.lv=0;
+   const done=d.res!==undefined&&d.lv?((d.ok??d.res>=ml)?'<span class="ok">✓ '+LV[d.res]+'</span>':'<span class="mut">'+LV[d.res]+'</span>'):'';
+   h+=`<details class="abs" data-t="${t.id}" data-n="${a.n}" ${d.open?'open':''}><summary>Abschnitt ${a.n}: ${esc(a.ti)} ${done}</summary><div class="inner">`;
+   h+=`<div class="row" role="group" aria-label="Stufe wählen"><b>Deine Stufe:</b> ${[1,2,3].map(l=>`<button class="lvl" data-lv="${l}" aria-pressed="${d.lv===l}" ${l<ml?'disabled title="Ab jetzt mindestens '+LV[ml]+'"':''}>${LV[l]}</button>`).join('')}</div>`;
+   if(ml>1)h+=`<p class="mut">Hier ist mindestens <b>${LV[ml]}</b> verlangt.</p>`;
+   if(!d.lv){h+=`<p class="mut">Wähle zuerst deine Stufe.</p></div></details>`;continue}
+   h+=`<div class="step"><span class="sn">1</span><b>Ziel setzen:</b> Was willst du nach diesem Abschnitt erklären können?<input type="text" data-f="ziel" value="${esc(d.ziel)}">${stepHelp(a,d,'ziel')}</div>`;
+   h+=`<div class="step"><span class="sn">2</span><b>Ganz lesen</b>, ohne zu markieren.</div>`;
+   let fh='';
+   if(CFG.stufe===2&&d.lv===1)fh=`<div class="row"><span class="mut">Vorgegebene Frage:</span> <button class="chip" data-given>${esc(a.q)}</button></div>`;
+   if(CFG.stufe===2&&d.lv>=2)fh=`<div class="row"><span class="mut">Frage-Starter:</span> ${['Woran erkennt man …?','Warum …?','Was ist der Unterschied zwischen … und …?','Was folgt daraus für …?'].map(x=>`<button class="chip" data-start="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+   if(CFG.stufe===3)fh=`<details class="tip"><summary>Ich komme nicht weiter</summary><div class="help">Frage-Starter: Woran erkennt man …? · Warum …? · Was ist der Unterschied zwischen … und …? · Was folgt daraus für …?</div></details>`;
+   h+=`<div class="step"><span class="sn">3</span><b>Frage am Rand:</b> Schreib deine Frage an den Rand und hier hinein.${fh}<input type="text" data-f="frage" value="${esc(d.frage)}">${stepHelp(a,d,'frage')}</div>`;
+   h+=`<div class="step"><span class="sn">4</span><b>Noch einmal lesen und markieren.</b><label>Was hast du markiert? Schreib es ab.<textarea data-f="mark">${esc(d.mark)}</textarea></label><label>Deine Randnotiz: Wie hängt das zusammen?<textarea data-f="rand">${esc(d.rand)}</textarea></label>${stepHelp(a,d,'mark')}</div>`;
+   const C=['Meine Markierung beantwortet meine Frage.','Ich habe die Fachbegriffe richtig verstanden.','Ich kann die Antwort in eigenen Worten sagen.'];
+   h+=`<div class="step"><span class="sn">5</span><b>Prüfen und nachbessern.</b>${C.map((c,i)=>`<label class="ck"><input type="checkbox" data-ck="${i}" ${(d.ck||[])[i]?'checked':''}> ${c}</label>`).join('')}
+   <label>Was hast du beim Prüfen falsch oder vergessen gefunden? Wie hast du nachgebessert?<textarea data-f="fehler">${esc(d.fehler)}</textarea></label>
+   <label>Deck den Text ab: Erkläre die Antwort auf deine Frage in eigenen Worten, wenn du kannst mit einem Beispiel aus deiner Praxisstelle.<textarea data-f="erkl">${esc(d.erkl)}</textarea></label>
+   <label class="ck"><input type="checkbox" data-ohne ${d.ohne?'checked':''}> Ich habe beim Erklären nicht in den Text geschaut.</label>${stepHelp(a,d,'pruef')}</div>`;
+   h+=`<div class="row" style="margin-top:10px"><button data-fb>${d.res?'Rückmeldung aktualisieren':'Rückmeldung'}</button></div><div class="fb" id="fb_${t.id}_${a.n}" aria-live="polite">${d.res?feedback(t,a,d):''}</div>`;
+   h+=`</div></details>`;
+  }
+ }
+ document.getElementById('app').innerHTML=h;
+}
+function linksOther(t,a,fq){const fn=norm(fq);let m;
+ const re=/ abschnitt ([0-9])/g;while((m=re.exec(fn)))if(+m[1]!==a.n)return true;
+ const rt=/ text ([0-9])/g;while((m=rt.exec(fn)))if(+m[1]!==t.nr)return true;
+ if(/ (anderen|vorigen|letzten|naechsten) abschnitt/.test(fn))return true;
+ const own=a.k.flatMap(k=>k[1]);
+ return (CFG.other||[]).some(x=>has(fq,x)&&!own.some(st=>has(x,st)||has(st.replace('=',''),x)))}
+function feedback(t,a,d){
+ const rows=[];const tips=[];const ml=minLv(t);
+ // Ziel
+ let z=0,zt='';const zw=words(d.ziel),zn=norm(d.ziel);
+ if(zw>=2){z=1;zt='Du hast ein Ziel notiert.'}else zt='Notiere vor dem Lesen ein Ziel.';
+ if(z&&zw>=4&&(ZIELV.test(zn)||hits(a,d.ziel).length)&&!/^ *(abschnitt|text) [0-9]+ (verstehen|lesen) *$/.test(zn)){z=2;zt='Dein Ziel sagt, was du danach erklären können willst.'}else if(z)tips.push(['Ziel','Schreib genauer, was du danach erklären können willst, z. B. „Ich will erklären können, woran …“.']);
+ if(z===2&&PROFIZ.test(zn)){z=3;zt='Du legst fest, was du genau liest und was du überfliegst.'}else if(z===2)tips.push(['Ziel','Für Profi: Leg fest, welchen Teil du genau liest und welchen du nur überfliegst.']);
+ rows.push(['Ziel vor dem Lesen',z,zt]);
+ // Frage
+ let f=0,ft='';const fq=(d.frage||'').trim();const fn=norm(fq);const same=fn===norm(a.q);const fh=hits(a,fq).length;const isQ=/\?\s*$/.test(fq)||QW.test(fn);
+ if(words(fq)>=3){f=1;ft=same?'Du hast die vorgegebene Frage übernommen.':'Du hast eine Frage notiert.'}else ft='Schreib eine Frage an den Rand.';
+ if(f&&!same&&isQ&&(fh>=1||words(fq)>=6)){f=2;ft='Deine eigene Frage zielt auf den Kern des Abschnitts.'}
+ else if(f&&!same&&!isQ)tips.push(['Frage','Formuliere eine echte Frage mit Fragewort, z. B. „Warum …?“ oder „Woran erkennt man …?“.']);
+ else if(f&&!same)tips.push(['Frage','Deine Frage trifft den Kern noch nicht. Nimm einen Fachbegriff aus dem Abschnitt in die Frage.']);
+ else if(f)tips.push(['Frage','Für Sicher: Formuliere eine eigene Frage statt der vorgegebenen.']);
+ if(f===2&&linksOther(t,a,fq)){f=3;ft='Deine Frage verbindet den Abschnitt mit einem anderen Abschnitt oder Thema.'}
+ else if(f===2)tips.push(['Frage','Für Profi: Verbinde deine Frage mit einem anderen Abschnitt, Text oder Thema.']);
+ rows.push(['Frage am Rand',f,ft]);
+ // Markierung
+ let m=0,mt='';const mw=words(d.mark),mh=hits(a,d.mark).length;
+ if(mw>=1){m=1;mt='Du hast markiert.'}else mt='Schreib ab, was du markiert hast.';
+ if(m&&mw<=25&&mh>=1){m=2;mt='Du hast nur die Antwort auf deine Frage markiert.'}else if(m&&mh<1)tips.push(['Markierung','In deiner Markierung steht noch kein Schlüsselbegriff des Abschnitts. Markiere die Antwort auf deine Frage.']);else if(m)tips.push(['Markierung','Du hast viel markiert ('+mw+' Wörter). Markiere nur die Antwort auf deine Frage.']);
+ if(m===2&&mw<=18&&words(d.rand)>=3&&(VERB.test(norm(d.rand))||/→|->/.test(d.rand||''))&&hits(a,d.rand).length>=1){m=3;mt='Nur Schlüsselbegriffe markiert und den Zusammenhang am Rand notiert.'}
+ else if(m===2)tips.push(['Markierung','Für Profi: Markiere nur Schlüsselbegriffe (höchstens etwa 15 Wörter) und schreib den Zusammenhang am Rand, mit „weil“, „dadurch“ oder einem Pfeil.']);
+ rows.push(['Markierung',m,mt]);
+ // Prüfen
+ let p=0,pt='';const ck=d.ck||[];const all=[0,1,2].every(i=>ck[i]);const all3=(d.erkl||'')+' '+(d.rand||'')+' '+(d.mark||'');const eh=hits(a,d.erkl).length;
+ if(all){p=1;pt='Du hast die Checkliste abgehakt.'}else pt='Hake die Checkliste ab, wenn es stimmt.';
+ if(p&&(words(d.fehler)>=4||(eh>=need(a)&&words(d.erkl)>=12))){p=2;pt=words(d.fehler)>=4?'Du hast einen eigenen Fehler gefunden und nachgebessert.':'Deine Erklärung enthält die wichtigsten Punkte.'}
+ else if(p)tips.push(['Prüfen','Für Sicher: Vergleiche deine Erklärung mit dem Text. Schreib auf, was gefehlt hat, und bessere nach.']);
+ if(p>=2&&d.ohne&&words(d.erkl)>=15&&eh>=need(a)&&PRAXIS.test(norm(d.erkl))){p=3;pt='Du erklärst ohne Text, mit den wichtigen Punkten und einem Praxisbeispiel.'}
+ else if(p>=2){const w=[];if(!d.ohne)w.push('ohne Blick in den Text');if(eh<need(a))w.push('mit mindestens '+need(a)+' wichtigen Punkten');if(!PRAXIS.test(norm(d.erkl)))w.push('mit einem Beispiel aus deiner Praxisstelle');if(words(d.erkl)<15)w.push('in mehreren Sätzen');tips.push(['Prüfen','Für Profi: Erkläre '+w.join(', ')+'.'])}
+ rows.push(['Prüfen',p,pt]);
+ // Inhalt
+ const got=hits(a,all3).map(k=>k[0]);const miss=a.k.filter(k=>!got.includes(k[0])).map(k=>k[0]);
+ let inh='';
+ const misc=(a.mis||[]).filter(([re])=>(all3.toLowerCase().split(/[.!?;\n]+/)).some(se=>new RegExp(re).test(norm(se)))).map(x=>x[1]);
+ if(misc.length&&p>=2){p=1;rows[3]=['Prüfen',1,'Deine Erklärung enthält noch einen inhaltlichen Fehler.']}
+ const res2=Math.min(...rows.map(r=>r[1]));d.res=res2;const okAll=res2>=ml&&(CFG.stufe<4||got.length>=need(a));d.ok=okAll;const res=res2;
+ if(got.length)inh+=`<p><b>Gut:</b> Du nennst ${got.map(esc).join(', ')}.</p>`;
+ if(miss.length){
+  if(CFG.stufe===2)inh+=`<p><b>Noch nicht dabei:</b> ${miss.map(esc).join(', ')}. Such dazu die Stelle im Abschnitt.</p>`;
+  else if(CFG.stufe===3)inh+=`<p><b>Es fehlen noch ${miss.length} wichtige Punkte.</b> Such sie zuerst selbst im Abschnitt.</p><details class="tip"><summary>Welche Punkte?</summary><div class="help">${miss.map(esc).join(', ')}</div></details>`;
+  else inh+=`<p><b>Es fehlen noch ${miss.length} wichtige Punkte.</b> Such sie im Abschnitt.</p>`;
+ }
+ misc.forEach(x=>inh+=`<p class="no">Achtung: ${esc(x)}</p>`);
+ const lvTip=misc.length?['Inhalt','Korrigiere zuerst den inhaltlichen Fehler unten und prüfe die Stelle im Text.']:(res2>=ml&&!okAll)?['Inhalt','Such die fehlenden Punkte im Abschnitt und ergänze sie in deiner Erklärung.']:tips.find(x=>rows.find(r=>r[0].startsWith(x[0]))&&rows.find(r=>r[0].startsWith(x[0]))[1]===res)||tips[0];
+ let head;
+ if(okAll)head=`<p><b>Deine Stufe in diesem Abschnitt: ${LV[res]}</b>${CFG.stufe===4?' <span class="ok">✓ geschafft</span>':''}${d.lv>res?' (gewählt hattest du '+LV[d.lv]+')':''}</p>`;
+ else head=`<p><b>Deine Stufe in diesem Abschnitt: ${LV[res]}</b> <span class="no">Noch nicht geschafft: ${res<ml?'verlangt ist '+LV[ml]+'.':'Es fehlen noch wichtige Punkte (mindestens '+need(a)+' nötig).'}</span> Bessere nach und hol dir die Rückmeldung noch einmal.</p>`;
+ let tb='<table><tr><th>Kriterium</th><th>Stufe</th><th>Warum</th></tr>'+rows.map(r=>`<tr><td>${r[0]}</td><td class="lv">${LV[r[1]]}</td><td>${esc(r[2])}</td></tr>`).join('')+'</table>';
+ const next=lvTip?`<div class="help warn"><b>Dein nächster Schritt:</b> ${esc(lvTip[1])}</div>`:'<div class="help">Du hast überall Profi erreicht. Weiter mit dem nächsten Abschnitt.</div>';
+ const stopp=CFG.stufe===2?`<label><b>Stopp-Karte:</b> Was machst du im nächsten Abschnitt anders?<input type="text" data-f="stopp" value="${esc(d.stopp)}"></label>`:'';
+ return head+next+tb+inh+stopp;
+}
+const app=document.getElementById('app');
+const ctx=el=>{const det=el.closest('details.abs');if(!det)return null;const t=CFG.texts.find(x=>x.id===det.dataset.t);return {det,t,a:t.sec.find(x=>x.n===+det.dataset.n),d:g(t.id,+det.dataset.n)}};
+app.addEventListener('toggle',e=>{const det=e.target;if(det.matches&&det.matches('details.abs')){g(det.dataset.t,+det.dataset.n).open=det.open;save()}},true);
+app.addEventListener('input',e=>{const el=e.target;if(el.dataset.stopp!==undefined){(S[el.dataset.t]=S[el.dataset.t]||{}).stopp=el.value;save();return}const c=ctx(el);if(!c)return;
+ if(el.dataset.f)c.d[el.dataset.f]=el.value;else if(el.dataset.ck)(c.d.ck=c.d.ck||[])[+el.dataset.ck]=el.checked;else if(el.dataset.ohne!==undefined)c.d.ohne=el.checked;save()});
+app.addEventListener('change',e=>{const el=e.target;const c=ctx(el);if(!c)return;if(el.dataset.ck)(c.d.ck=c.d.ck||[])[+el.dataset.ck]=el.checked;else if(el.dataset.ohne!==undefined)c.d.ohne=el.checked;save()});
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=ctx(b);if(!c)return;const y=scrollY;
+ if(b.dataset.lv){if(b.disabled)return;c.d.lv=+b.dataset.lv;save();render();scrollTo(0,y)}
+ else if(b.dataset.given!==undefined){c.d.frage=c.a.q;save();render();scrollTo(0,y)}
+ else if(b.dataset.start){c.d.frage=b.dataset.start;save();render();scrollTo(0,y);const i=document.querySelector(`details[data-t="${c.t.id}"][data-n="${c.a.n}"] [data-f="frage"]`);if(i){i.focus();const p=i.value.indexOf('…');if(p>=0)i.setSelectionRange(p,p+1)}}
+ else if(b.dataset.fb!==undefined){feedback(c.t,c.a,c.d);save();render();scrollTo(0,y);const box=document.getElementById(`fb_${c.t.id}_${c.a.n}`);if(box)box.scrollIntoView({block:'nearest'})}
+});
+document.getElementById('pass').addEventListener('click',()=>{let out=[];for(const t of CFG.texts){for(const a of t.sec){const d=(S[t.id]||{})[a.n];if(d&&d.res!==undefined)out.push(`${t.name.split(':')[0]}, Abschnitt ${a.n}: ${LV[d.res]}. Beleg: Frage „${(d.frage||'').trim()}“`)}}
+ document.getElementById('passOut').innerHTML=out.length?`<p class="copy">${esc(out.join('\n'))}</p><button class="ghost" id="cp">Kopieren</button> <span class="mut" id="cpm" role="status"></span>`:'<p class="mut">Hol dir zuerst in einem Abschnitt eine Rückmeldung.</p>';
+ const cp=document.getElementById('cp');if(cp)cp.onclick=()=>{navigator.clipboard.writeText(out.join('\n')).then(()=>document.getElementById('cpm').textContent='Kopiert.',()=>document.getElementById('cpm').textContent='Bitte markieren und kopieren.')}});
+let armed=false;document.getElementById('reset').addEventListener('click',()=>{const m=document.getElementById('resetMsg');if(!armed){armed=true;m.textContent='Zum Bestätigen noch einmal klicken.';setTimeout(()=>{armed=false;m.textContent=''},5000);return}S={};save();render();armed=false;m.textContent='Alles gelöscht.'});
+render();
+</script>
+</body>
+</html>
