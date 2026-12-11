@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abruf-Quiz: Gruppe</title>
+<meta name="claude:search" content="Abruf-Quiz: Gruppe: sieben Anwendungsfragen (FOS 11 Erziehungswissenschaften, Gruppe und Gruppenphasen). Antworten tippen oder mit dem Stift schreiben, Auswertung mit Note je Frage, Rückmeldung was gut und was noch nicht so gut war, Abgabe an die Lehrkraft.">
+<style>
+/* Ruhig, schulisch, ermutigend. Petrol als Leitfarbe wie beim SRL-Begleiter. Systemschrift, keine externen Dateien. */
+:root{color-scheme:light dark;--bg:light-dark(#f7fafb,#0d1b21);--card:light-dark(#fff,#13262e);--ink:light-dark(#12262e,#e5eef1);--mut:light-dark(#4d636b,#a5b7bd);--pe:light-dark(#1f4e66,#7fb6cf);--pe2:light-dark(#dbe9ef,#1c3a47);--line:light-dark(#c9d6db,#2b4652);--r:#d33a2c;--y:#e8b10e;--g:#2f9a4a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif;overflow-x:clip}
+header{background:var(--pe);color:light-dark(#fff,#0d1b21);padding:22px max(5vw,16px) 18px}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.1;margin:0 0 6px}
+h2{font-size:21px;margin:26px 0 10px;color:var(--pe)}
+h3{font-size:16px;margin:0 0 6px}
+main{max-width:920px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 14px}
+.mut{color:var(--mut);font-size:14px}
+details.abs{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 12px}
+details.abs>summary{cursor:pointer;padding:14px 16px;font-weight:700;font-size:17px;list-style:none;display:flex;gap:10px;align-items:center}
+details.abs>summary::-webkit-details-marker{display:none}
+details.abs>summary::before{content:"▸";color:var(--pe)}
+details.abs[open]>summary::before{content:"▾"}
+.inner{padding:0 16px 16px}
+.step{border-top:1px solid var(--line);padding:14px 0 4px}
+.sn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--pe);color:light-dark(#fff,#0d1b21);font-weight:700;font-size:14px;margin-right:6px}
+input[type=text],textarea{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:100%}
+textarea{min-height:80px}
+label{display:block;margin:6px 0}
+label.ck{display:flex;gap:8px;align-items:flex-start}
+label.ck input{width:20px;height:20px;margin-top:3px;flex:none}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 14px;border-radius:9px;border:1px solid var(--pe);background:var(--pe);color:light-dark(#fff,#0d1b21);cursor:pointer}
+button.ghost{background:transparent;color:var(--pe)}
+button[aria-pressed=true]{background:var(--pe);color:light-dark(#fff,#0d1b21)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--pe2);font-size:14px;font-weight:700}
+.help{border-left:5px solid var(--pe);padding:10px 12px;background:var(--pe2);border-radius:8px;margin:10px 0}
+.warn{border-left-color:var(--y)}
+.chip{min-height:36px;padding:4px 10px;font-weight:600}
+.fb{margin-top:12px}
+.fb table{border-collapse:collapse;width:100%;font-size:15px}
+.fb th,.fb td{border:1px solid var(--line);padding:7px;text-align:left;vertical-align:top}
+.fb th{background:var(--pe2)}
+.lv{font-weight:700;white-space:nowrap}
+.lv0{color:var(--mut)}
+.done{color:var(--g);font-weight:700}
+.copy{font-size:14px;background:var(--pe2);padding:10px;border-radius:8px;white-space:pre-wrap}
+.kibox:empty{display:none}.kibox{margin-top:12px;border:2px solid var(--pe);border-radius:10px;padding:12px}
+.kiout{white-space:pre-wrap;background:var(--pe2);border-radius:8px;padding:10px;margin-top:8px}
+#ki button[disabled]{opacity:.45;cursor:not-allowed}
+body.gate main>*:not(#ki){display:none}
+.wahl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}
+.wahl button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:6px;padding:16px;min-height:44px}
+.wahl b{font-size:18px}.wahl span{font-weight:400}
+a.lbtn{display:inline-block;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:10px;background:var(--pe);color:var(--card)}
+a.lbtn.ghost{background:transparent;color:var(--pe);border:2px solid var(--pe)}
+[hidden]{display:none!important}
+</style>
+<style>
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 14px}
+.q h3{font-size:17px;margin:0 0 4px}
+.q .sit{border-left:5px solid var(--pe);background:var(--pe2);padding:8px 12px;border-radius:8px;margin:8px 0}
+.q label b{display:block;margin-bottom:3px}
+.opt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.opt .st{flex:1 1 260px}
+.opt button{min-width:52px}
+textarea.hand{min-height:96px;line-height:1.6}
+.res td.n{font-size:22px;font-weight:800;text-align:center;width:56px}
+.n1,.n2{color:var(--g)}.n3,.n4{color:light-dark(#9a6b00,#e8b10e)}.n5,.n6{color:var(--r)}
+.big{font-size:28px;font-weight:800}
+input:disabled,textarea:disabled{opacity:.75}
+.res td{overflow-wrap:anywhere}.ml{display:none}
+@media(max-width:640px){.res table,.res tbody,.res tr,.res td{display:block;width:auto!important}.res thead{display:none}.res tr{border:1px solid var(--line);border-radius:8px;margin:0 0 10px;padding:4px}.res td{border:0;padding:4px 6px}.res td.n{text-align:left}.ml{display:inline}.res td[data-l]::before{content:attr(data-l);display:block;font-weight:700;font-size:13px;color:var(--mut)}}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>Abruf-Quiz: Gruppe</h1>
+<div>FOS 11 · Erziehungswissenschaften · Was weißt du noch aus der letzten Stunde?</div>
+<div><a href="https://lehrergoettert.github.io/Lernbegleiter-FOS-11-EW/" style="color:inherit;font-weight:700">← Zurück zum SRL-Begleiter</a></div>
+</header>
+<main>
+<section class="card" id="ki" aria-live="polite"></section>
+<section class="card" id="intro">
+<h2 style="margin-top:0">So geht's</h2>
+<ol style="margin:0;padding-left:22px">
+<li>Leg Heft und Text weg. Beantworte die 7 Fragen aus dem Kopf.</li>
+<li>Du kannst tippen oder auf dem iPad mit dem Stift direkt ins Feld schreiben. Deine Schrift wird dann in Text umgewandelt.</li>
+<li>Drück am Ende auf „Fertig: Auswerten“. Du siehst für jede Frage eine Note und was du schon gut weißt.</li>
+<li>Gib dein Ergebnis über den Knopf „Ergebnis abgeben“ ab.</li>
+</ol>
+<div class="row" style="margin-top:12px"><button class="ghost chip" id="tStart">7-Minuten-Uhr starten</button><span class="timer" id="tOut" aria-live="off"></span></div>
+<p class="mut" style="margin-bottom:0">Deine Antworten bleiben nur auf diesem Gerät gespeichert, bis du sie selbst abgibst.</p>
+</section>
+<section class="card"><label><b>Dein Vor- und Nachname</b><input type="text" id="name" autocomplete="name"></label></section>
+<div id="qs"></div>
+<section class="card" id="go"></section>
+<section id="out"></section>
+</main>
+<script>
+'use strict';
+const KEY='abruf_gruppe1_v1',WAHLKEY='abruf_gruppe1_wahl',KIKEY='abruf_ki';
+const GH_URL='https://lehrergoettert.github.io/Lernbegleiter-FOS-11-EW/abruf-gruppe/';
+const CLAUDE_URL='https://claude.ai/artifact/Em6HYYGNuro7cQVmZHsZ2K';
+const QUIZ='Abruf-Quiz: Gruppe';
+/* Microsoft-Forms-Link mit Vorbelegung. In Forms vorbelegen: Quiz=QUIZ, Name=NAME, Frage 1 bis 7 = F1 … F7, Durchschnitt = SCHNITT, Antworten = TEXT */
+const FORMS_LINK='';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Textvergleich ohne KI ---------- */
+const norm=s=>' '+String(s||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim()+' ';
+const toks=t=>t.trim().split(' ').filter(Boolean);
+function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>1)return 2;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+/* Stamm: Wortanfang; "=wort": genau dieses Wort; mit Leerzeichen: Wortgruppe. Ab 6 Buchstaben ist ein Tippfehler erlaubt. */
+function hit(t,stems){const w=toks(t);for(const s0 of stems){const s=norm(s0).trim();if(!s)continue;
+ if(s0[0]==='='){if(w.includes(s))return s;continue}
+ if(s.includes(' ')){if(t.includes(' '+s))return s;continue}
+ for(const x of w){if(x.startsWith(s))return x;if(s.length>=6&&x.length>=s.length-1&&!NOFUZZ.includes(x)&&x.slice(0,2)===s.slice(0,2)){const pre=x.slice(0,s.length);if(lev(pre,s)<=1||lev(x.slice(0,s.length-1),s)<=1)return x}}}return null}
+const NOFUZZ=['unterricht','unterrichts','beobachtet','beobachten','beobachtung'];
+const disp=w=>String(w).replace(/ae/g,'ä').replace(/oe/g,'ö').replace(/ue/g,'ü');
+const words=t=>toks(t).length;
+
+const PHASEN=['Orientierung','Machtkampf','Vertrautheit','Differenzierung','Trennung'];
+const WERT_L=['dominant','bestimm','herrisch','=chef','=boss','anfuehr','fuehrung','fuehrt','selbstbewusst','scheint','wirkt','=will','bossy','=macht','kontroll','zeigt allen','=nervig','=laut','=vorlaut','=mutig','=stark'];
+const SICHT_L=['=zeigt','zieht','schiebt','stellt','winkt','tippt','deutet','nimmt','=geht','hand','haende','=arm','arme','finger','=steht','zuerst','als erste','als erstes','nickt','schuettelt','klopft','=fasst','=greift','=dreht','schaut','=blickt','=minute','sekunde','=mal','zweimal','dreimal','mehrmals','=platz','reihe','position','=mund','=lacht','zeichen','gesten','geste','=hebt','schubst','=fuehrt hand'];
+const Q=[
+{n:1,nr:'G1',q:'Text 1, Abschnitt 1',max:2,typ:'text',
+ sit:'Sieben Jugendliche treffen sich seit einem Jahr jeden Freitag im Jugendtreff. Sie planen zusammen Ausflüge und haben sich einen Namen gegeben: „Die Freitagscrew“.',
+ frage:'Ist das eine Gruppe nach Schäfers? Begründe mit zwei Merkmalen.',felder:['Deine Antwort'],
+ loesung:'Ja. Z. B. mindestens drei Personen (sieben), längerer regelmäßiger Kontakt (seit einem Jahr jeden Freitag), gemeinsames Ziel (Ausflüge), Wir-Gefühl (eigener Name).',
+ grade(a){const t=norm(a.join(' '));const r=new R(this);const M=[['Größe',['=drei','=sieben','=7','groesse','anzahl','=personen','mindestens','mehr als zwei','=mitglieder']],['Dauer und Kontakt',['=jahr','regelmaess','freitag','=dauer','laenger','kontakt','=treffen','treffen sich','=oft','=woche','woechentlich','=zeit','zeitraum','=lang']],['gemeinsames Ziel',['=ziel','ziele','ausflug','ausfluege','=planen','plan','interesse','gemeinsam']],['Wir-Gefühl',['=name','gruppenname','=wir','wir gefuehl','wirgefuehl','zusammengehoer','zugehoer','=crew','abgrenz']],['Normen',['=regel','regeln','=norm','normen','werte']],['Rollen',['=rolle','rollen','rang','aufgaben']]];
+  const f=M.filter(([,s])=>hit(t,s)).map(([n])=>n);
+  r.c(f.length>=1,1,`Du nennst das Merkmal „${f[0]||''}“.`,'Nenne ein Merkmal nach Schäfers, z. B. längerer regelmäßiger Kontakt (seit einem Jahr jeden Freitag).');
+  r.c(f.length>=2,1,`Du nennst auch „${f[1]||''}“.`,'Nenne ein zweites Merkmal, z. B. Wir-Gefühl (eigener Name) oder gemeinsames Ziel (Ausflüge).');
+  return r}},
+{n:2,nr:'G1',q:'Text 1, Abschnitt 1',max:1,typ:'text',
+ sit:'Zwölf Personen machen zusammen einen eintägigen Erste-Hilfe-Kurs.',
+ frage:'Warum ist das nach Schäfers eher keine Gruppe?',felder:['Deine Antwort'],
+ loesung:'Es fehlt vor allem der längere, regelmäßige Kontakt (nur ein Tag). Deshalb entstehen kaum Wir-Gefühl, eigene Normen oder Rollen.',
+ grade(a){const t=norm(a.join(' '));const r=new R(this);
+  r.c(hit(t,['eintaegig','=tag','ein tag','=kurz','kurze','=einmal','nur einmal','laenger','zeitraum','=dauer','regelmaess','kontakt','=wir','wir gefuehl','wirgefuehl','zusammengehoer','=rolle','rollen','rang','=norm','normen','=regeln','kennen sich nicht','fremd']),1,'Du erkennst, was fehlt.','Es fehlt der längere, regelmäßige Kontakt. Nach einem Tag gibt es kaum Wir-Gefühl, Normen oder Rollen.');
+  return r}},
+{n:3,nr:'G2',q:'Text 1, Abschnitt 3',max:3,typ:'wahl',
+ frage:'In welcher Phase ist die Gruppe? Ordne zu.',
+ items:[['Neue Kinder bleiben nah bei der Erzieherin und fragen bei allem nach.','Orientierung'],['Zwei Kinder streiten, wer beim Spiel bestimmen darf. Die anderen schlagen sich auf eine Seite.','Machtkampf'],['Die Kinder haben eigene Rituale und sagen stolz: „Wir sind die Igel!“','Vertrautheit']],opts:PHASEN,
+ loesung:'Orientierung (Forming) · Machtkampf (Storming) · Vertrautheit (Norming)',
+ grade(a){const r=new R(this);this.items.forEach(([s,k],i)=>r.c(a[i]===k,1,`„${s}“: ${k}sphase.`,a[i]?`„${s}“ passt zur ${k}sphase, nicht zur ${a[i]}sphase.`:`„${s}“ hast du nicht zugeordnet. Es ist die ${k}sphase.`));return r}},
+{n:4,nr:'G3',q:'Expertenkarten und Text 1, Abschnitt 3',max:2,typ:'text',
+ sit:'Zwei Kinder streiten seit Tagen, wer beim Spiel bestimmen darf. Die Gruppe teilt sich in zwei Lager.',
+ frage:'Was sollte die Fachkraft tun? Nenne eine Handlung und begründe sie.',felder:['Handlung','Begründung'],
+ loesung:'Z. B. den Konflikt moderieren und mit allen gemeinsame Regeln aushandeln, Schwächere schützen. Begründung: In der Machtkampfphase wird die Rangordnung ausgehandelt; Streit ist normal und braucht Begleitung.',
+ grade(a){const r=new R(this);const h=norm(a[0]),b=norm(a[1]+' '+a[0]);
+  r.c(hit(h,['konflikt','moderier','=regel','regeln','grenze','schuetz','gespraech','=reden','redet','klaer','vermittel','=fair','abstimm','verantwortung','aufgabe','zuhoer','loesung','kompromiss','einbezieh','=los','auslos','abwechsel','=zusammen','gemeinsam','eingreifen','=trennen','=spiel','spielregel','stuhlkreis','kreis']),1,'Deine Handlung passt.','Eine Handlung wäre z. B.: den Streit begleiten und mit allen gemeinsame Regeln aushandeln.');
+  r.c(words(a[1])>=3&&hit(b,['machtkampf','storming','rangordnung','=rang','=rolle','rollen','=macht','=phase','normal','aushandel','sicherheit','schwaech','=damit','=weil','=sonst','=fair','gerecht','=alle','beide','ausgegrenzt','ausgrenz','lager']),1,'Deine Begründung passt.','Begründe mit dem Phasenmodell: In der Machtkampfphase wird die Rangordnung ausgehandelt.');
+  return r}},
+{n:5,nr:'G3',q:'Expertenkarten',max:2,typ:'text',
+ sit:'Nach den Sommerferien kommen viele neue Kinder in die Kita-Gruppe.',
+ frage:'Was braucht die Gruppe jetzt von der Fachkraft? Nenne zwei Dinge.',felder:['1.','2.'],
+ loesung:'Z. B. Sicherheit und Struktur (fester Ablauf), Rituale, Kennenlernspiele, klare Regeln, aktiv leiten, ansprechbar sein.',
+ grade(a){const t=norm(a.join(' '));const r=new R(this);const G=[['Sicherheit',['sicherheit','=halt','geborgen','=sicher']],['Struktur',['struktur','ablauf','tagesablauf','=plan','=feste','orientierung']],['Rituale',['ritual','morgenkreis','=lied','lieder','begruess']],['Kennenlernen',['kennenlern','namensspiel','vorstell','=spiele','=spiel']],['Regeln',['=regel','regeln','grenze']],['Leitung',['=leiten','leitet','fuehr','vorgeb','anleit','=klar','klare']],['Beziehung',['vertrau','beziehung','zuwendung','=trost','troest','ansprech','=naehe','aufmerksam','=zeit','geduld','eingewoehn']]];
+  const f=G.filter(([,s])=>hit(t,s)).map(([n])=>n);
+  r.c(f.length>=1,1,`Passend: ${f[0]||''}.`,'Nenne z. B. Sicherheit durch feste Abläufe.');
+  r.c(f.length>=2,1,`Auch passend: ${f[1]||''}.`,'Nenne noch etwas anderes, z. B. Rituale, Kennenlernspiele oder klare Regeln.');
+  return r}},
+{n:6,nr:'G2',q:'Text 1, Abschnitt 4',max:2,typ:'text',
+ sit:'In eine gut eingespielte Gruppe kommen drei neue Kinder. Danach gibt es wieder viel Streit.',
+ frage:'Erkläre mit dem Phasenmodell, was passiert.',felder:['Deine Antwort'],
+ loesung:'Die Gruppe fällt in eine frühere Phase zurück (Orientierung oder Machtkampf), weil mit den neuen Mitgliedern Rollen und Rangordnung neu ausgehandelt werden. Phasen sind idealtypisch.',
+ grade(a){const t=norm(a.join(' '));const r=new R(this);
+  r.c(hit(t,['zurueck','rueckfall','=frueher','fruehere','=wieder','erneut','von vorne','neu anfang','machtkampf','storming','orientierung','forming']),1,'Du erkennst den Rückfall in eine frühere Phase.','Die Gruppe fällt in eine frühere Phase zurück, z. B. in die Machtkampfphase.');
+  r.c(hit(t,['=neue','neuen','=rang','rangordnung','=rolle','rollen','position','neu verteil','neu aushandel','aushandel','=ordnung','platz finden','=platz']),1,'Du erklärst, warum: Rollen und Rang werden neu verteilt.','Erkläre den Grund: Mit neuen Mitgliedern müssen Rollen und Rangordnung neu ausgehandelt werden.');
+  return r}},
+{n:7,nr:'G10',q:'Beobachtung: Beschreiben und Deuten',max:2,typ:'text',
+ sit:'Auf einem Beobachtungsbogen zur Stummen Reihe steht: „Lisa ist dominant.“',
+ frage:'Schreib den Satz als Beschreibung um. Schreib nur auf, was man sehen kann.',felder:['Deine Beschreibung'],
+ loesung:'Z. B. „Lisa geht als Erste nach vorne, zeigt mit den Fingern Zahlen und schiebt zwei Personen an andere Plätze.“',
+ grade(a){const t=norm(a.join(' '));const r=new R(this);const s=hit(t,SICHT_L),w=hit(t,WERT_L);
+  r.c(s&&words(t)>=3,1,'Du beschreibst sichtbares Verhalten.','Schreib auf, was Lisa genau tut, z. B. „Lisa zeigt mit den Fingern Zahlen.“');
+  r.c(s&&!w,1,'Deine Beschreibung ist ohne Deutung.',w?`„${disp(w)}“ ist eine Deutung oder Wertung. Lass es in der Beschreibung weg.`:'In der Beschreibung steht nur Verhalten, keine Deutung.');
+  return r}}
+];
+function R(q){this.q=q;this.pts=0;this.gut=[];this.fehlt=[]}
+R.prototype.c=function(ok,p,g,f){if(ok){this.pts+=p;this.gut.push(g)}else this.fehlt.push(f)};
+/* Notenschlüssel in Prozent der Punkte je Frage */
+const NOTE=p=>p>=.87?1:p>=.73?2:p>=.59?3:p>=.45?4:p>=.18?5:6;
+
+/* ---------- Zustand ---------- */
+let S=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}})()||{name:'',a:{},res:null};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const ans=q=>{const x=S.a[q.n];const len=q.felder?q.felder.length:q.items.length;return Array.from({length:len},(_,i)=>(x&&x[i])||'')};
+const locked=()=>!!S.res;
+
+function drawQs(){const L=locked()?' disabled':'';let h='';
+ for(const q of Q){const a=ans(q);h+=`<section class="q" data-q="${q.n}"><h3>Frage ${q.n} <span class="tag">Nr. ${esc(q.nr)}</span></h3>${q.sit?`<div class="sit">${esc(q.sit)}</div>`:''}<p style="margin:6px 0"><b>${esc(q.frage)}</b></p>`;
+  if(q.typ==='text')q.felder.forEach((f,i)=>{h+=`<label><b>${esc(f)}</b><textarea class="hand" data-i="${i}" spellcheck="true"${L}>${esc(a[i])}</textarea></label>`});
+  if(q.typ==='wahl')q.items.forEach(([s],i)=>{h+=`<div class="opt" role="group" aria-label="${esc(s)}"><span class="st">${esc(s)}</span>${q.opts.map(o=>`<button class="ghost chip" data-i="${i}" data-v="${o}" aria-pressed="${a[i]===o}"${L}>${o}</button>`).join('')}</div>`});
+  if(q.typ==='paar')q.items.forEach((p,i)=>{h+=`<div class="opt" role="group" aria-label="Paar ${i+1}">${p.map(o=>`<button class="ghost chip" data-i="${i}" data-v="${esc(o)}" aria-pressed="${a[i]===o}"${L}>${esc(o)}</button>`).join('<span class="mut">oder</span>')}</div>`});
+  h+='</section>'}
+ document.getElementById('qs').innerHTML=h;
+ const nm=document.getElementById('name');nm.value=S.name||'';nm.disabled=locked();drawGo()}
+
+function drawGo(){const g=document.getElementById('go');
+ if(locked()){g.innerHTML=`<p style="margin-top:0">Deine Antworten sind ausgewertet und gesperrt.</p><div class="row"><button class="ghost chip" id="reset">Alles löschen und neu beginnen</button></div>`;return}
+ const kiOn=KI.enabled();
+ g.innerHTML=`<div class="row"><button id="eval">${kiOn?'Fertig: Mit Claude auswerten':'Fertig: Auswerten'}</button></div><p class="mut" id="goMsg" style="margin-bottom:0">Danach kannst du deine Antworten nicht mehr ändern.</p>`}
+
+function evalRules(){const out=[];for(const q of Q){const r=q.grade(ans(q));out.push({n:q.n,pts:r.pts,max:q.max,note:NOTE(r.pts/q.max),gut:r.gut,fehlt:r.fehlt})}return out}
+
+function drawRes(){const o=document.getElementById('out');if(!S.res){o.innerHTML='';return}
+ const R0=S.res.list,avg=S.res.avg;const gut=R0.filter(x=>x.note<=2),weg=R0.filter(x=>x.note>=4);
+ let h=`<section class="card res"><h2 style="margin-top:0">Deine Rückmeldung</h2><p>Durchschnitt: <span class="big">${avg.toFixed(1).replace('.',',')}</span> <span class="mut">(${S.res.mode==='claude'?'ausgewertet von Claude':'automatisch ausgewertet, ohne KI'})</span></p>`;
+ if(gut.length)h+=`<div class="help"><b>Das weißt du schon gut:</b> ${gut.map(x=>`Frage ${x.n} (Nr. ${esc(Q[x.n-1].nr)})`).join(', ')}</div>`;
+ if(weg.length)h+=`<div class="help warn"><b>Das solltest du wiederholen:</b> ${weg.map(x=>`Frage ${x.n} (Nr. ${esc(Q[x.n-1].nr)}, ${esc(Q[x.n-1].q)})`).join(' · ')}<br>Trag diese Nummern in deinen Lernbegleiter ein und lern sie noch einmal.</div>`;
+ h+=`<div class="fb"><table><thead><tr><th>Frage</th><th>Note</th><th>Gut gewusst</th><th>Noch nicht so gut</th></tr></thead><tbody>`;
+ for(const x of R0){const q=Q[x.n-1];h+=`<tr><td><b>Frage ${x.n}</b><br><span class="mut">Nr. ${esc(q.nr)}</span></td><td class="n n${x.note}"><span class="ml">Note </span>${x.note}</td><td data-l="Gut gewusst">${x.gut.length?x.gut.map(esc).join('<br>'):'<span class="mut">–</span>'}</td><td data-l="Noch nicht so gut">${x.fehlt.length?x.fehlt.map(esc).join('<br>')+`<br><span class="mut">Lies nach: ${esc(q.q)}</span>`:'<span class="done">Alles da!</span>'}</td></tr>`}
+ h+=`</tbody></table></div><details style="margin-top:12px"><summary><b>Musterlösung ansehen</b></summary><ol>${Q.map(q=>`<li>${esc(q.loesung)}</li>`).join('')}</ol></details>`;
+ h+=S.res.mode==='claude'?`<p class="mut">Claude kann sich irren. Wenn du meinst, eine Antwort ist anders gemeint, sprich deine Lehrkraft an.</p>`:`<p class="mut">Die Auswertung ohne KI sucht nach wichtigen Begriffen. Eine richtige Antwort mit ungewöhnlichen Wörtern kann sie übersehen. Deine Lehrkraft sieht deine Antworten und kann die Note ändern.</p>`;
+ h+=`</section><section class="card"><h2 style="margin-top:0">Ergebnis abgeben</h2>`;
+ if(FORMS_LINK)h+=`<p>Der Knopf öffnet das Abgabe-Formular. Dort ist alles schon eingetragen. Drück im Formular auf <b>Absenden</b>.</p><a class="lbtn" href="${esc(formsUrl())}" target="_blank" rel="noopener">Ergebnis abgeben</a>`;
+ else h+=`<p>Kopiere dein Ergebnis und füge es in die Abgabe in Teams ein.</p><div class="row"><button id="copy">Ergebnis kopieren</button><span id="copyMsg" class="mut" role="status"></span></div>`;
+ h+=`<div class="copy" id="resText" style="margin-top:10px">${esc(resText())}</div></section>`;
+ o.innerHTML=h}
+
+const fmt=n=>n.toFixed(1).replace('.',',');
+function answersText(){return Q.map(q=>{const a=ans(q);return `${q.n}: `+((q.typ==='text'?a.map(x=>x.trim()).filter(Boolean).join(' / '):a.map(x=>x||'–').join(', '))||'–')}).join(' | ')}
+function resText(){return `${S.name||'(ohne Name)'} · ${QUIZ} · ${S.res.date}\nAuswertung: ${S.res.mode==='claude'?'mit Claude':'ohne KI'}\nNoten: ${S.res.list.map(x=>`F${x.n}=${x.note}`).join(', ')}\nDurchschnitt: ${fmt(S.res.avg)}\nAntworten: ${answersText()}`}
+function formsUrl(){const [base,qs]=FORMS_LINK.split('?');if(!qs)return FORMS_LINK;
+ const v={QUIZ:QUIZ,NAME:S.name,SCHNITT:fmt(S.res.avg),TEXT:(`[${S.res.mode==='claude'?'mit Claude':'ohne KI'}] `+answersText()).slice(0,1500)};S.res.list.forEach(x=>v['F'+x.n]=String(x.note));
+ return base+'?'+qs.split('&').map(p=>{const i=p.indexOf('=');if(i<0)return p;const k=p.slice(0,i);let val=decodeURIComponent(p.slice(i+1).replace(/\+/g,' '));const q=/^".*"$/.test(val);const raw=val.replace(/^"|"$/g,'');if(raw in v){const nv=q?`"${v[raw]}"`:v[raw];return k+'='+encodeURIComponent(nv)}return p}).join('&')}
+
+function finish(list,mode){const avg=list.reduce((s,x)=>s+x.note,0)/list.length;S.res={list,avg:Math.round(avg*10)/10,mode,date:new Date().toLocaleDateString('de-DE')};save();drawQs();drawRes();document.getElementById('out').scrollIntoView({behavior:'smooth'})}
+
+async function doEval(){const msg=document.getElementById('goMsg');
+ if(!S.name.trim()){msg.textContent='Trag bitte zuerst oben deinen Namen ein.';document.getElementById('name').focus();return}
+ const leer=Q.filter(q=>ans(q).every(x=>!String(x).trim()));
+ if(leer.length&&!doEval.ok){doEval.ok=true;msg.textContent=`Frage ${leer.map(q=>q.n).join(', ')} ist noch leer. Drück noch einmal, wenn du trotzdem auswerten willst.`;return}
+ if(KI.enabled()){const b=document.getElementById('eval');b.disabled=true;b.textContent='Claude wertet aus …';
+  try{finish(await KI.eval(),'claude')}catch(e){msg.textContent=KI.err(e)+' Deine Antworten werden jetzt ohne KI ausgewertet.';finish(evalRules(),'regel')}return}
+ finish(evalRules(),'regel')}
+
+/* ---------- Eingaben ---------- */
+document.addEventListener('input',e=>{const el=e.target;if(el.id==='name'){S.name=el.value;save();return}
+ const sec=el.closest('[data-q]');if(!sec||el.tagName!=='TEXTAREA')return;const n=+sec.dataset.q;(S.a[n]=S.a[n]||[])[+el.dataset.i]=el.value;save()});
+let tEnd=0,tId=0;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ const sec=b.closest('[data-q]');
+ if(sec&&b.dataset.v!==undefined){if(locked())return;const n=+sec.dataset.q;const a=(S.a[n]=S.a[n]||[]);a[+b.dataset.i]=a[+b.dataset.i]===b.dataset.v?'':b.dataset.v;save();
+  sec.querySelectorAll(`button[data-i="${b.dataset.i}"]`).forEach(x=>x.setAttribute('aria-pressed',String(a[+b.dataset.i]===x.dataset.v)));return}
+ if(b.id==='eval')doEval();
+ else if(b.id==='reset'){if(b.dataset.sure){S={name:'',a:{},res:null};save();doEval.ok=false;drawQs();drawRes();scrollTo(0,0)}else{b.dataset.sure='1';b.textContent='Wirklich alles löschen? Noch einmal drücken.'}}
+ else if(b.id==='copy'){const t=resText();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{document.getElementById('copyMsg').textContent='Kopiert.'}).catch(()=>{const r=document.createRange();r.selectNodeContents(document.getElementById('resText'));const s=getSelection();s.removeAllRanges();s.addRange(r);document.getElementById('copyMsg').textContent='Text ist markiert. Kopiere ihn mit „Kopieren“.'})}
+ else if(b.id==='tStart'){tEnd=Date.now()+7*60000;clearInterval(tId);const out=document.getElementById('tOut');const tick=()=>{const s=Math.max(0,Math.round((tEnd-Date.now())/1000));out.textContent=s?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:'Zeit ist um.';if(!s)clearInterval(tId)};tick();tId=setInterval(tick,1000);b.textContent='Uhr neu starten'}
+});
+
+/* ---------- Claude (nur in der Version mit Claude, ab 18, mit Einwilligung) ---------- */
+const KI={sample:null,checked:false};
+KI.consent=(()=>{try{return JSON.parse(localStorage.getItem(KIKEY))||null}catch(e){return null}})();
+KI.save=()=>{try{KI.consent?localStorage.setItem(KIKEY,JSON.stringify(KI.consent)):localStorage.removeItem(KIKEY)}catch(e){}};
+KI.wahl=(()=>{try{return localStorage.getItem(WAHLKEY)}catch(e){return null}})();
+KI.setWahl=v=>{KI.wahl=v;try{v?localStorage.setItem(WAHLKEY,v):localStorage.removeItem(WAHLKEY)}catch(e){}};
+KI.isArt=()=>!!(window.claude&&window.claude.use);
+KI.enabled=()=>!!(KI.sample&&KI.consent&&KI.consent.ok);
+KI.gate=on=>{document.body.classList.toggle('gate',!!on);if(on)scrollTo(0,0)};
+KI.card=()=>{const box=document.getElementById('ki');
+ if(!KI.isArt()){
+  if(KI.wahl!=='ohne'){KI.gate(true);box.innerHTML=`<h2 style="margin-top:0">Wie willst du arbeiten?</h2><div class="wahl"><button class="ghost" id="wOhne"><b>Ohne KI</b><span>Deine Antworten werden auf deinem Gerät nach festen Regeln ausgewertet. Für alle geeignet.</span></button><button class="ghost" id="wMit"><b>Mit Claude</b><span>Claude liest deine Antworten und gibt Rückmeldung. Nur ab 18 und mit eigenem Claude-Konto.</span></button></div><div id="wInfo"></div>`;return}
+  KI.gate(false);box.innerHTML=`<h3>Version ohne KI</h3><p style="margin:0 0 8px">Die Auswertung läuft nur auf deinem Gerät.</p><div class="row"><button class="ghost chip" id="wWechsel">Version wechseln</button></div>`;return}
+ if(!KI.checked){KI.gate(false);box.innerHTML=`<p class="mut">Einen Moment, ich prüfe, ob Claude verfügbar ist …</p>`;return}
+ if(!KI.sample){KI.gate(false);box.innerHTML=`<h3>Auswertung</h3><p>Claude ist hier gerade nicht verfügbar. Die Seite wertet deine Antworten ohne KI aus.</p><p><a href="${GH_URL}" rel="noopener">Zur Version ohne KI</a></p>`;drawGo();return}
+ if(KI.consent&&KI.consent.ok){KI.gate(false);box.innerHTML=`<h3>Version mit Claude</h3><p>Du hast am ${esc(KI.consent.date)} eingewilligt. Deine Antworten gehen erst an Claude, wenn du auf „Fertig: Mit Claude auswerten“ drückst. Dein Name wird nicht an Claude gesendet.</p><div class="row"><a class="ghost chip lbtn" href="${GH_URL}" rel="noopener">Zur Version ohne KI wechseln</a><button class="ghost chip" id="kiOff">Einwilligung zurücknehmen</button></div>`;drawGo();return}
+ KI.gate(true);box.innerHTML=`<h2 style="margin-top:0">Version mit Claude: Bitte zuerst bestätigen</h2>
+<label class="ck"><input type="checkbox" data-kic> Ich bin mindestens 18 Jahre alt.</label>
+<label class="ck"><input type="checkbox" data-kic> Ich nutze mein eigenes Claude-Konto.</label>
+<label class="ck"><input type="checkbox" data-kic> Ich willige ein, dass meine Antworten an Claude (Anthropic) gesendet werden, wenn ich auf „Fertig: Mit Claude auswerten“ drücke. Mein Name wird nicht gesendet. Ich schreibe keine persönlichen Daten in die Antworten. Ich weiß, dass ich die Einwilligung jederzeit zurücknehmen kann.</label>
+<div class="row"><button id="kiYes" disabled>Weiter mit Claude</button><a class="ghost chip lbtn" href="${GH_URL}" rel="noopener">Lieber ohne KI arbeiten</a></div>
+<p class="mut">Bist du unter 18 oder unsicher? Dann arbeite ohne KI. Du verpasst nichts Wichtiges.</p>`};
+KI.prompt=()=>{const L=Q.map(q=>{const a=ans(q);let s=`### Frage ${q.n} (höchstens ${q.max} Punkte)\n${q.sit?'Situation: '+q.sit+'\n':''}Aufgabe: ${q.frage}\n`;
+  if(q.typ==='text')s+=q.felder.map((f,i)=>`${f}: ${a[i].trim()||'(leer)'}`).join('\n');
+  else s+=q.items.map((it,i)=>`${Array.isArray(it)&&q.typ==='wahl'?it[0]:it.join(' oder ')} → gewählt: ${a[i]||'(nichts)'}`).join('\n');
+  return s+`\nErwartung: ${q.loesung}`}).join('\n\n');
+ return `Du wertest ein kurzes Abruf-Quiz einer Schülerin oder eines Schülers der FOS 11 (Erziehungswissenschaften, Thema Gruppe und Gruppenphasen) aus. Ziel ist Verständnis und Anwendung, nicht wörtliches Auswendigwissen. Gib Punkte, wenn die Antwort sinngemäß stimmt, auch mit eigenen Worten oder Rechtschreibfehlern. Halbe Punkte sind erlaubt. Bei Umschreibe-Aufgaben gibt es nur Punkte, wenn die neue Notiz wirklich nur sichtbares oder hörbares Verhalten enthält.\n\n${L}\n\nAntworte NUR mit JSON in genau dieser Form, ohne weiteren Text:\n[{"nr":1,"punkte":0,"gut":["…"],"fehlt":["…"]}, … für alle 7 Fragen]\n"gut": was die Person richtig verstanden hat (kurz, konkret, duzen). "fehlt": was fehlt oder falsch ist und wie es richtig wäre (kurz, konkret, freundlich, duzen). Leere Liste, wenn nichts passt.`};
+KI.eval=async()=>{const r=await KI.sample(KI.prompt());const t=(r&&r.text)||'';const m=t.match(/\[[\s\S]*\]/);if(!m)throw new Error('format');const arr=JSON.parse(m[0]);
+ return Q.map(q=>{if(q.typ!=='text'){const r=q.grade(ans(q));return{n:q.n,pts:r.pts,max:q.max,note:NOTE(r.pts/q.max),gut:r.gut,fehlt:r.fehlt}}const x=arr.find(y=>+y.nr===q.n)||{};let p=Math.round(Math.max(0,Math.min(q.max,+x.punkte||0))*2)/2;const li=v=>(Array.isArray(v)?v:v?[v]:[]).map(String).filter(Boolean).slice(0,4);return{n:q.n,pts:p,max:q.max,note:NOTE(p/q.max),gut:li(x.gut),fehlt:li(x.fehlt)}})};
+KI.err=e=>{const c=e&&(e.code||e.name);return c==='not_granted'?'Claude darf hier nicht antworten, weil die Erlaubnis im Claude-Fenster nicht erteilt wurde.':c==='rate_limited'?'Claude ist gerade ausgelastet oder dein Kontingent ist aufgebraucht.':'Die Auswertung mit Claude hat nicht geklappt.'};
+document.addEventListener('change',e=>{if(e.target.matches('#ki [data-kic]')){document.getElementById('kiYes').disabled=![...document.querySelectorAll('#ki [data-kic]')].every(x=>x.checked)}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='kiYes'){KI.consent={ok:true,date:new Date().toLocaleDateString('de-DE')};KI.save();KI.card();drawGo()}
+ else if(b.id==='wOhne'){KI.setWahl('ohne');KI.card()}
+ else if(b.id==='wMit'){document.getElementById('wInfo').innerHTML=`<div class="help"><p style="margin-top:0"><b>Mit Claude</b> darfst du nur arbeiten, wenn du mindestens 18 Jahre alt bist und ein eigenes Claude-Konto hast. Auf der nächsten Seite bestätigst du das mit drei Haken.</p>`+(CLAUDE_URL?`<a class="lbtn" href="${CLAUDE_URL}" rel="noopener">Weiter zur Version mit Claude</a>`:'<p>Die Claude-Version ist noch nicht freigeschaltet. Frag deine Lehrkraft.</p>')+`</div>`}
+ else if(b.id==='wWechsel'){KI.setWahl(null);KI.card()}
+ else if(b.id==='kiOff'){KI.consent=null;KI.save();KI.card();drawGo()}});
+
+KI.card();drawQs();drawRes();
+if(KI.isArt()){claude.use('sample').then(s=>{KI.sample=s||null;KI.checked=true;KI.card()}).catch(()=>{KI.sample=null;KI.checked=true;KI.card()})}
+</script>
+</body>
+</html>

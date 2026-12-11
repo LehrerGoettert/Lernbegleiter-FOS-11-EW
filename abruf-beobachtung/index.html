@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Abruf-Quiz: Beobachtung</title>
-<meta name="claude:search" content="Abruf-Quiz mit sieben Anwendungsfragen zum Grundlagentext Beobachtung (FOS 11 Erziehungswissenschaften). Antworten tippen oder mit dem Stift schreiben, Auswertung mit Note je Frage, Rückmeldung was gut und was noch nicht so gut war, Abgabe an die Lehrkraft.">
+<meta name="claude:search" content="Abruf-Quiz: Beobachtung: sieben Anwendungsfragen (FOS 11 Erziehungswissenschaften, Beobachtung). Antworten tippen oder mit dem Stift schreiben, Auswertung mit Note je Frage, Rückmeldung was gut und was noch nicht so gut war, Abgabe an die Lehrkraft.">
 <style>
 /* Ruhig, schulisch, ermutigend. Petrol als Leitfarbe wie beim SRL-Begleiter. Systemschrift, keine externen Dateien. */
 :root{color-scheme:light dark;--bg:light-dark(#f7fafb,#0d1b21);--card:light-dark(#fff,#13262e);--ink:light-dark(#12262e,#e5eef1);--mut:light-dark(#4d636b,#a5b7bd);--pe:light-dark(#1f4e66,#7fb6cf);--pe2:light-dark(#dbe9ef,#1c3a47);--line:light-dark(#c9d6db,#2b4652);--r:#d33a2c;--y:#e8b10e;--g:#2f9a4a}
@@ -102,10 +102,11 @@ input:disabled,textarea:disabled{opacity:.75}
 </main>
 <script>
 'use strict';
-const KEY='abruf_beob_v1',WAHLKEY='abruf_beob_wahl',KIKEY='abruf_beob_ki';
+const KEY='abruf_beob_v1',WAHLKEY='abruf_beob_wahl',KIKEY='abruf_ki';
 const GH_URL='https://lehrergoettert.github.io/Lernbegleiter-FOS-11-EW/abruf-beobachtung/';
 const CLAUDE_URL='https://claude.ai/artifact/3WzgcFNuGEAKnheUg6tqfK';
-/* Microsoft-Forms-Link mit Vorbelegung. In Forms vorbelegen: Name=NAME, Frage 1 bis 7 = F1 … F7, Durchschnitt = SCHNITT, Antworten = TEXT */
+const QUIZ='Abruf-Quiz: Beobachtung';
+/* Microsoft-Forms-Link mit Vorbelegung. In Forms vorbelegen: Quiz=QUIZ, Name=NAME, Frage 1 bis 7 = F1 … F7, Durchschnitt = SCHNITT, Antworten = TEXT */
 const FORMS_LINK='';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -230,9 +231,9 @@ function drawRes(){const o=document.getElementById('out');if(!S.res){o.innerHTML
 
 const fmt=n=>n.toFixed(1).replace('.',',');
 function answersText(){return Q.map(q=>{const a=ans(q);return `${q.n}: `+((q.typ==='text'?a.map(x=>x.trim()).filter(Boolean).join(' / '):a.map(x=>x||'–').join(', '))||'–')}).join(' | ')}
-function resText(){return `${S.name||'(ohne Name)'} · Abruf-Quiz Beobachtung · ${S.res.date}\nAuswertung: ${S.res.mode==='claude'?'mit Claude':'ohne KI'}\nNoten: ${S.res.list.map(x=>`F${x.n}=${x.note}`).join(', ')}\nDurchschnitt: ${fmt(S.res.avg)}\nAntworten: ${answersText()}`}
+function resText(){return `${S.name||'(ohne Name)'} · ${QUIZ} · ${S.res.date}\nAuswertung: ${S.res.mode==='claude'?'mit Claude':'ohne KI'}\nNoten: ${S.res.list.map(x=>`F${x.n}=${x.note}`).join(', ')}\nDurchschnitt: ${fmt(S.res.avg)}\nAntworten: ${answersText()}`}
 function formsUrl(){const [base,qs]=FORMS_LINK.split('?');if(!qs)return FORMS_LINK;
- const v={NAME:S.name,SCHNITT:fmt(S.res.avg),TEXT:(`[${S.res.mode==='claude'?'mit Claude':'ohne KI'}] `+answersText()).slice(0,1500)};S.res.list.forEach(x=>v['F'+x.n]=String(x.note));
+ const v={QUIZ:QUIZ,NAME:S.name,SCHNITT:fmt(S.res.avg),TEXT:(`[${S.res.mode==='claude'?'mit Claude':'ohne KI'}] `+answersText()).slice(0,1500)};S.res.list.forEach(x=>v['F'+x.n]=String(x.note));
  return base+'?'+qs.split('&').map(p=>{const i=p.indexOf('=');if(i<0)return p;const k=p.slice(0,i);let val=decodeURIComponent(p.slice(i+1).replace(/\+/g,' '));const q=/^".*"$/.test(val);const raw=val.replace(/^"|"$/g,'');if(raw in v){const nv=q?`"${v[raw]}"`:v[raw];return k+'='+encodeURIComponent(nv)}return p}).join('&')}
 
 function finish(list,mode){const avg=list.reduce((s,x)=>s+x.note,0)/list.length;S.res={list,avg:Math.round(avg*10)/10,mode,date:new Date().toLocaleDateString('de-DE')};save();drawQs();drawRes();document.getElementById('out').scrollIntoView({behavior:'smooth'})}
