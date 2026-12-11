@@ -70,6 +70,7 @@ body.gate main>*:not(#ki){display:none}
 .wahl b{font-size:18px}.wahl span{font-weight:400}
 a.lbtn{display:inline-block;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:10px;background:var(--pe);color:var(--card)}
 a.lbtn.ghost{background:transparent;color:var(--pe);border:2px solid var(--pe)}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -91,7 +92,7 @@ a.lbtn.ghost{background:transparent;color:var(--pe);border:2px solid var(--pe)}
 <li><b>Prüfen:</b> Kann ich die Antwort ohne Text sagen?</li>
 <li><b>Nachbessern.</b></li>
 </ol>
-<p class="mut">Welche Stufe passt? Ampel rot bei der Nummer im Lernbegleiter → Einstieg. Gelb → Sicher. Grün → Profi. Am Ende bekommst du eine automatische Rückmeldung nach der Einschätzungstabelle „Lesen mit Fragen“. Alles bleibt nur in diesem Browser gespeichert. Nichts wird hochgeladen.</p>
+<p class="mut">Welche Stufe passt? Ampel rot bei der Nummer im Lernbegleiter → Einstieg. Gelb → Sicher. Grün → Profi. Am Ende bekommst du eine Rückmeldung nach der Einschätzungstabelle „Lesen mit Fragen“. Deine Eingaben werden nur in diesem Browser gespeichert.</p>
 </div>
 <div id="app"></div>
 <div class="card">
@@ -152,7 +153,7 @@ const A=[
  m:"Ein Protokoll enthält Rahmendaten (Datum, Uhrzeit, Ort, Anlass, Art der Beobachtung), die Beteiligten, genaue Zeiten und wörtliche Rede. Es beschreibt genau und detailliert, auch Mimik, Gestik und Blicke, und bleibt sachlich und neutral, ohne Deutung oder Meinung."}
 ];
 const TEIL={1:"Teil 1: Was ist Beobachtung? (DS 1)",2:"Teil 2: Wozu und wie beobachtet man? (Hausaufgabe)",3:"Teil 3: Das Beobachtungsprotokoll (DS 2)"};
-const KEY='t14lesen_v1';
+const KEY='t14lesen_v1';const ART=!!(window.claude&&window.claude.use);
 let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -194,7 +195,7 @@ function render(){
 <div class="step"><h3><span class="sn">1</span>Ziel setzen</h3>
 <p class="mut">Dieser Abschnitt gehört zu ${a.nr} im Lernbegleiter: ${esc(a.lb)}</p>
 <label>Nach diesem Abschnitt will ich erklären können …<input type="text" data-f="ziel" value="${esc(d.ziel||'')}"></label>
-<p class="mut">Für Profis: Lese ich diesen Abschnitt genau oder überfliege ich ihn, weil ich ihn schon kann?</p>
+<p class="mut">Nur wenn deine Ampel grün ist (Profi): Lese ich diesen Abschnitt genau oder überfliege ich ihn, weil ich ihn schon kann?</p>
 <div class="row"><button class="ghost chip" data-mode="genau" aria-pressed="${d.mode==='genau'}">genau lesen</button><button class="ghost chip" data-mode="ueber" aria-pressed="${d.mode==='ueber'}">nur überfliegen</button></div>
 ${d.mode?`<label>Warum?<input type="text" data-f="modeW" value="${esc(d.modeW||'')}"></label>`:''}
 </div>
@@ -207,13 +208,14 @@ ${d.stufe?`<label>Meine Frage am Rand<input type="text" data-f="frage" value="${
 </div>
 <div class="step"><h3><span class="sn">4</span>Noch einmal lesen und nur die Antwort markieren</h3>
 <label>Schreib hier ab, was du markiert hast (nur die markierten Wörter)<textarea data-f="mark">${esc(d.mark||'')}</textarea></label>
-<label class="filebtn">📷 Foto deiner Markierung auswerten lassen<input type="file" accept="image/*" data-ocr="1"></label>
-<p class="mut" style="margin:0">Die Texterkennung läuft nur auf diesem Gerät. Sie erkennt Textmarker und deutliche Unterstreichungen. Handschrift erkennt sie kaum.</p>
+${ART?`<label class="filebtn">📷 Foto deiner Markierung hinzufügen<input type="file" accept="image/*" data-ocr="1"></label>
+<p class="mut" style="margin:0">Claude kann sich das Foto in Schritt 6 ansehen, wenn du es mitschickst. Auf dem Foto darf kein Name stehen.</p>`:`<label class="filebtn">📷 Foto deiner Markierung auswerten lassen<input type="file" accept="image/*" data-ocr="1"></label>
+<p class="mut" style="margin:0">Die Texterkennung läuft nur auf diesem Gerät. Sie erkennt Textmarker, deutliche Unterstreichungen und Notizen am Rand. Handschrift liest sie nur unsicher.</p>`}
 <div id="ocr${a.n}"></div>
 ${d.stufe==='Profi'?`<label>Meine Notiz am Rand: Wie hängen die markierten Begriffe zusammen?<input type="text" data-f="rand" value="${esc(d.rand||'')}"></label>`:''}
 </div>
 <div class="step"><h3><span class="sn">5</span>Prüfen</h3>
-${['Ich habe nur einen Abschnitt bearbeitet.','Meine Frage steht am Rand.','Ich habe nur die Antwort markiert.','Ich kann die Antwort ohne Text sagen.'].map((t,i)=>`<label class="ck"><input type="checkbox" data-c="${i}"${(d.ck||[])[i]?' checked':''}> ${t}</label>`).join('')}
+${['Ich habe nur in diesem Abschnitt markiert.','Meine Frage steht am Rand.','Ich habe nur die Antwort markiert.','Ich kann die Antwort ohne Text sagen.'].map((t,i)=>`<label class="ck"><input type="checkbox" data-c="${i}"${(d.ck||[])[i]?' checked':''}> ${t}</label>`).join('')}
 <label>Deck den Text ab. Erkläre die Antwort auf deine Frage in eigenen Worten. Profis nennen ein Beispiel aus ihrer Praxisstelle.<textarea data-f="erkl">${esc(d.erkl||'')}</textarea></label>
 <p style="margin:8px 0 4px"><b>Wie sicher bist du?</b></p>
 <div class="row">${[['sicher','sicher'],['etwas','etwas unsicher'],['sehr','sehr unsicher']].map(([k,t])=>`<button class="ghost chip" data-sicher="${k}" aria-pressed="${d.sicher===k}">${t}</button>`).join('')}</div>
@@ -221,7 +223,7 @@ ${d.sicher&&d.sicher!=='sicher'?reflHelp(a,d):''}
 </div>
 <div class="step"><h3><span class="sn">6</span>Nachbessern</h3>
 <label>Was hast du verbessert? (Frage geschärft, Markierung radiert, Antwort ergänzt …)<textarea data-f="nach">${esc(d.nach||'')}</textarea></label>
-<div class="row"><button data-fb="1">Rückmeldung anzeigen</button></div>
+<div class="row"><button data-fb="1">${d.fb?'Rückmeldung aktualisieren':'Rückmeldung anzeigen'}</button></div>
 <div class="fb" id="fb${a.n}">${d.fb?feedback(a,d):''}</div>
 <div class="kibox" id="kib${a.n}"></div>
 </div>
@@ -229,11 +231,12 @@ ${d.sicher&&d.sicher!=='sicher'?reflHelp(a,d):''}
  }
  document.getElementById('app').innerHTML=h;
  for(const k of Object.keys(OCR.st))drawOcr(+k);
+ for(const k of Object.keys(PURL))showPh(+k);
 }
 function helpFor(a,d){
  if(d.stufe==='Einstieg')return `<div class="help"><b>Deine Frage ist vorgegeben:</b><br>${esc(a.q)}<div class="row" style="margin-top:8px"><button class="ghost chip" data-take="1">Frage übernehmen</button></div></div>`;
  if(d.stufe==='Sicher')return `<div class="help"><b>Frage-Starter:</b> Tippe einen an und ergänze ihn mit Begriffen aus dem Abschnitt.<div class="row" style="margin-top:8px">${a.st.map((s,i)=>`<button class="ghost chip" data-starter="${i}">${esc(s)}</button>`).join('')}</div></div>`;
- return `<div class="help warn"><b>Keine Hilfe.</b> Formuliere eine eigene Frage und verbinde sie mit einem anderen Abschnitt oder Thema. Zum Beispiel so: ${esc(a.pr)}</div>`;
+ return `<div class="help warn"><b>Profi: keine Frage-Hilfe.</b> Formuliere eine eigene Frage, die diesen Abschnitt mit einem anderen Abschnitt, einem Effekt aus der Wahrnehmungs-Reihe oder deiner Praxisstelle verbindet.<details style="margin-top:6px"><summary>Ich brauche doch ein Beispiel</summary><p style="margin:6px 0 0">${esc(a.pr)}</p></details></div>`;
 }
 function reflHelp(a,d){
  const lvl=d.hl||0;
@@ -242,7 +245,7 @@ function reflHelp(a,d){
  if(lvl>=1)h+=`<p><b>Prüffragen:</b> Beantwortet deine Antwort wirklich deine Frage? Steht sie in diesem Abschnitt oder in einem anderen? Deck den Text ab und sag die Antwort halblaut. Wo stockst du? Dort liest du noch einmal nach.</p>`;
  if(lvl>=2)h+=`<p><b>Darauf kommt es in diesem Abschnitt an.</b> Hake ab, was du markiert oder erklärt hast:</p>`+a.k.map((k,i)=>`<label class="ck"><input type="checkbox" data-kk="${i}"${(d.kk||[])[i]?' checked':''}> ${esc(k[0])}</label>`).join('');
  if(lvl>=3)h+=`<p><b>Musterantwort:</b> ${esc(a.m)}</p><p class="mut">Vergleiche: Was fehlt bei dir? Ergänze es in Schritt 6.</p>`;
- if(d.sicher==='sehr')h+=`<div style="margin-top:12px"><b>Foto-Vergleich:</b> Fotografiere deine markierte Textstelle. Das Foto erscheint neben den Schlüsselbegriffen. So siehst du, ob du die wichtigen Stellen markiert hast und ob du zu viel markiert hast. Das Foto bleibt nur auf diesem Gerät und wird nicht gespeichert.<div class="row" style="margin-top:8px"><input type="file" accept="image/*" capture="environment" data-photo="1" aria-label="Foto der markierten Textstelle"></div><div class="photo" id="ph${a.n}" hidden><img alt="Dein Foto der markierten Textstelle"><div><b>Hast du das markiert?</b>`+a.k.map((k,i)=>`<label class="ck"><input type="checkbox" data-kk="${i}"${(d.kk||[])[i]?' checked':''}> ${esc(k[0])}</label>`).join('')+`<p class="mut">Markiert sind höchstens ein paar Wörter pro Punkt? Dann ist es genau richtig.</p></div></div></div>`;
+ if(d.sicher==='sehr')h+=`<div style="margin-top:12px"><b>Foto-Vergleich:</b> Leg dein Foto neben die Schlüsselbegriffe. Hast du die wichtigen Stellen markiert? Hast du zu viel markiert? ${PHOTO[a.n]?'Hier ist dein Foto aus Schritt 4.':'Wähle ein Foto deiner markierten Textstelle.'} Das Foto bleibt nur auf diesem Gerät.<div class="row" style="margin-top:8px"><label class="filebtn">📷 ${PHOTO[a.n]?'Anderes Foto wählen':'Foto wählen'}<input type="file" accept="image/*" data-photo="1"></label></div><div class="photo" id="ph${a.n}" hidden><img alt="Dein Foto der markierten Textstelle"><div><b>Hast du das markiert?</b>`+(lvl>=2?'<p class="mut">Hake oben bei Tipp 2 ab, was du auf dem Foto markiert siehst.</p>':a.k.map((k,i)=>`<label class="ck"><input type="checkbox" data-kk="${i}"${(d.kk||[])[i]?' checked':''}> ${esc(k[0])}</label>`).join(''))+`<p class="mut">Markiert sind höchstens ein paar Wörter pro Punkt? Dann ist es genau richtig.</p></div></div></div>`;
  return h+'</div>';
 }
 function feedback(a,d){
@@ -284,7 +287,7 @@ function feedback(a,d){
   const ratio=mw/Math.max(mh,1);
   if(mw>30||ratio>10){mk=1;mt=`Du hast ${mw} Wörter markiert, aber nur ${mh} Kernpunkt(e) getroffen. Das ist noch zu viel. Markiere nur die Antwort auf deine Frage.`}
   else if(mh>=2||(mh>=1&&a.k.length<=4)){mk=2;mt=`Deine Markierung ist knapp (${mw} Wörter) und trifft ${mh} Kernpunkte.`;
-   if(mw<=15&&words(d.rand)>=3){const rk=hits(a,d.rand).length;if(rk>=1&&/(weil|denn|deshalb|dadurch|damit|führt|hängt|bedeutet|daher|also|→|->)/.test((d.rand||'').toLowerCase())){mk=3;mt='Nur Schlüsselbegriffe markiert und den Zusammenhang am Rand erklärt. Sehr gut.'}else mt+=' Deine Randnotiz nennt Begriffe, aber noch keinen Zusammenhang. Verbinde sie mit „weil“, „dadurch“ oder einem Pfeil.'}
+   if(mw<=15&&words(d.rand)>=3){const rk=hits(a,d.rand).length;if(rk>=1&&/(weil|denn|deshalb|dadurch|damit|führt|hängt|bedeutet|daher|also|dann|sonst|zuerst|erst|→|->)/.test((d.rand||'').toLowerCase())){mk=3;mt='Nur Schlüsselbegriffe markiert und den Zusammenhang am Rand erklärt. Sehr gut.'}else if(rk<1)mt+=' Nutze in deiner Randnotiz die Fachbegriffe aus dem Abschnitt und verbinde sie mit „weil“, „dadurch“ oder einem Pfeil.';else mt+=' Deine Randnotiz nennt Begriffe, aber noch keinen Zusammenhang. Verbinde sie mit „weil“, „dadurch“ oder einem Pfeil.'}
    else mt+=' Für Profi: Markiere nur Schlüsselbegriffe (höchstens etwa 15 Wörter) und notiere am Rand, wie sie zusammenhängen.'}
   else{mk=1;mt='In deiner Markierung fehlen noch wichtige Begriffe. Prüfe, ob du wirklich die Antwort auf deine Frage markiert hast.'}
  }else mt='Schreib in Schritt 4 ab, was du markiert hast. Dann kann die Seite es prüfen.';
@@ -295,11 +298,11 @@ function feedback(a,d){
  const copiedModel=words(d.erkl)>=8&&overlap(d.erkl,a.m)>=0.75;
  const praxisOk=PRAXIS.test(norm(d.erkl)+' ')&&words(d.erkl)>=15;
  if(all)p=1;
- if(p>=1&&words(d.nach)>=3)p=2;
+ if(p>=1&&words(d.nach)>=2)p=2;
  if(p>=2&&eh>=need&&praxisOk&&!copiedMark&&!copiedModel)p=3;
  if(p===0)pt.push('Hake in Schritt 5 alle vier Prüfpunkte ab, wenn sie stimmen.');
  if(ck[3]&&words(d.erkl)<5)pt.push('Du hast angekreuzt, dass du die Antwort ohne Text sagen kannst. Schreib sie zur Probe in das Feld.');
- if(p===1)pt.push('Für Sicher: Suche einen eigenen Fehler und schreib in Schritt 6, was du verbessert hast.');
+ if(p===1)pt.push(words(d.nach)?'Für Sicher: Schreib in Schritt 6 genauer, was du verbessert hast.':'Für Sicher: Suche einen eigenen Fehler und schreib in Schritt 6, was du verbessert hast.');
  if(p===2&&!(eh>=need))pt.push(`Für Profi: Deine Erklärung braucht mindestens ${need} Kernpunkte (bisher ${eh}).`);
  if(p===2&&!praxisOk)pt.push('Für Profi: Erkläre die Antwort mit einem konkreten Beispiel aus deiner Praxisstelle.');
  if(p===3)pt.push('Du erklärst ohne Text und mit Praxisbeispiel. Sehr gut.');
@@ -341,8 +344,8 @@ app.addEventListener('input',e=>{const det=e.target.closest('details.abs');if(!d
  else if(el.dataset.mn!==undefined){const st=OCR.st[+det.dataset.n];if(st&&st.notes)st.notes[+el.dataset.mn].txt=el.value}
  else if(el.dataset.kk!==undefined){(d.kk=d.kk||[])[+el.dataset.kk]=el.checked;save();det.querySelectorAll(`[data-kk="${el.dataset.kk}"]`).forEach(x=>x.checked=el.checked)}
 });
-app.addEventListener('change',e=>{const el=e.target;if(el.dataset.ocr){const det=el.closest('details.abs');const f=el.files&&el.files[0];if(f){PHOTO[+det.dataset.n]=f;runOcr(+det.dataset.n,f);if(window.KI)KI.draw(+det.dataset.n)}el.value='';return}if(!el.dataset.photo)return;const det=el.closest('details.abs');const f=el.files&&el.files[0];if(!f)return;PHOTO[+det.dataset.n]=f;if(window.KI)KI.draw(+det.dataset.n);
- const box=document.getElementById('ph'+det.dataset.n);const img=box.querySelector('img');if(img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);img.src=URL.createObjectURL(f);box.hidden=false});
+app.addEventListener('change',e=>{const el=e.target;if(el.dataset.ocr){const det=el.closest('details.abs');const f=el.files&&el.files[0];if(f){const nn=+det.dataset.n;setPhoto(nn,f);if(window.claude&&window.claude.use){OCR.st[nn]={state:'err',msg:'Foto gespeichert (nur auf diesem Gerät). Tippe deine Markierung oben ab. In Schritt 6 kannst du das Foto bei „Rückmeldung von Claude“ mitschicken.'};drawOcr(nn)}else runOcr(nn,f);const y=scrollY;render();scrollTo(0,y)}el.value='';return}if(!el.dataset.photo)return;const det=el.closest('details.abs');const f=el.files&&el.files[0];if(!f)return;setPhoto(+det.dataset.n,f);
+ const y=scrollY;render();scrollTo(0,y);el.value=''});
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const det=b.closest('details.abs');if(!det)return;const n=+det.dataset.n;const a=A.find(x=>x.n===n);const d=g(n);
  const keepScroll=()=>{const y=scrollY;render();scrollTo(0,y)};
  if(b.dataset.ow!==undefined){const st=OCR.st[n];const x=st.ws[+b.dataset.ow];x.on=!x.on;const y=scrollY;const sc=document.querySelector('#ocr'+n+' .ocrtext');const t=sc?sc.scrollTop:0;drawOcr(n);const sc2=document.querySelector('#ocr'+n+' .ocrtext');if(sc2)sc2.scrollTop=t;scrollTo(0,y);const nb=document.querySelector(`#ocr${n} [data-ow="${b.dataset.ow}"]`);if(nb)nb.focus();return}
@@ -358,7 +361,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  else if(b.dataset.hl){d.hl=Math.max(d.hl||0,+b.dataset.hl);save();keepScroll()}
  else if(b.dataset.take){d.frage=a.q;save();keepScroll()}
  else if(b.dataset.starter){d.frage=a.st[+b.dataset.starter];save();keepScroll();const inp=document.querySelector(`details[data-n="${n}"] [data-f="frage"]`);if(inp){inp.focus();const i=inp.value.indexOf('…');if(i>=0)inp.setSelectionRange(i,i+1)}}
- else if(b.dataset.fb){d.fb=1;save();const box=document.getElementById('fb'+n);box.innerHTML=feedback(a,d);det.querySelector('summary').innerHTML=`Abschnitt ${a.n}: ${esc(a.ti)} <span class="tag">${a.nr}</span><span class="done">✓</span>`;box.scrollIntoView({block:'nearest'})}
+ else if(b.dataset.fb){d.fb=1;save();b.textContent='Rückmeldung aktualisieren';const box=document.getElementById('fb'+n);box.innerHTML=feedback(a,d);det.querySelector('summary').innerHTML=`Abschnitt ${a.n}: ${esc(a.ti)} <span class="tag">${a.nr}</span><span class="done">✓</span>`;box.scrollIntoView({block:'nearest'})}
 });
 let armed=false;document.getElementById('reset').addEventListener('click',()=>{const m=document.getElementById('resetMsg');if(!armed){armed=true;m.textContent='Zum Bestätigen noch einmal klicken.';setTimeout(()=>{armed=false;m.textContent=''},5000);return}S={};save();render();armed=false;m.textContent='Alles gelöscht.'});
 const VOC=["Abschnitt", "Abschnitte", "Alltag", "Alltagsaufgaben", "Altenheim", "Alter", "Anlass", "Anna", "Arbeit", "Art", "Arten", "Aufwand", "Aus", "Aussagen", "Ausschnitt", "Außerdem", "Bedingungen", "Bedürfnisse", "Behinderung", "Beispiel", "Beobachten", "Beobachterin", "Beobachters", "Beobachteten", "Beobachtung", "Beobachtungen", "Beobachtungsart", "Beobachtungsbereiche", "Beobachtungsbogen", "Beobachtungsprotokoll", "Berufen", "Beschreiben", "Beschreibung", "Beteiligte", "Beurteilung", "Beurteilungen", "Bewerten", "Bewertung", "Blicke", "Checkliste", "Das", "Datum", "Denken", "Deshalb", "Deuten", "Deutung", "Deutungen", "Die", "Dokumentation", "Doppelrolle", "Eine", "Einordnung", "Einrichtungen", "Einwegscheibe", "Eltern", "Entwicklung", "Entwicklungsverläufe", "Ergebnis", "Ergebnisse", "Erinnerungslücken", "Erscheinungsbild", "Erst", "Erwartungen", "Erzieherin", "Erziehungswissenschaften", "Etiketten", "FOS", "Fachkraft", "Fachkräfte", "Fachkräften", "Fehlentwicklungen", "Folgen", "Freiraum", "Freispiel", "Fremd", "Fremdbeobachtung", "Förderbedarf", "Gedächtnis", "Gefühle", "Gegensatzpaaren", "Geheimnis", "Gelegenheitsbeobachtung", "Genau", "Genaue", "Genauso", "Geschehen", "Geschlecht", "Gesellschaft", "Gestik", "Greife", "Grundlage", "Grundlagen", "Gruppe", "Gruppengröße", "Handeln", "Handlungen", "Handwerk", "Hilfe", "Interessen", "Interpretation", "Ist", "Jana", "Jede", "Kamera", "Kind", "Kinder", "Kindern", "Kita", "Konzentration", "Kürzel", "Lehrbuchauszug", "Lernfortschritte", "Lernverhalten", "Lärm", "Macht", "Man", "Mehr", "Meinung", "Menschen", "Merke", "Merkmale", "Mimik", "Minuten", "Miteinander", "Motive", "Motorik", "Mögliche", "Nach", "Name", "Nicht", "Normen", "OGS", "Offen", "Ort", "Paaren", "Person", "Personen", "Plan", "Planung", "Problem", "Protokoll", "Pädagogische", "Qualität", "Quelle", "Rahmendaten", "Rand", "Reaktionen", "Rede", "Ressourcen", "Sachlich", "Schaukelpferd", "Schnelle", "Schritte", "Schritten", "Selbstbeobachtung", "Selbstreflexion", "Sie", "Situation", "Situationen", "Sozialverhalten", "Spalten", "Spiel", "Sprache", "Streit", "Strichliste", "Strukturiert", "Stufe", "Stärken", "Systematisch", "Tageszeit", "Technik", "Teil", "Teilnehmend", "Uhrzeit", "Unstrukturiert", "Unterricht", "Unterstützung", "Verarbeitungsstufen", "Verdeckt", "Verfassung", "Verhalten", "Verhaltensweise", "Verlag", "Verlaufsprotokoll", "Video", "Von", "Vor", "Vorgaben", "Vorgänge", "Vorteil", "Vorurteile", "Wahrgenommene", "Wahrnehmen", "Wahrnehmung", "Warum", "Was", "Weil", "Wen", "Wer", "Werte", "Werten", "Wie", "Wir", "Wohngruppe", "Wozu", "Wörter", "Wörtliche", "Zeit", "Zeiten", "Zeitraum", "Ziel", "Ziele", "Zielen", "Zusammenhang", "aber", "absichtlich", "absolut", "abzubauen", "achtet", "alle", "allen", "alles", "alltäglich", "als", "also", "andere", "anderen", "anfangs", "angemessen", "anhand", "arbeiten", "auch", "auf", "auffällig", "auffälliges", "aus", "auszuwerten", "auszuüben", "außerdem", "begleiten", "bemerken", "beobachte", "beobachten", "beobachtet", "beschreiben", "beschrieben", "besser", "bestimmte", "bestimmtes", "bewerten", "bewusst", "bis", "brauchen", "braucht", "bzw", "dabei", "dagegen", "danach", "dann", "darum", "das", "dass", "dem", "den", "denen", "denkt", "der", "des", "deshalb", "detailliert", "deuten", "die", "dieser", "dokumentiert", "drei", "ehrlich", "eigene", "eigenen", "eigenes", "ein", "eine", "einem", "einen", "einer", "eingehen", "eingewöhnt", "einordnen", "enger", "erfassen", "erfasst", "erkennen", "erst", "ethisch", "fairer", "fehlt", "fest", "festgehalten", "festgelegten", "festhalten", "festzuhalten", "festzustellen", "findet", "formulieren", "fühlt", "für", "ganze", "geht", "gehört", "geklärt", "gekürzt", "genau", "genaue", "genauer", "geplant", "geplante", "geschieht", "gesprochen", "getrennt", "getrennten", "gezielte", "gilt", "gleichzeitig", "grobe", "gut", "haben", "hat", "helfen", "heraus", "hält", "hängen", "hören", "hört", "ich", "ihr", "ihre", "immer", "ist", "jede", "jeder", "kann", "kein", "keine", "kennt", "klar", "klarem", "kleinsten", "kontrollieren", "kreativ", "kurz", "können", "körperliche", "lange", "lassen", "legt", "leicht", "lächelt", "längere", "lässt", "lückenhaft", "man", "mehr", "meist", "mich", "mischen", "mit", "mitschreibt", "mitten", "morgens", "möglichst", "müssen", "nach", "natürliche", "neutral", "nicht", "nichts", "noch", "nur", "oder", "offen", "oft", "ohne", "passiert", "persönliche", "persönlichen", "problematisch", "professionellen", "prüfen", "psychisches", "pädagogische", "pädagogischen", "pädagogisches", "reagieren", "rechtlich", "richtet", "sachlich", "schaukelt", "scheint", "schnell", "schon", "schwer", "sehen", "sein", "selbst", "sich", "sichtbar", "sichtbares", "sie", "sieht", "sind", "sitzt", "sondern", "sonst", "sozial", "spürt", "stehen", "steht", "ständig", "stört", "systematisch", "systematische", "teilnehmend", "tolerierbar", "tollpatschig", "trennen", "trennt", "tun", "tut", "unbemerkt", "unbewusst", "und", "ungeplant", "unstrukturiert", "unter", "unterscheiden", "unverfälschtes", "vergleichbar", "vergleichbare", "vergleichen", "verhaltensauffällig", "vermeiden", "vermuten", "vermutlich", "verstehen", "verändert", "viel", "vier", "volle", "von", "voneinander", "vor", "vorsichtig", "vorzubeugen", "wann", "was", "weil", "weiterzuentwickeln", "weitreichende", "wenn", "wer", "werden", "wertenden", "wertneutral", "wichtig", "wichtigsten", "wie", "wir", "wird", "wirkt", "wissen", "wohlzufühlen", "womit", "zeigen", "zielgerichtet", "zufällig", "zum", "zur", "zurück", "zusammengefasst", "Überzeugungen", "äußeres", "äußerlich", "über", "überprüfbar", "überprüfen", "üblich"];
@@ -409,7 +412,9 @@ function drawNotes(n,st){if(!st.notes||!st.notes.length)return '<p class="mut">N
   ${tgt!==n?`<p class="mut" style="margin:4px 0 0">Wird bei Abschnitt ${tgt} eingetragen, weil die Notiz dort steht.</p>`:''}<p class="mut" role="status" id="nm${n}_${i}" style="margin:4px 0 0"></p></div></div>`});
  return h}
 /* ===== Foto-Texterkennung: läuft komplett im Browser (Tesseract, deutsches Modell). Nichts wird hochgeladen. ===== */
-const OCR={w:null,p:null,st:{}};const PHOTO={};
+const OCR={w:null,p:null,st:{}};const PHOTO={},PURL={};
+function setPhoto(n,f){if(PURL[n])URL.revokeObjectURL(PURL[n]);PHOTO[n]=f;PURL[n]=URL.createObjectURL(f)}
+function showPh(n){const box=document.getElementById('ph'+n);if(!box||!PURL[n])return;box.querySelector('img').src=PURL[n];box.hidden=false}
 function loadScript(src){return new Promise((ok,no)=>{if(window.Tesseract)return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Skript fehlt: '+src));document.head.appendChild(s)})}
 function getWorker(log){OCR.log=log;if(OCR.w)return Promise.resolve(OCR.w);
  if(!OCR.p)OCR.p=(async()=>{await loadScript('ocr/tesseract.min.js');const base=new URL('ocr/',location.href).href;
