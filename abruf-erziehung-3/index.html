@@ -65,7 +65,7 @@ a.lbtn.ghost{background:transparent;color:var(--pe);border:2px solid var(--pe)}
 .q label b{display:block;margin-bottom:3px}
 .opt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
 .opt .st{flex:1 1 260px}
-.opt button{min-width:52px}
+.opt button{min-width:52px}.opt .bt{display:flex;gap:6px;flex:0 0 auto}
 textarea.hand{min-height:96px;line-height:1.6}
 .res td.n{font-size:22px;font-weight:800;text-align:center;width:56px}
 .n1,.n2{color:var(--g)}.n3,.n4{color:light-dark(#9a6b00,#e8b10e)}.n5,.n6{color:var(--r)}
@@ -84,8 +84,9 @@ input:disabled,textarea:disabled{opacity:.75}
 </header>
 <main>
 <section class="card" id="ki" aria-live="polite"></section>
-<section class="card" id="intro">
-<h2 style="margin-top:0">So geht's</h2>
+<section class="card" id="intro" style="position:relative">
+<div style="position:absolute;top:10px;right:12px;text-align:right;max-width:140px;font-size:12px;line-height:1.3"><button class="ghost chip" id="tStart" style="font-size:12px;padding:3px 8px;min-height:0">7-Min.-Uhr</button> <span class="timer" id="tOut" aria-live="off" style="font-size:13px"></span><div class="mut">nur zum Üben zu Hause</div></div>
+<h2 style="margin-top:0;padding-right:150px">So geht's</h2>
 <p><b>Warum?</b> Wer sich erinnern muss, behält mehr als beim Wiederlesen. Deine Rückmeldung zeigt dir, was du schon kannst und was du noch lernen musst. So bewertest du dein Lernen selbst.</p>
 <ol style="margin:0;padding-left:22px">
 <li>Leg Heft und Text weg. Beantworte die 7 Fragen aus dem Kopf.</li>
@@ -93,7 +94,6 @@ input:disabled,textarea:disabled{opacity:.75}
 <li>Drück am Ende auf „Fertig: Auswerten“. Du siehst für jede Frage eine Note und was du schon gut weißt.</li>
 <li>Gib dein Ergebnis über den Knopf „Ergebnis abgeben“ ab.</li>
 </ol>
-<div class="row" style="margin-top:12px"><button class="ghost chip" id="tStart">7-Minuten-Uhr starten</button><span class="timer" id="tOut" aria-live="off"></span></div>
 <p class="mut" style="margin-bottom:0">Deine Antworten bleiben nur auf diesem Gerät gespeichert, bis du sie selbst abgibst.</p>
 </section>
 <section class="card"><label><b>Dein Vor- und Nachname</b><input type="text" id="name" autocomplete="name"></label></section>
@@ -211,7 +211,7 @@ const locked=()=>!!S.res;
 function drawQs(){const L=locked()?' disabled':'';let h='';
  for(const q of Q){const a=ans(q);h+=`<section class="q" data-q="${q.n}"><h3>Frage ${q.n} <span class="tag">Nr. ${esc(q.nr)}</span></h3>${q.sit?`<div class="sit">${esc(q.sit)}</div>`:''}<p style="margin:6px 0"><b>${esc(q.frage)}</b></p>`;
   if(q.typ==='text')q.felder.forEach((f,i)=>{h+=`<label><b>${esc(f)}</b><textarea class="hand" data-i="${i}" spellcheck="true"${L}>${esc(a[i])}</textarea></label>`});
-  if(q.typ==='wahl')q.items.forEach(([s],i)=>{h+=`<div class="opt" role="group" aria-label="${esc(s)}"><span class="st">${esc(s)}</span>${q.opts.map(o=>`<button class="ghost chip" data-i="${i}" data-v="${o}" aria-pressed="${a[i]===o}"${L}>${o}</button>`).join('')}</div>`});
+  if(q.typ==='wahl')q.items.forEach(([s],i)=>{h+=`<div class="opt" role="group" aria-label="${esc(s)}"><span class="st">${esc(s)}</span><span class="bt">${q.opts.map(o=>`<button class="ghost chip" data-i="${i}" data-v="${o}" aria-pressed="${a[i]===o}"${L}>${o}</button>`).join('')}</span></div>`});
   if(q.typ==='paar')q.items.forEach((p,i)=>{h+=`<div class="opt" role="group" aria-label="Paar ${i+1}">${p.map(o=>`<button class="ghost chip" data-i="${i}" data-v="${esc(o)}" aria-pressed="${a[i]===o}"${L}>${esc(o)}</button>`).join('<span class="mut">oder</span>')}</div>`});
   h+='</section>'}
  document.getElementById('qs').innerHTML=h;
