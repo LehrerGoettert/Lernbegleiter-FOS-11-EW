@@ -38,7 +38,7 @@ details summary{cursor:pointer;color:var(--pe);font-weight:700}
 <p style="margin-top:0">Füge hier die Abgabelinks der Schülerinnen und Schüler ein, beliebig viele untereinander oder auch einen ganzen kopierten Teams-Verlauf. Die Seite sucht alle Links heraus und sortiert sie nach Quiz. Wenn du einen einzelnen Abgabelink anklickst, landet er automatisch hier.</p>
 <textarea id="inp" aria-label="Abgabelinks einfügen" placeholder="https://lehrergoettert.github.io/Lernbegleiter-FOS-11-EW/auswertung/#EW1-…"></textarea>
 <div class="row"><button id="add">Links hinzufügen und auswerten</button><button class="ghost" id="copyAll">Alle Tabellen kopieren (für Excel)</button><button class="ghost" id="clear">Liste leeren</button><span id="msg" class="mut" role="status"></span></div>
-<p class="mut" style="margin-bottom:0">Datenschutz: Name, Noten und Antworten stehen im Link hinter dem #. Dieser Teil wird nicht an GitHub geschickt. Die Liste wird nur in diesem Browser gespeichert. Note je Frage nach Prozent der Punkte: ab 87 % 1, ab 73 % 2, ab 59 % 3, ab 45 % 4, ab 18 % 5, sonst 6.</p>
+<p class="mut" style="margin-bottom:0">Datenschutz: Name, Noten und Antworten stehen im Link hinter dem #. Dieser Teil wird nicht an GitHub geschickt. Die Liste wird nur in diesem Browser gespeichert. Note je Frage nach Prozent der Punkte: ab 85 % 1, ab 70 % 2, ab 55 % 3, ab 40 % 4, ab 20 % 5, sonst 6 (Prozentgrenzen wie im Zentralabitur NRW, Notenstufen nach § 48 SchulG NRW).</p>
 </section>
 <div id="out"></div>
 </main>
@@ -49,7 +49,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const b64d=t=>decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/'))));
 const hsh=t=>{let h=5381;for(const c of 'EW1-salz-26'+t)h=((h*33)^c.charCodeAt(0))>>>0;return h.toString(36).slice(-5)};
-const NOTE=p=>p>=.87?1:p>=.73?2:p>=.59?3:p>=.45?4:p>=.18?5:6;
+const NOTE=p=>p>=.85?1:p>=.70?2:p>=.55?3:p>=.40?4:p>=.20?5:6;
 const ORDER=['abruf_beob','abruf_gruppe1','abruf_gruppe2','abruf_erz1','abruf_erz2','abruf_erz3'];
 const RE=/EW1-[A-Za-z0-9_-]+-[a-z0-9]+/g;
 let codes=[];try{codes=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
