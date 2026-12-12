@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Auswertung der Abgabelinks (Lehrkraft)</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7fafb,#0d1b21);--card:light-dark(#fff,#13262e);--ink:light-dark(#12262e,#e5eef1);--mut:light-dark(#4d636b,#a5b7bd);--pe:light-dark(#1f4e66,#7fb6cf);--pe2:light-dark(#dbe9ef,#1c3a47);--line:light-dark(#c9d6db,#2b4652);--r:#d33a2c;--y:#e8b10e;--g:#2f9a4a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+header{background:var(--pe);color:light-dark(#fff,#0d1b21);padding:20px max(4vw,16px)}
+header h1{margin:0;font-size:24px}
+main{padding:16px max(4vw,16px) 40px;max-width:1300px;margin:0 auto}
+h2{font-size:20px;margin:26px 0 8px;color:var(--pe)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 14px}
+.mut{color:var(--mut);font-size:14px}
+textarea{font:inherit;font-size:14px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:100%;min-height:120px}
+button{font:inherit;font-weight:700;min-height:42px;padding:8px 14px;border-radius:9px;border:1px solid var(--pe);background:var(--pe);color:light-dark(#fff,#0d1b21);cursor:pointer}
+button.ghost{background:transparent;color:var(--pe)}
+button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--pe2)}
+td.n{text-align:center;font-weight:700}
+.n1,.n2{background:light-dark(#d9f0df,#173d24)}.n3,.n4{background:light-dark(#fdf1cc,#3d3415)}.n5,.n6{background:light-dark(#f9d9d5,#4a1f1b)}
+details summary{cursor:pointer;color:var(--pe);font-weight:700}
+.ans{font-size:14px;margin:6px 0 0;padding-left:18px}
+.ok{color:var(--g);font-weight:700}.no{color:var(--r);font-weight:700}
+</style>
+</head>
+<body>
+<header><h1>Auswertung der Abgabelinks</h1><div>Abruf-Quizze Beobachtung, Gruppe und Erziehung · nur für die Lehrkraft</div></header>
+<main>
+<section class="card">
+<p style="margin-top:0">Füge hier die Abgabelinks der Schülerinnen und Schüler ein, beliebig viele untereinander oder auch einen ganzen kopierten Teams-Verlauf. Die Seite sucht alle Links heraus und sortiert sie nach Quiz. Wenn du einen einzelnen Abgabelink anklickst, landet er automatisch hier.</p>
+<textarea id="inp" aria-label="Abgabelinks einfügen" placeholder="https://lehrergoettert.github.io/Lernbegleiter-FOS-11-EW/auswertung/#EW1-…"></textarea>
+<div class="row"><button id="add">Links hinzufügen und auswerten</button><button class="ghost" id="copyAll">Alle Tabellen kopieren (für Excel)</button><button class="ghost" id="clear">Liste leeren</button><span id="msg" class="mut" role="status"></span></div>
+<p class="mut" style="margin-bottom:0">Datenschutz: Name, Noten und Antworten stehen im Link hinter dem #. Dieser Teil wird nicht an GitHub geschickt. Die Liste wird nur in diesem Browser gespeichert. Note je Frage nach Prozent der Punkte: ab 87 % 1, ab 73 % 2, ab 59 % 3, ab 45 % 4, ab 18 % 5, sonst 6.</p>
+</section>
+<div id="out"></div>
+</main>
+<script>
+'use strict';
+const KEY='ew_auswertung_v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const b64d=t=>decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/'))));
+const hsh=t=>{let h=5381;for(const c of 'EW1-salz-26'+t)h=((h*33)^c.charCodeAt(0))>>>0;return h.toString(36).slice(-5)};
+const NOTE=p=>p>=.87?1:p>=.73?2:p>=.59?3:p>=.45?4:p>=.18?5:6;
+const ORDER=['abruf_beob','abruf_gruppe1','abruf_gruppe2','abruf_erz1','abruf_erz2','abruf_erz3'];
+const RE=/EW1-[A-Za-z0-9_-]+-[a-z0-9]+/g;
+let codes=[];try{codes=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(codes))}catch(e){}};
+function decode(c){const m=c.match(/^EW1-([A-Za-z0-9_-]+)-([a-z0-9]+)$/);if(!m||hsh(m[1])!==m[2])return null;
+ try{const o=JSON.parse(b64d(m[1]));return o&&o.v===1&&Array.isArray(o.p)&&Array.isArray(o.x)&&o.p.length===o.x.length?o:null}catch(e){return null}}
+function addFrom(text){const found=String(text).match(RE)||[];let neu=0,bad=0,dup=0;
+ for(const c of found){if(!decode(c)){bad++;continue}if(codes.includes(c)){dup++;continue}codes.push(c);neu++}
+ store();return {neu,bad,dup,all:found.length}}
+const fmt=n=>n.toFixed(1).replace('.',',');
+function rows(){const L=codes.map(decode).filter(Boolean).map(o=>{const notes=o.p.map((p,i)=>NOTE(o.x[i]?p/o.x[i]:0));return {...o,notes,avg:notes.reduce((s,x)=>s+x,0)/notes.length}});
+ const g={};for(const r of L)(g[r.q]=g[r.q]||{t:r.t,list:[]}).list.push(r);
+ const ks=Object.keys(g).sort((a,b)=>(ORDER.indexOf(a)+99*(ORDER.indexOf(a)<0))-(ORDER.indexOf(b)+99*(ORDER.indexOf(b)<0)));
+ ks.forEach(k=>g[k].list.sort((a,b)=>a.n.localeCompare(b.n,'de')));return ks.map(k=>({q:k,...g[k]}))}
+function ansText(a){return Array.isArray(a)?a.filter(x=>String(x).trim()).join(' / ')||'–':String(a||'–')}
+function draw(){const G=rows();const o=$('out');
+ if(!G.length){o.innerHTML='<p class="mut">Noch keine Abgaben eingefügt.</p>';return}
+ o.innerHTML=G.map(g=>{const nQ=Math.max(...g.list.map(r=>r.notes.length));
+  const twice={};g.list.forEach(r=>{const k=r.n.toLowerCase();twice[k]=(twice[k]||0)+1});
+  const klAvg=g.list.reduce((s,r)=>s+r.avg,0)/g.list.length;
+  const fAvg=Array.from({length:nQ},(_,i)=>{const v=g.list.map(r=>r.notes[i]).filter(x=>x);return v.length?v.reduce((s,x)=>s+x,0)/v.length:0});
+  return `<h2>${esc(g.t)} <span class="mut">(${g.list.length} ${g.list.length===1?"Abgabe":"Abgaben"}, Klassenschnitt ${fmt(klAvg)})</span></h2><div class="card wrap"><table><thead><tr><th>Name</th><th>Datum</th><th>Auswertung</th>${Array.from({length:nQ},(_,i)=>`<th>F${i+1}</th>`).join('')}<th>Ø</th><th>Antworten</th></tr></thead><tbody>`+
+  g.list.map(r=>`<tr><td>${esc(r.n||'(ohne Name)')}${twice[r.n.toLowerCase()]>1?' <span class="no" title="Mehrere Abgaben mit diesem Namen">(mehrfach)</span>':''}</td><td>${esc(r.d)}</td><td>${r.m==='k'?'mit Claude':'ohne KI'}</td>${r.notes.map((x,i)=>`<td class="n n${x}" title="${r.p[i]} von ${r.x[i]} Punkten">${x}</td>`).join('')}<td class="n">${fmt(r.avg)}</td><td><details><summary>ansehen</summary><ol class="ans">${(r.a||[]).map(a=>`<li>${esc(ansText(a))}</li>`).join('')}</ol></details></td></tr>`).join('')+
+  `<tr><th colspan="3">Schnitt je Frage</th>${fAvg.map(x=>`<th>${fmt(x)}</th>`).join('')}<th>${fmt(klAvg)}</th><th></th></tr></tbody></table><div class="row"><button class="ghost" data-copy="${esc(g.q)}">Diese Tabelle kopieren (für Excel)</button></div></div>`}).join('')}
+function tsv(only){const G=rows().filter(g=>!only||g.q===only);const L=[];
+ for(const g of G){const nQ=Math.max(...g.list.map(r=>r.notes.length));L.push([g.t]);L.push(['Name','Datum','Auswertung',...Array.from({length:nQ},(_,i)=>'F'+(i+1)),'Durchschnitt',...Array.from({length:nQ},(_,i)=>'Antwort '+(i+1))]);
+  g.list.forEach(r=>L.push([r.n,r.d,r.m==='k'?'mit Claude':'ohne KI',...r.notes,fmt(r.avg),...(r.a||[]).map(ansText)]));L.push([])}
+ return L.map(r=>r.map(x=>String(x).replace(/[\t\n\r]+/g,' ')).join('\t')).join('\n')}
+async function copy(t){try{await navigator.clipboard.writeText(t);$('msg').textContent='Kopiert. In Excel einfügen.'}catch(e){$('msg').textContent='Kopieren ging nicht. Bitte Browser-Erlaubnis prüfen.'}}
+$('add').onclick=()=>{const r=addFrom($('inp').value);$('inp').value='';
+ $('msg').textContent=r.all?`${r.neu} neu, ${r.dup} schon vorhanden${r.bad?', '+r.bad+' ungültig (beschädigt oder verändert)':''}.`:'Keine Abgabelinks gefunden.';draw()};
+$('clear').onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Wirklich alles löschen? Noch einmal klicken';return}
+ b.dataset.sure='';b.textContent='Liste leeren';codes=[];store();draw();$('msg').textContent='Liste geleert.'};
+$('copyAll').onclick=()=>copy(tsv());
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-copy]');if(b)copy(tsv(b.dataset.copy))});
+function fromHash(){if(!location.hash)return;const r=addFrom(decodeURIComponent(location.hash));
+ if(r.all)$('msg').textContent=r.neu?'Abgabe aus dem Link hinzugefügt.':r.dup?'Diese Abgabe war schon in der Liste.':'Der Link ist ungültig.';
+ history.replaceState(null,'',location.pathname);draw()}
+addEventListener('hashchange',fromHash);
+draw();fromHash();
+</script>
+</body>
+</html>
