@@ -80,7 +80,8 @@ other:['beobacht','wahrnehm','praxisstelle','erzieh','praktikum','effekt','quadr
 texts:[
 {id:'t1',nr:1,name:'Text 1: Gruppe und Gruppenphasen',sec:[
  {n:1,ti:'Was eine Gruppe ausmacht',q:'Woran erkennt man, ob Menschen eine Gruppe sind?',min:3,k:[
-  ['Größe',['groesse','=drei','mindestens drei','dyade','=25']],['Dauer und Kontakt',['dauer','regelmaessig','laengere','kontakt']],['gemeinsame Ziele',['ziel','interesse']],['Wir-Gefühl',['wir gefuehl','wirgefuehl','zusammengehoer','abgrenz']],['Normen und Werte',['norm','regel','werte']],['Rollen und Rangordnung',['rolle','rangordnung','stellung']]]},
+  ['Größe',['groesse','=drei','mindestens drei','dyade','=25']],['Dauer und Kontakt',['dauer','regelmaessig','laengere','kontakt']],['gemeinsame Ziele',['ziel','interesse']],['Wir-Gefühl',['wir gefuehl','wirgefuehl','zusammengehoer','abgrenz']],['Normen und Werte',['norm','regel','werte']],['Rollen und Rangordnung',['rolle','rangordnung','stellung']]],
+  mis:[['(viele|mehrere|ein paar) (menschen|leute|personen).*(ort|bus|raum|zusammen|platz)','Viele Menschen an einem Ort sind noch keine Gruppe (z. B. im Bus). Dazu braucht es längeren Kontakt, gemeinsame Ziele, ein Wir-Gefühl, Normen und Rollen.']]},
  {n:2,ti:'Warum Gruppen für die Pädagogik wichtig sind',q:'Warum achten Fachkräfte nicht nur auf einzelne Kinder, sondern auch auf die Gruppe?',k:[
   ['Halt und Zugehörigkeit',['halt','zugehoer','dazugehoer','geborgen']],['soziales Lernen',['aushandeln','ruecksicht','behaupten','regeln lernen','sozial']],['Risiken: Druck und Ausschluss',['druck','ausschliess','ausgrenz','ausschluss']],['Fachkräfte begleiten die Gruppe',['begleit','entwicklung der gruppe']]]},
  {n:3,ti:'Phasen der Gruppenentwicklung',q:'Welche Phasen durchläuft eine Gruppe und woran erkennt man sie?',min:4,k:[
@@ -228,11 +229,15 @@ function feedback(t,a,d){
  const misc=(a.mis||[]).filter(([re])=>(all3.toLowerCase().split(/[.!?;\n]+/)).some(se=>new RegExp(re).test(norm(se)))).map(x=>x[1]);
  if(misc.length&&p>=2){p=1;rows[3]=['Prüfen',1,'Deine Erklärung enthält noch einen inhaltlichen Fehler.']}
  const res2=Math.min(...rows.map(r=>r[1]));d.res=res2;const okAll=res2>=ml&&(ST(t)<4||got.length>=need(a));d.ok=okAll;const res=res2;
+ const eg=hits(a,d.erkl).length,kop=(d.erkl||'').trim()&&norm(d.erkl)===norm(a.q);
+ if(kop)inh+=`<p class="no"><b>Du hast die Frage abgeschrieben.</b> Beantworte sie mit eigenen Worten.</p>`;
+ if(!kop&&eg&&miss.length&&!misc.length)inh+=`<p><b>Im Prinzip richtig, aber unvollständig.</b> <i>Warum wichtig?</i> Mit Lücken kannst du den Abschnitt später nicht ganz erklären, und genau das wird im Quiz und in der Klausur gefragt.</p>`;
+ if(!kop&&eg&&words(d.erkl)<8)inh+=`<p><b>Nur Stichworte.</b> Erkläre in ganzen Sätzen. <i>Warum?</i> Erst beim Erklären merkst du, ob du den Zusammenhang verstanden hast.</p>`;
  if(got.length)inh+=`<p><b>Gut:</b> Du nennst ${got.map(esc).join(', ')}.</p>`;
  if(miss.length){
   if(ST(t)===2)inh+=`<p><b>Noch nicht dabei:</b> ${miss.map(esc).join(', ')}. Such dazu die Stelle im Abschnitt.</p>`;
-  else if(ST(t)===3)inh+=`<p><b>Es fehlen noch ${miss.length} wichtige Punkte.</b> Such sie zuerst selbst im Abschnitt.</p><details class="tip"><summary>Welche Punkte?</summary><div class="help">${miss.map(esc).join(', ')}</div></details>`;
-  else inh+=`<p><b>Es fehlen noch ${miss.length} wichtige Punkte.</b> Such sie im Abschnitt.</p>`;
+  else if(ST(t)===3)inh+=`<p><b>Es ${miss.length===1?'fehlt noch 1 wichtiger Punkt':'fehlen noch '+miss.length+' wichtige Punkte'}.</b> Such ${miss.length===1?'ihn':'sie'} zuerst selbst im Abschnitt.</p><details class="tip"><summary>Welche Punkte?</summary><div class="help">${miss.map(esc).join(', ')}</div></details>`;
+  else inh+=`<p><b>Es ${miss.length===1?'fehlt noch 1 wichtiger Punkt':'fehlen noch '+miss.length+' wichtige Punkte'}.</b> Such ${miss.length===1?'ihn':'sie'} im Abschnitt.</p>`;
  }
  misc.forEach(x=>inh+=`<p class="no">Achtung: ${esc(x)}</p>`);
  const lvTip=misc.length?['Inhalt','Korrigiere zuerst den inhaltlichen Fehler unten und prüfe die Stelle im Text.']:(res2>=ml&&!okAll)?['Inhalt','Such die fehlenden Punkte im Abschnitt und ergänze sie in deiner Erklärung.']:tips.find(x=>rows.find(r=>r[0].startsWith(x[0]))&&rows.find(r=>r[0].startsWith(x[0]))[1]===res)||tips[0];
