@@ -118,11 +118,13 @@ const abgabeLink=()=>AUSW_URL+'#'+abgabeCode();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- Textvergleich ohne KI ---------- */
-const norm=s=>' '+String(s||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim()+' ';
+const norm=s=>' '+String(s||'').toLowerCase().replace(/ω/g,' omega ').replace(/α/g,' alpha ').replace(/β/g,' beta ').replace(/γ/g,' gamma ').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim()+' ';
 const toks=t=>t.trim().split(' ').filter(Boolean);
 function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>1)return 2;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
 /* Stamm: Wortanfang; "=wort": genau dieses Wort; mit Leerzeichen: Wortgruppe. Ab 6 Buchstaben ist ein Tippfehler erlaubt. */
-function hit(t,stems){const w=toks(t);for(const s0 of stems){const s=norm(s0).trim();if(!s)continue;
+const NEG=['kein','keine','keinen','keinem','keiner','nicht','nichts','ohne','nie'];
+function hit(t,stems,pos){const w0=toks(t);for(const s0 of stems){const s=norm(s0).trim();if(!s)continue;
+ const w=pos&&!NEG.includes(s)?w0.filter((x,k)=>!NEG.includes(w0[k-1])):w0;
  if(s0[0]==='='){if(w.includes(s))return s;continue}
  if(s.includes(' ')){if(t.includes(' '+s))return s;continue}
  for(const x of w){if(x.startsWith(s))return x;if(s.length>=6&&x.length>=s.length-1&&!NOFUZZ.includes(x)&&x.slice(0,2)===s.slice(0,2)){const pre=x.slice(0,s.length);if(lev(pre,s)<=1||lev(x.slice(0,s.length-1),s)<=1)return x}}}return null}
@@ -131,30 +133,37 @@ const disp=w=>String(w).replace(/ae/g,'ä').replace(/oe/g,'ö').replace(/ue/g,'�
 const words=t=>toks(t).length;
 
 const Q=[
-{n:1,nr:'G4',q:'Text 2, Abschnitt 1',max:3,typ:'text',
+{n:1,nr:'G4',q:'Text 2, Abschnitt 1',max:3,typ:'text',warum:["Wer Muss-Erwartungen nicht kennt, riskiert Ärger oder rechtliche Folgen.", "Soll-Erwartungen sind keine Pflicht. Wer sie nicht erfüllt, verliert aber Vertrauen.", "Kann-Erwartungen zeigen, womit du dir Anerkennung verdienst."],
  sit:'Du machst ein Praktikum in einer Kita.',
  frage:'Nenne für deine Rolle als Praktikantin oder Praktikant je eine Muss-, Soll- und Kann-Erwartung.',felder:['Muss','Soll','Kann'],
  loesung:'Z. B. Muss: Aufsichtspflicht nach Anweisung und Schweigepflicht einhalten (sonst rechtliche Folgen). Soll: freundlich mit Eltern sprechen, pünktlich sein (sonst Kritik). Kann: ein eigenes Angebot machen, beim Fest helfen (freiwillig, bringt Anerkennung).',
- grade(a){const r=new R(this);const m=norm(a[0]),s=norm(a[1]),k=norm(a[2]);
-  r.c(words(m)>=1&&hit(m,['aufsicht','schweige','datenschutz','vertrag','gesetz','anweisung','gewalt','hygiene','arbeitszeit','anwesen','=schutz','kinderschutz','=pflicht','pflichten','erste hilfe','=regeln','hausordnung','=da sein','erscheinen','=kommen','=muss','=sicherheit','unfall']),1,'Deine Muss-Erwartung passt.','Muss-Erwartungen sind verbindlich, oft gesetzlich oder vertraglich, z. B. Aufsichtspflicht oder Schweigepflicht.');
-  r.c(words(s)>=1&&(hit(s,['handy'])?hit(s,['=nicht','=kein','=weg','=aus','=weglegen','verzicht','=wenig','=selten']):hit(s,['freundlich','puenktlich','hoeflich','motiviert','engag','=eltern','=nett','hilfsbereit','interesse','kleidung','=fragen','mitarbeit','=gruess','respekt','=offen','zuverlaessig','=aktiv','geduld','=ruhig','=hilft','=helfen','mitmachen','einbring','team'])),1,'Deine Soll-Erwartung passt.','Soll-Erwartungen erwarten fast alle, aber nicht gesetzlich, z. B. freundlich mit Eltern sprechen.');
-  r.c(words(k)>=1&&hit(k,['=fest','festen','freiwill','angebot','=idee','ideen','ueberstund','freizeit','zusaetzlich','basteln','projekt','mehr als','kuchen','ausflug','wochenende','=extra','eigenes','=lied','vorlesen','mitbring','=helfen','hilft']),1,'Deine Kann-Erwartung passt.','Kann-Erwartungen sind freiwillig und bringen Anerkennung, z. B. beim Kita-Fest helfen.');
+ grade(a){const r=new R(this);const F=a.map(norm);
+  const MU=['puenktlich','aufsicht','schweige','datenschutz','vertrag','gesetz','anweisung','gewalt','hygiene','arbeitszeit','anwesen','=schutz','kinderschutz','=pflicht','pflichten','erste hilfe','=regeln','hausordnung','=da sein','erscheinen','=kommen','=sicherheit','unfall'];
+  const SO=['freundlich','puenktlich','hoeflich','motiviert','engag','=eltern','=nett','hilfsbereit','interesse','kleidung','=fragen','mitarbeit','=gruess','gruessen','respekt','=offen','zuverlaessig','=aktiv','geduld','=ruhig','=hilft','=helfen','mitmachen','einbring','team'];
+  const KA=['=fest','festen','freiwill','angebot','=idee','ideen','ueberstund','freizeit','zusaetzlich','basteln','projekt','mehr als','kuchen','ausflug','wochenende','=extra','eigenes','=lied','vorlesen','mitbring','=helfen','hilft'];
+  const ok=[hitP(F[0],MU),hit(F[1],['handy'])?hit(F[1],['=nicht','=kein','=weg','=aus','=weglegen','verzicht','=wenig','=selten']):hitP(F[1],SO),hitP(F[2],KA)];
+  const L=[['Muss',MU],['Kann',KA],['Soll',SO]];
+  const falsch=i=>{if(ok[i]||!a[i].trim())return '';const o=L.find(([n,st])=>n!==['Muss','Soll','Kann'][i]&&hitP(F[i],st));return o?`„${a[i].trim()}“ passt eher zur ${o[0]}-Erwartung. `:''};
+  r.c(ok[0],1,'Deine Muss-Erwartung passt.',falsch(0)+'Muss-Erwartungen sind verbindlich, oft gesetzlich oder vertraglich, z. B. Aufsichtspflicht oder Schweigepflicht.');
+  r.c(ok[1],1,'Deine Soll-Erwartung passt.',falsch(1)+'Soll-Erwartungen erwarten fast alle, aber nicht gesetzlich, z. B. freundlich mit Eltern sprechen.');
+  r.c(ok[2],1,'Deine Kann-Erwartung passt.',falsch(2)+'Kann-Erwartungen sind freiwillig und bringen Anerkennung, z. B. beim Kita-Fest helfen.');
   return r}},
-{n:2,nr:'G5',q:'Text 2, Abschnitt 2',max:2,typ:'text',
+{n:2,nr:'G5',q:'Text 2, Abschnitt 2',max:2,typ:'text',satz:[5],warum:["Ohne diesen Punkt bleibt unklar, warum Tom in zwei Gruppen so verschieden ist.", "Wer glaubt, Rollen seien fest, traut einem Kind keine Veränderung zu."],
  sit:'Tom ist in seiner Klasse oft der Sündenbock. Im Fußballverein ist er Kapitän.',
  frage:'Wie ist das möglich? Erkläre mit Text 2.',felder:['Deine Antwort'],
  loesung:'Welche Rolle jemand hat, hängt nicht nur von der Persönlichkeit ab, sondern auch von der Gruppe, der Aufgabe und davon, wer über wichtige Dinge (z. B. Können) verfügt. Rollen sind also veränderbar.',
  grade(a){const t=norm(a.join(' '));const r=new R(this);
   r.c(hit(t,['abhaeng','=haengt','haengt von','=gruppe','gruppen','situation','kontext','aufgabe','andere gruppe','=verein','=faehigkeit','faehigkeiten','=kann','koennen','=gut','staerke','anerkenn','wissen','=umfeld','=leute','=menschen','beschaeftigt']),1,'Du erklärst, dass die Rolle von der Gruppe und der Aufgabe abhängt.','Die Rolle hängt von der Gruppe und der Aufgabe ab, z. B. davon, ob Toms Können dort wichtig ist.');
-  r.c(hit(t,['veraender','nicht nur','persoenlich','=nicht fest','wechsel','=kann sich','unterschiedlich','=verschieden','=anders','andere rolle','=nicht immer']),1,'Du erkennst, dass Rollen veränderbar sind.','Ergänze: Rollen hängen nicht nur von der Persönlichkeit ab und sind veränderbar.');
+  r.c(hit(t,['aender','=wechseln','veraender','nicht nur','persoenlich','=nicht fest','wechsel','=kann sich','unterschiedlich','=verschieden','=anders','andere rolle','=nicht immer']),1,'Du erkennst, dass Rollen veränderbar sind.','Ergänze: Rollen hängen nicht nur von der Persönlichkeit ab und sind veränderbar.');
   return r}},
-{n:3,nr:'G6',q:'Text 2, Abschnitt 3',max:2,typ:'text',
+{n:3,nr:'G6',q:'Text 2, Abschnitt 3',max:2,typ:'text',warum:["Ohne Teamrolle fehlt der Fachbegriff.", "Ohne Begründung ist die Teamrolle nur geraten."],
  sit:'Im Quadrate-Spiel hat jede Person nur auf ihr eigenes Quadrat geachtet. Am Ende wurde die Gruppe nicht fertig.',
  frage:'Welche Teamrolle nach Belbin hat gefehlt? Begründe.',felder:['Teamrolle','Begründung'],
  loesung:'Z. B. Koordinator (verteilt, führt zu gemeinsamer Lösung), Beobachter (behält den Überblick über alle Quadrate) oder Teamarbeiter (achtet auf die anderen).',
  grade(a){const r=new R(this);const rl=norm(a[0]+' '+a[1]),b=norm(a[1]);
   r.c(hit(rl,['koordinator','koordin','beobachter','monitor','teamarbeiter','teamworker','teamplayer']),1,'Die Teamrolle passt.','Passend wären z. B. Koordinator, Beobachter oder Teamarbeiter.');
-  r.c(words(a[1])>=3&&hit(b,['ueberblick','gesamt','=alle','ganze gruppe','=verteil','verteilt','aufeinander','=zusammen','gemeinsam','=andere','anderen','=ziel','=team','=hilft','helfen','=achtet','=sieht']),1,'Deine Begründung passt.','Begründe: Jemand hätte den Überblick über alle Quadrate behalten oder die Teile verteilen müssen.');
+  const bh=hit(b,['geholfen','zusammengearbeit','zusammenarbeit','ueberblick','gesamt','=alle','ganze gruppe','=verteil','verteilt','aufeinander','=zusammen','gemeinsam','=andere','anderen','=ziel','=team','=hilft','helfen','=achtet','=sieht']);
+  r.t(words(a[1])>=3&&bh,bh,1,'Deine Begründung passt.','Noch zu knapp. Erkläre, was gefehlt hat: Niemand hat auf alle Quadrate geachtet und die Teile verteilt.','Begründe: Jemand hätte den Überblick über alle Quadrate behalten oder die Teile verteilen müssen.');
   return r}},
 {n:4,nr:'G7',q:'Text 3, Abschnitt 3',max:4,typ:'wahl',
  sit:'In der Bauecke bestimmt Mara, was gebaut wird. Jonas weiß, wie ein Turm stabil wird; Mara fragt ihn oft. Vier Kinder bauen mit und machen, was Mara sagt. Ali sagt: „Lass uns doch mit der Nachbargruppe bauen.“ Alle lachen ihn aus.',
@@ -163,15 +172,18 @@ const Q=[
  grund:{'α':'Mara gibt die Richtung vor.','β':'Jonas hat Wissen, das die Gruppe braucht, und berät Mara.','γ':'Sie machen mit und folgen Mara.','ω':'Ali steht am Rand, bringt die Nachbargruppe (G) ins Spiel und wird ausgelacht.'},
  loesung:'Mara α · Jonas β · die vier Kinder γ · Ali ω (die Nachbargruppe ist G)',
  grade(a){const r=new R(this);this.items.forEach(([s,k],i)=>r.c(a[i]===k,1,`${s}: ${k}. ${this.grund[k]}`,a[i]?`${s} ist ${k}, nicht ${a[i]}. ${this.grund[k]}`:`${s} hast du nicht zugeordnet. Richtig ist ${k}. ${this.grund[k]}`));return r}},
-{n:5,nr:'G8',q:'Text 3, Abschnitt 4',max:2,typ:'text',
+{n:5,nr:'G8',q:'Text 3, Abschnitt 4',max:2,typ:'text',warum:["Ohne konkreten Schritt weiß die Erzieherin nicht, was sie tun soll.", "Ohne Schindler erkennst du nicht, warum Ali ausgegrenzt wird. Dann behandelst du nur das Symptom."],
  sit:'Ali aus Frage 4 wird seit Tagen ausgelacht.',
  frage:'Was sollte die Erzieherin tun? Nenne einen Schritt und begründe ihn mit Schindler.',felder:['Schritt','Begründung'],
  loesung:'Z. B. Ausgrenzung klar ansprechen, Ali eine anerkannte Aufgabe geben, Gruppen wechseln oder losen, Mara Verantwortung für faire Regeln geben. Begründung: Die ω-Position wird leicht zum Sündenbock, besonders wenn sich die Gruppe gegen ein Gegenüber (G) abgrenzt.',
  grade(a){const r=new R(this);const h=norm(a[0]),b=norm(a[1]);
-  r.c(words(a[0])>=2&&hit(h,['schuetz','aufgabe','anerkann','ansprech','ausgrenz','=staerk','staerken','misch','wechsel','=los','auslos','gemeinsam','einbind','verantwortung','=mara','=regel','regeln','gespraech','=reden','unterstuetz','hilft','helfen','=lob','lobt','=idee','nachbargruppe','zusammen']),1,'Dein Schritt passt.','Ein Schritt wäre z. B.: Ali eine anerkannte Aufgabe geben oder die Ausgrenzung klar ansprechen.');
-  r.c(words(a[1])>=3&&hit(b,['omega','aussenseiter','suendenbock','=rand','gefaehrdet','ausgegrenzt','ausgrenz','gegner','gegenueber','zweifel','position','funktion','schindler','=druck','abgrenz']),1,'Deine Begründung nutzt Schindler.','Begründe mit Schindler: Die ω-Position wird leicht zum Sündenbock, wenn sich die Gruppe gegen ein Gegenüber abgrenzt.');
+  const bad=hit(h,['straf','bestraf','schimpf','=raus','rauswerf','ignorier','=wehren','selber','=allein']);
+  const sh=!bad&&hitP(h,['schuetz','aufgabe','anerkann','ansprech','ausgrenz','=staerk','staerken','misch','wechsel','=los','auslos','gemeinsam','einbind','einbezieh','verantwortung','=mara','=regel','=regeln','gespraech','=reden','unterstuetz','hilft','helfen','=lob','lobt','=idee','nachbargruppe','zusammen','eingreif','=stopp','stoppen','beend']);
+  r.t(words(a[0])>=2&&sh,sh,1,'Dein Schritt passt.','Noch zu knapp. Sag genau, was die Erzieherin tut, z. B. „Sie gibt Ali eine Aufgabe, die die Gruppe braucht.“',bad?'Strafen oder Ali allein lassen hilft nicht. Besser: Ali eine anerkannte Aufgabe geben oder die Ausgrenzung klar ansprechen.':'Ein Schritt wäre z. B.: Ali eine anerkannte Aufgabe geben oder die Ausgrenzung klar ansprechen.');
+  const bh=hitP(b,['omega','aussenseiter','suendenbock','=rand','gefaehrdet','ausgegrenzt','ausgrenz','gegner','gegenueber','zweifel','=druck','abgrenz','=gegen']);
+  r.t(words(a[1])>=4&&bh,bh,1,'Deine Begründung nutzt Schindler.','Noch zu knapp. Erkläre: Die ω-Position wird leicht zum Sündenbock, wenn sich die Gruppe gegen ein Gegenüber abgrenzt.','Begründe mit Schindler: Die ω-Position wird leicht zum Sündenbock, wenn sich die Gruppe gegen ein Gegenüber abgrenzt.');
   return r}},
-{n:6,nr:'G9',q:'Text 3, Abschnitt 2',max:2,typ:'text',
+{n:6,nr:'G9',q:'Text 3, Abschnitt 2',max:2,typ:'text',warum:["Ohne Bedingung weißt du nicht, wie man Gruppendruck abschwächt.", "Mit zwei Bedingungen hast du mehr Möglichkeiten, eine Gruppe zu stärken."],
  frage:'Nenne zwei Bedingungen, unter denen sich die Versuchspersonen bei Asch seltener der falschen Mehrheit angepasst haben.',felder:['1.','2.'],
  loesung:'Eine Person aus der Mehrheit gab die richtige Antwort (Verbündeter); die Antwort durfte geheim aufgeschrieben werden; die Mehrheit war klein (eine oder zwei Personen); die Aufgabe war eindeutig.',
  grade(a){const t=norm(a.join(' '));const r=new R(this);const G=[['ein Verbündeter',['verbuendet','widersprech','widerspricht','=einer','eine person','einstimmig','abweich','richtige antwort','=jemand','unterstuetz','=nicht alle']],['geheime Antwort',['geheim','aufschreib','schriftlich','anonym','=nicht laut','oeffentlich','=leise']],['kleine Mehrheit',['=klein','kleine','kleiner','weniger','groesse','=wenige','nur eine','nur zwei','ein oder zwei','eins oder zwei']],['eindeutige Aufgabe',['eindeutig','=leicht','=einfach','=klar','deutlich','unterschied','=schwer','schwierig']]];
@@ -179,16 +191,24 @@ const Q=[
   r.c(f.length>=1,1,`Richtig: ${f[0]||''}.`,'Z. B.: Eine einzige Person gibt die richtige Antwort (Verbündeter).');
   r.c(f.length>=2,1,`Auch richtig: ${f[1]||''}.`,'Eine zweite Bedingung wäre z. B. eine geheime statt laute Antwort.');
   return r}},
-{n:7,nr:'G9',q:'Text 3, Abschnitt 2, und das Erbsenglas',max:2,typ:'text',
+{n:7,nr:'G9',q:'Text 3, Abschnitt 2, und das Erbsenglas',max:2,typ:'text',satz:[5],warum:["Die Unsicherheit ist der Grund für den starken Einfluss. Ohne sie fehlt die Erklärung.", "Ohne den Fachbegriff kannst du informativen und normativen Einfluss nicht unterscheiden."],
  frage:'Warum haben sich beim Erbsenglas vermutlich mehr Personen an der Tafel orientiert als bei den Linien von Asch?',felder:['Deine Antwort'],
  loesung:'Beim Schätzen ist die Aufgabe unsicher, es gibt keine sichere Antwort. Man glaubt eher, dass die anderen es besser wissen (informativer Einfluss). Bei Asch war die Antwort eindeutig.',
- grade(a){const t=norm(a.join(' '));const r=new R(this);
+ grade(a){const t=norm(a.join(' '));const r=new R(this);const nor=hit(t,['normativ','dazugehoer','=dazu gehoeren','ausgelacht','=peinlich','=auffallen']);
   r.c(hit(t,['unsicher','schaetz','nicht wissen','keine sichere','=schwer','schwierig','nicht eindeutig','keiner weiss','=weiss nicht','=raten','ungenau','=eindeutig']),1,'Du erkennst: Beim Schätzen ist die Aufgabe unsicher.','Wichtig: Beim Schätzen gibt es keine sichere Antwort, die Aufgabe ist unsicher.');
-  r.c(hit(t,['informativ','=glaub','glauben','andere wissen','besser wissen','wissen es besser','orientier','=anker','richtig liegen','=hilfe','=info','mehrheit hat recht']),1,'Du nennst den informativen Einfluss.','Ergänze: Man glaubt, die anderen wissen es besser (informativer Einfluss).');
+  r.c(!hit(t,['normativ'])&&hit(t,['informativ','=glaub','glauben','andere wissen','besser wissen','wissen es besser','orientier','=anker','richtig liegen','=hilfe','=info','mehrheit hat recht']),1,'Du nennst den informativen Einfluss.',nor?'Normativ heißt: anpassen, um dazuzugehören. Beim Erbsenglas wirkt vor allem der informative Einfluss: Man glaubt, die anderen wissen es besser.':'Ergänze: Man glaubt, die anderen wissen es besser (informativer Einfluss).');
   return r}}
 ];
-function R(q){this.q=q;this.pts=0;this.gut=[];this.fehlt=[]}
-R.prototype.c=function(ok,p,g,f){if(ok){this.pts+=p;this.gut.push(g)}else this.fehlt.push(f)};
+function R(q){this.q=q;this.pts=0;this.gut=[];this.fehlt=[];this.warum=[];this.i=0}
+R.prototype.t=function(full,part,p,g,tm,f){const w=(this.q.warum||[])[this.i++]||'';if(full){this.pts+=p;this.gut.push(g)}else if(part){this.pts+=p/2;this.fehlt.push(tm);this.warum.push(w)}else{this.fehlt.push(f);this.warum.push(w)}};
+const hitP=(t,stems)=>hit(t,stems,true);
+const cnt=(t,stems)=>new Set(stems.map(s=>hit(t,[s])).filter(Boolean)).size;
+R.prototype.c=function(ok,p,g,f){const w=(this.q.warum||[])[this.i++]||'';if(ok){this.pts+=p;this.gut.push(g)}else{this.fehlt.push(f);this.warum.push(w)}};
+/* Nur Stichworte bei Erklär-Fragen: im Prinzip richtig, aber unvollständig */
+const SATZ_F='Nur Stichworte. Erkläre in einem ganzen Satz, was das für diesen Fall bedeutet.';
+const SATZ_W='Mit Stichworten zeigst du nicht, ob du den Zusammenhang verstanden hast. In der Klausur zählen ganze Sätze.';
+Q.forEach(q=>{if(!q.satz)return;const g=q.grade;q.grade=function(a){const r=g.call(this,a);
+ if(r.pts===q.max&&q.satz.some((m,i)=>m&&String(a[i]||'').trim()&&words(norm(a[i]))<m)){r.pts=Math.max(0,r.pts-.5);r.fehlt.push(SATZ_F);r.warum.push(SATZ_W)}return r}});
 /* Notenschlüssel in Prozent der Punkte je Frage */
 const NOTE=p=>p>=.87?1:p>=.73?2:p>=.59?3:p>=.45?4:p>=.18?5:6;
 
@@ -213,15 +233,16 @@ function drawGo(){const g=document.getElementById('go');
  g.innerHTML=`<div class="row"><button id="eval">${kiOn?'Fertig: Mit Claude auswerten':'Fertig: Auswerten'}</button></div><p class="mut" id="goMsg" style="margin-bottom:0">Danach kannst du deine Antworten nicht mehr ändern.</p>`}
 
 function clean(q,a){if(q.typ!=='text')return a;return a.map((x,i)=>{const w=norm(x).split(' ').filter(Boolean);if(w.length<3)return x;const ref=' '+norm(q.frage+' '+((q.felder||[])[i]||''))+' ';return w.every(v=>ref.includes(' '+v+' '))?'':x})}
-function evalRules(){const out=[];for(const q of Q){const r=q.grade(clean(q,ans(q)));out.push({n:q.n,pts:r.pts,max:q.max,note:NOTE(r.pts/q.max),gut:r.gut,fehlt:r.fehlt})}return out}
+function evalRules(){const out=[];for(const q of Q){const r=q.grade(clean(q,ans(q)));out.push({n:q.n,pts:r.pts,max:q.max,note:NOTE(r.pts/q.max),gut:r.gut,fehlt:r.fehlt,warum:r.warum})}return out}
 
 function drawRes(){const o=document.getElementById('out');if(!S.res){o.innerHTML='';return}
- const R0=S.res.list,avg=S.res.avg;const gut=R0.filter(x=>x.note<=2),weg=R0.filter(x=>x.note>=4);
+ const R0=S.res.list,avg=S.res.avg;const gut=R0.filter(x=>x.pts>=x.max),weg=R0.filter(x=>x.note>=4);
  let h=`<section class="card res"><h2 style="margin-top:0">Deine Rückmeldung</h2><p>Durchschnitt: <span class="big">${avg.toFixed(1).replace('.',',')}</span> <span class="mut">(${S.res.mode==='claude'?'ausgewertet von Claude':'automatisch ausgewertet, ohne KI'})</span></p>`;
  if(gut.length)h+=`<div class="help"><b>Das weißt du schon gut:</b> ${gut.map(x=>`Frage ${x.n} (Nr. ${esc(Q[x.n-1].nr)})`).join(', ')}</div>`;
+ const teil=R0.filter(x=>x.pts>0&&x.pts<x.max&&x.note<=3);if(teil.length)h+=`<div class="help"><b>Im Prinzip richtig, aber unvollständig:</b> ${teil.map(x=>`Frage ${x.n}`).join(', ')}. Unten steht, was fehlt und warum es wichtig ist.</div>`;
  if(weg.length)h+=`<div class="help warn"><b>Das solltest du wiederholen:</b> ${weg.map(x=>`Frage ${x.n} (Nr. ${esc(Q[x.n-1].nr)}, ${esc(Q[x.n-1].q)})`).join(' · ')}<br>Trag diese Nummern in deinen Lernbegleiter ein und lern sie noch einmal.</div>`;
  h+=`<div class="fb"><table><thead><tr><th>Frage</th><th>Note</th><th>Gut gewusst</th><th>Noch nicht so gut</th></tr></thead><tbody>`;
- for(const x of R0){const q=Q[x.n-1];h+=`<tr><td><b>Frage ${x.n}</b><br><span class="mut">Nr. ${esc(q.nr)}</span></td><td class="n n${x.note}"><span class="ml">Note </span>${x.note}</td><td data-l="Gut gewusst">${x.gut.length?x.gut.map(esc).join('<br>'):'<span class="mut">–</span>'}</td><td data-l="Noch nicht so gut">${x.fehlt.length?x.fehlt.map(esc).join('<br>')+`<br><span class="mut">Lies nach: ${esc(q.q)}</span>`:'<span class="done">Alles da!</span>'}</td></tr>`}
+ for(const x of R0){const q=Q[x.n-1];h+=`<tr><td><b>Frage ${x.n}</b><br><span class="mut">Nr. ${esc(q.nr)}</span></td><td class="n n${x.note}"><span class="ml">Note </span>${x.note}</td><td data-l="Gut gewusst">${x.gut.length?x.gut.map(esc).join('<br>'):'<span class="mut">–</span>'}</td><td data-l="Noch nicht so gut">${x.fehlt.length?(x.pts>0?`<b>${q.typ==='text'?'Im Prinzip richtig, aber unvollständig.':'Teilweise richtig.'}</b><br>`:'')+x.fehlt.map((f,i)=>esc(f)+(x.pts>0&&x.warum&&x.warum[i]?`<br><i>Warum wichtig?</i> ${esc(x.warum[i])}`:'')).join('<br>')+`<br><span class="mut">Lies nach: ${esc(q.q)}</span>`:'<span class="done">Alles da!</span>'}</td></tr>`}
  h+=`</tbody></table></div><details style="margin-top:12px"><summary><b>Musterlösung ansehen</b></summary><ol>${Q.map(q=>`<li>${esc(q.loesung)}</li>`).join('')}</ol></details>`;
  h+=S.res.mode==='claude'?`<p class="mut">Claude kann sich irren. Wenn du meinst, eine Antwort ist anders gemeint, sprich deine Lehrkraft an.</p>`:`<p class="mut">Die Auswertung ohne KI sucht nach wichtigen Begriffen. Eine richtige Antwort mit ungewöhnlichen Wörtern kann sie übersehen. Deine Lehrkraft sieht deine Antworten und kann die Note ändern.</p>`;
  h+=`</section><section class="card"><h2 style="margin-top:0">Ergebnis abgeben</h2>`;
@@ -287,9 +308,9 @@ KI.prompt=()=>{const L=Q.map(q=>{const a=ans(q);let s=`### Frage ${q.n} (höchst
   if(q.typ==='text')s+=q.felder.map((f,i)=>`${f}: ${a[i].trim()||'(leer)'}`).join('\n');
   else s+=q.items.map((it,i)=>`${Array.isArray(it)&&q.typ==='wahl'?it[0]:it.join(' oder ')} → gewählt: ${a[i]||'(nichts)'}`).join('\n');
   return s+`\nErwartung: ${q.loesung}`}).join('\n\n');
- return `Du wertest ein kurzes Abruf-Quiz einer Schülerin oder eines Schülers der FOS 11 (Erziehungswissenschaften, Thema Gruppe, Rollen, Gruppendruck und Rangdynamik) aus. Ziel ist Verständnis und Anwendung, nicht wörtliches Auswendigwissen. Gib Punkte, wenn die Antwort sinngemäß stimmt, auch mit eigenen Worten oder Rechtschreibfehlern. Halbe Punkte sind erlaubt. Bei Umschreibe-Aufgaben gibt es nur Punkte, wenn die neue Notiz wirklich nur sichtbares oder hörbares Verhalten enthält.\n\n${L}\n\nAntworte NUR mit JSON in genau dieser Form, ohne weiteren Text:\n[{"nr":1,"punkte":0,"gut":["…"],"fehlt":["…"]}, … für alle 7 Fragen]\n"gut": was die Person richtig verstanden hat (kurz, konkret, duzen). "fehlt": was fehlt oder falsch ist und wie es richtig wäre (kurz, konkret, freundlich, duzen). Leere Liste, wenn nichts passt.`};
+ return `Du wertest ein kurzes Abruf-Quiz einer Schülerin oder eines Schülers der FOS 11 (Erziehungswissenschaften, Thema Gruppe, Rollen, Gruppendruck und Rangdynamik) aus. Ziel ist Verständnis und Anwendung, nicht wörtliches Auswendigwissen. Gib Punkte, wenn die Antwort sinngemäß stimmt, auch mit eigenen Worten oder Rechtschreibfehlern. Halbe Punkte sind erlaubt. Bei Umschreibe-Aufgaben gibt es nur Punkte, wenn die neue Notiz wirklich nur sichtbares oder hörbares Verhalten enthält.\n\n${L}\n\nAntworte NUR mit JSON in genau dieser Form, ohne weiteren Text:\n[{"nr":1,"punkte":0,"gut":["…"],"fehlt":["…"]}, … für alle 7 Fragen]\n"gut": was die Person richtig verstanden hat (kurz, konkret, duzen). "fehlt": was fehlt oder falsch ist und wie es richtig wäre (kurz, konkret, freundlich, duzen). Stimmt eine Antwort im Prinzip, ist aber unvollständig oder zu knapp, gib Teilpunkte und schreib in "fehlt", was fehlt und in einem kurzen Satz, warum das wichtig ist. Leere Liste, wenn nichts passt.`};
 KI.eval=async()=>{const r=await KI.sample(KI.prompt());const t=(r&&r.text)||'';const m=t.match(/\[[\s\S]*\]/);if(!m)throw new Error('format');const arr=JSON.parse(m[0]);
- return Q.map(q=>{if(q.typ!=='text'){const r=q.grade(clean(q,ans(q)));return{n:q.n,pts:r.pts,max:q.max,note:NOTE(r.pts/q.max),gut:r.gut,fehlt:r.fehlt}}const x=arr.find(y=>+y.nr===q.n)||{};let p=Math.round(Math.max(0,Math.min(q.max,+x.punkte||0))*2)/2;const li=v=>(Array.isArray(v)?v:v?[v]:[]).map(String).filter(Boolean).slice(0,4);return{n:q.n,pts:p,max:q.max,note:NOTE(p/q.max),gut:li(x.gut),fehlt:li(x.fehlt)}})};
+ return Q.map(q=>{if(q.typ!=='text'){const r=q.grade(clean(q,ans(q)));return{n:q.n,pts:r.pts,max:q.max,note:NOTE(r.pts/q.max),gut:r.gut,fehlt:r.fehlt,warum:r.warum}}const x=arr.find(y=>+y.nr===q.n)||{};let p=Math.round(Math.max(0,Math.min(q.max,+x.punkte||0))*2)/2;const li=v=>(Array.isArray(v)?v:v?[v]:[]).map(String).filter(Boolean).slice(0,4);return{n:q.n,pts:p,max:q.max,note:NOTE(p/q.max),gut:li(x.gut),fehlt:li(x.fehlt)}})};
 KI.err=e=>{const c=e&&(e.code||e.name);return c==='not_granted'?'Claude darf hier nicht antworten, weil die Erlaubnis im Claude-Fenster nicht erteilt wurde.':c==='rate_limited'?'Claude ist gerade ausgelastet oder dein Kontingent ist aufgebraucht.':'Die Auswertung mit Claude hat nicht geklappt.'};
 document.addEventListener('change',e=>{if(e.target.matches('#ki [data-kic]')){document.getElementById('kiYes').disabled=![...document.querySelectorAll('#ki [data-kic]')].every(x=>x.checked)}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
