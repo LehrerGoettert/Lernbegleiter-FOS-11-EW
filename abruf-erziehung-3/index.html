@@ -127,8 +127,8 @@ function hit(t,stems,pos){const w0=toks(t);for(const s0 of stems){const s=norm(s
  const w=pos&&!NEG.includes(s)?w0.filter((x,k)=>!NEG.includes(w0[k-1])):w0;
  if(s0[0]==='='){if(w.includes(s))return s;continue}
  if(s.includes(' ')){if(t.includes(' '+s))return s;continue}
- for(const x of w){if(x.startsWith(s))return x;if(s.length>=6&&x.length>=s.length-1&&!NOFUZZ.includes(x)&&x.slice(0,2)===s.slice(0,2)){const pre=x.slice(0,s.length);if(lev(pre,s)<=1||lev(x.slice(0,s.length-1),s)<=1)return x}}}return null}
-const NOFUZZ=['unterricht','unterrichts','beobachtet','beobachten','beobachtung'];
+ for(const x of w){if(x.startsWith(s))return x;if(!NOEND.includes(s)&&((s.length>=5&&x.length>s.length+2)||(s.length>=4&&x.length>=s.length+4))&&x.endsWith(s))return x;if(s.length>=6&&x.length>=s.length-1&&!NOFUZZ.includes(x)&&x.slice(0,2)===s.slice(0,2)){const pre=x.slice(0,s.length);if(lev(pre,s)<=1||lev(x.slice(0,s.length-1),s)<=1)return x}}}return null}
+const NOEND=['lassen','machen','gehen','geben','stehen','sehen','nehmen','halten','legen','setzen','stellen'];const NOFUZZ=['unterricht','unterrichts','beobachtet','beobachten','beobachtung'];
 const disp=w=>String(w).replace(/ae/g,'ä').replace(/oe/g,'ö').replace(/ue/g,'ü');
 const words=t=>toks(t).length;
 
@@ -159,7 +159,7 @@ const Q=[
  frage:'Warum passt sie schlecht in Lewins Modell? Welches Modell hilft weiter?',felder:['Deine Antwort'],
  loesung:'Lewin unterscheidet nur nach Lenkung, die Wärme fehlt als Dimension. Chris’ Mutter zeigt viel Wärme, lenkt aber auf eine Art, die keinem Typ entspricht. Baumrind unterscheidet zwei Dimensionen (Lenkung/Anforderung und Wärme/Zuwendung) und weitere Stile wie überbehütend.',
  grade(a){const t=norm(a.join(' '));const r=new R(this);
-  r.c(hit(t,['waerme','zuwendung','dimension','nur lenkung','nur fuehrung','idealtyp','zu einfach','nur drei','keine waerme','ohne waerme']),1,'Du nennst die Grenze des Lewin-Modells.','Nenne die Grenze: Bei Lewin fehlt die Wärme als Dimension.');
+  r.c(hit(t,['waerme','zuwendung','dimension','nur lenkung','nur fuehrung','idealtyp','zu einfach','nur drei','keine waerme','ohne waerme','liebevoll','=liebe','herzlich','zuneigung','emotional','weder']),1,'Du nennst die Grenze des Lewin-Modells.','Nenne die Grenze: Bei Lewin fehlt die Wärme als Dimension.');
   r.c(hit(t,['baumrind','zwei dimension','=zwei','ueberbehuet','autoritativ','permissiv']),1,'Du nennst das Modell, das weiterhilft.','Nenne Baumrinds Modell mit zwei Dimensionen (Lenkung und Wärme).');
   return r}},
 {n:5,nr:'E12',q:'Text 4, Abschnitt 4',max:2,typ:'text',satz:[0, 3],warum:["Ohne konkrete Handlung weiß Salim nicht, was er morgen tun soll.", "Ohne Begründung ist unklar, warum die Handlung Juli hilft."],
@@ -167,7 +167,7 @@ const Q=[
  frage:'Nenne eine konkrete Handlung von Salim und begründe sie.',felder:['Handlung','Begründung'],
  loesung:'Z. B. feste Rituale (Begrüßung, Abschiedslied), klare und erklärte Regeln, die immer gelten, Ankündigungen einhalten. Begründung: gibt Orientierung und Sicherheit, Juli kann sich verlassen.',
  grade(a){const h=norm(a[0]),b=norm(a[1]);const r=new R(this);
-  const hh=!hit(h,['straf','bestraf','schimpf','droh'])&&hit(h,['ritual','=regel','=regeln','=feste','fester','festen','ablauf','tagesablauf','begruess','=lied','=plan','immer gleich','verlaess','einhalten','ankuendig','=zeit','zeiten','bildkarte']);
+  const hh=!hit(h,['straf','bestraf','schimpf','droh'])&&hit(h,['ritual','=regel','=regeln','=feste','fester','festen','ablauf','tagesablauf','begruess','=lied','=plan','immer gleich','verlaess','einhalten','ankuendig','=zeit','zeiten','bildkarte','plan','=uhr','visualis','=bilder','gleiche','jeden tag','jeden morgen','taeglich','konsequent','verbindlich','=klare','=klar']);
   r.t(words(h)>=3&&hh,hh,1,'Deine Handlung stärkt Struktur.','Noch zu knapp. Sag genau, was Salim tut, z. B. „Er beginnt jeden Morgen mit demselben Begrüßungsritual.“',hit(h,['straf','bestraf','droh'])?'Strafen und Drohen stärken keine Struktur, wenn sie nicht verlässlich sind. Besser: ein festes Ritual oder Regeln, die immer gelten.':'Nenne eine konkrete Handlung, z. B. ein festes Begrüßungsritual oder klare Regeln, die immer gelten.');
   r.c(hit(b,['orientierung','sicherheit','sicher','halt','verlass','vorhersehbar','weiss was','=grenzen','vertrau','ruhe']),1,'Deine Begründung passt.','Begründe: Feste Abläufe und Regeln geben Juli Orientierung und Sicherheit.');
   return r}},
@@ -176,7 +176,7 @@ const Q=[
  frage:'Welche Art von Erziehung hat hier stärker gewirkt? Erkläre.',felder:['Deine Antwort'],
  loesung:'Funktionale Erziehung: die unbeabsichtigte Wirkung des Vorbilds (Vater raucht) war stärker als die intentionale Erziehung (die absichtliche Ermahnung).',
  grade(a){const t=norm(a.join(' '));const r=new R(this);const nur_int=hit(t,['intentional'])&&!hit(t,['funktional']);
-  r.c(hit(t,['funktional']),1,'Richtig: funktionale Erziehung.',nur_int?'Die Ermahnung ist intentional. Gewirkt hat aber stärker die funktionale Erziehung: das Vorbild.':'Der Fachbegriff ist funktionale Erziehung.');
+  r.c(hit(t,['funktional','unbeabsichtigt','ungewollt','nicht beabsichtigt','unabsichtlich','nicht absichtlich','nicht gewollt']),1,'Richtig: funktionale Erziehung.',nur_int?'Die Ermahnung ist intentional. Gewirkt hat aber stärker die funktionale Erziehung: das Vorbild.':'Der Fachbegriff ist funktionale Erziehung.');
   r.c(hit(t,['vorbild','=modell','nachahm','unbeabsichtigt','nicht absichtlich','ohne absicht','=vorleben','vorgelebt','=tut','=macht','selbst raucht','er raucht']),1,'Du erklärst: Das Vorbild wirkt, auch ohne Absicht.','Erkläre: Das Vorbild des Vaters wirkt unbeabsichtigt stärker als seine Worte.');
   return r}},
 {n:7,nr:'G2, E9',q:'Rückblick Gruppe und Text 4',max:2,typ:'text',warum:["Ohne die Phase weißt du nicht, was die Gruppe gerade braucht.", "Ohne Säule und Grund fehlt der Fachkraft eine Richtung."],
@@ -198,9 +198,9 @@ R.prototype.c=function(ok,p,g,f){const w=(this.q.warum||[])[this.i++]||'';if(ok)
 const SATZ_F='Nur Stichworte. Erkläre in einem ganzen Satz, was das für diesen Fall bedeutet.';
 const SATZ_W='Mit Stichworten zeigst du nicht, ob du den Zusammenhang verstanden hast. In der Klausur zählen ganze Sätze.';
 Q.forEach(q=>{if(!q.satz)return;const g=q.grade;q.grade=function(a){const r=g.call(this,a);
- if(r.pts===q.max&&q.satz.some((m,i)=>m&&String(a[i]||'').trim()&&words(norm(a[i]))<m)){r.pts=Math.max(0,r.pts-.5);r.fehlt.push(SATZ_F);r.warum.push(SATZ_W)}return r}});
+ if(r.pts===q.max&&q.satz.some((m,i)=>m&&String(a[i]||'').trim()&&!/[.!?]\s*$/.test(String(a[i]).trim())&&words(norm(a[i]))<m)){r.pts=Math.max(0,r.pts-.5);r.fehlt.push(SATZ_F);r.warum.push(SATZ_W)}return r}});
 /* Notenschlüssel in Prozent der Punkte je Frage */
-const NOTE=p=>p>=.87?1:p>=.73?2:p>=.59?3:p>=.45?4:p>=.18?5:6;
+const NOTE=p=>p>=.85?1:p>=.70?2:p>=.55?3:p>=.40?4:p>=.20?5:6; // Prozentgrenzen wie Zentralabitur NRW (Anlage 4), Notenstufen nach § 48 SchulG NRW
 
 /* ---------- Zustand ---------- */
 let S=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}})()||{name:'',a:{},res:null};
@@ -298,7 +298,7 @@ KI.prompt=()=>{const L=Q.map(q=>{const a=ans(q);let s=`### Frage ${q.n} (höchst
   if(q.typ==='text')s+=q.felder.map((f,i)=>`${f}: ${a[i].trim()||'(leer)'}`).join('\n');
   else s+=q.items.map((it,i)=>`${Array.isArray(it)&&q.typ==='wahl'?it[0]:it.join(' oder ')} → gewählt: ${a[i]||'(nichts)'}`).join('\n');
   return s+`\nErwartung: ${q.loesung}`}).join('\n\n');
- return `Du wertest ein kurzes Abruf-Quiz einer Schülerin oder eines Schülers der FOS 11 (Erziehungswissenschaften, Thema Erziehung: Säulen der Erziehung) aus. Ziel ist Verständnis und Anwendung, nicht wörtliches Auswendigwissen. Gib Punkte, wenn die Antwort sinngemäß stimmt, auch mit eigenen Worten oder Rechtschreibfehlern. Halbe Punkte sind erlaubt. Bei Umschreibe-Aufgaben gibt es nur Punkte, wenn die neue Notiz wirklich nur sichtbares oder hörbares Verhalten enthält.\n\n${L}\n\nAntworte NUR mit JSON in genau dieser Form, ohne weiteren Text:\n[{"nr":1,"punkte":0,"gut":["…"],"fehlt":["…"]}, … für alle 7 Fragen]\n"gut": was die Person richtig verstanden hat (kurz, konkret, duzen). "fehlt": was fehlt oder falsch ist und wie es richtig wäre (kurz, konkret, freundlich, duzen). Stimmt eine Antwort im Prinzip, ist aber unvollständig oder zu knapp, gib Teilpunkte und schreib in "fehlt", was fehlt und in einem kurzen Satz, warum das wichtig ist. Leere Liste, wenn nichts passt.`};
+ return `Du wertest ein kurzes Abruf-Quiz einer Schülerin oder eines Schülers der FOS 11 (Erziehungswissenschaften, Thema Erziehung: Säulen der Erziehung) aus. Ziel ist Verständnis und Anwendung, nicht wörtliches Auswendigwissen. Gib Punkte, wenn die Antwort sinngemäß stimmt, auch mit eigenen Worten oder Rechtschreibfehlern. Halbe Punkte sind erlaubt. Bewerte fair und wohlwollend wie eine erfahrene Lehrkraft nach § 48 SchulG NRW: volle Punkte, wenn die Antwort den Anforderungen voll entspricht; Abzug nur, wenn ein verlangter Teil wirklich fehlt oder fachlich falsch ist. Was sich aus der Antwort sinngemäß oder selbstverständlich ergibt, zählt mit (Beispiel: Wer stattdessen verdeckt oder von außen beobachten will, spielt dann natürlich nicht mehr mit). Verlange nichts, was die Situation nicht vorgibt. Die Erwartung ist ein Beispiel, keine Pflichtformulierung: Andere fachlich richtige Antworten bekommen volle Punkte. Eine genauere Verhaltensbeschreibung (z. B. „redet dazwischen“, „ruft rein“) ist besser als ein allgemeines Wort wie „stört“; fordere nie ein allgemeineres oder wertendes Wort ein. Bei Umschreibe-Aufgaben gibt es nur Punkte, wenn die neue Notiz wirklich nur sichtbares oder hörbares Verhalten enthält.\n\n${L}\n\nAntworte NUR mit JSON in genau dieser Form, ohne weiteren Text:\n[{"nr":1,"punkte":0,"gut":["…"],"fehlt":["…"]}, … für alle 7 Fragen]\n"gut": was die Person richtig verstanden hat (kurz, konkret, duzen). "fehlt": was fehlt oder falsch ist und wie es richtig wäre (kurz, konkret, freundlich, duzen). Stimmt eine Antwort im Prinzip, ist aber unvollständig oder zu knapp, gib Teilpunkte und schreib in "fehlt", was fehlt und in einem kurzen Satz, warum das wichtig ist. Leere Liste, wenn nichts passt.`};
 KI.eval=async()=>{const r=await KI.sample(KI.prompt());const t=(r&&r.text)||'';const m=t.match(/\[[\s\S]*\]/);if(!m)throw new Error('format');const arr=JSON.parse(m[0]);
  return Q.map(q=>{if(q.typ!=='text'){const r=q.grade(clean(q,ans(q)));return{n:q.n,pts:r.pts,max:q.max,note:NOTE(r.pts/q.max),gut:r.gut,fehlt:r.fehlt,warum:r.warum}}const x=arr.find(y=>+y.nr===q.n)||{};let p=Math.round(Math.max(0,Math.min(q.max,+x.punkte||0))*2)/2;const li=v=>(Array.isArray(v)?v:v?[v]:[]).map(String).filter(Boolean).slice(0,4);return{n:q.n,pts:p,max:q.max,note:NOTE(p/q.max),gut:li(x.gut),fehlt:li(x.fehlt)}})};
 KI.err=e=>{const c=e&&(e.code||e.name);return c==='not_granted'?'Claude darf hier nicht antworten, weil die Erlaubnis im Claude-Fenster nicht erteilt wurde.':c==='rate_limited'?'Claude ist gerade ausgelastet oder dein Kontingent ist aufgebraucht.':'Die Auswertung mit Claude hat nicht geklappt.'};
