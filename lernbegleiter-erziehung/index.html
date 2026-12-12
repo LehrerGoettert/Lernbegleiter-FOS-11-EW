@@ -70,7 +70,7 @@ a.btn{display:inline-block;background:var(--pe);color:var(--card);text-decoratio
 <div>FOS 11 · Erziehungswissenschaften</div>
 <div class="who"><label for="nm">Dein Name</label><input id="nm" autocomplete="off" placeholder="Vorname N."></div>
 <nav id="nav">
-<a href="#pass">Strategie-Pass</a><a href="#ampel">Lernbegleiter</a><a href="#abruf">Abruf-Training</a><a href="#erklaeren">Erklären</a><a href="#abgabe">Abgabe</a><a href="#lehrkraft">Lehrkraft</a>
+<a href="#ampel">Lernbegleiter</a><a href="#pass">Strategie-Pass</a><a href="#abruf">Abruf-Training</a><a href="#erklaeren">Erklären</a><a href="#abgabe">Abgabe</a><a href="#lehrkraft">Lehrkraft</a>
 </nav>
 </header>
 <main>
@@ -153,8 +153,8 @@ const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 $('nm').value=S.n;$('nm').oninput=e=>{S.n=e.target.value.trim();save()};
 // routing
-const views=['pass','ampel','abruf','erklaeren','abgabe','lehrkraft'];
-function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'pass';
+const views=['ampel','pass','abruf','erklaeren','abgabe','lehrkraft'];
+function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'ampel';
  views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
  if(v==='pass')drawPass();if(v==='abruf')drawQ();}
