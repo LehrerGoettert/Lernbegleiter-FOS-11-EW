@@ -89,7 +89,7 @@ a.lbtn.ghost{background:transparent;color:var(--pe);border:2px solid var(--pe)}
 <li><b>Ganz lesen</b>, ohne zu markieren.</li>
 <li><b>Frage formulieren</b> und an den Rand schreiben. Hier wählst du deine Stufe.</li>
 <li><b>Noch einmal lesen</b> und nur die Antwort markieren.</li>
-<li><b>Prüfen:</b> Kann ich die Antwort ohne Text sagen?</li>
+<li><b>Prüfen:</b> Kann ich die Antwort ohne Text sagen? Dann schreib sie in 3 bis 5 Wörtern unter deine Frage am Rand.</li>
 <li><b>Nachbessern.</b></li>
 </ol>
 <p class="mut">Welche Stufe passt? Ampel rot bei der Nummer im Lernbegleiter → Einstieg. Gelb → Sicher. Grün → Profi. Am Ende bekommst du eine Rückmeldung nach der Einschätzungstabelle „Lesen mit Fragen“. Deine Eingaben werden nur in diesem Browser gespeichert.</p>
@@ -216,7 +216,7 @@ ${d.stufe==='Profi'?`<label>Meine Notiz am Rand: Wie hängen die markierten Begr
 </div>
 <div class="step"><h3><span class="sn">5</span>Prüfen</h3>
 ${['Ich habe nur in diesem Abschnitt markiert.','Meine Frage steht am Rand.','Ich habe nur die Antwort markiert.','Ich kann die Antwort ohne Text sagen.'].map((t,i)=>`<label class="ck"><input type="checkbox" data-c="${i}"${(d.ck||[])[i]?' checked':''}> ${t}</label>`).join('')}
-<label>Deck den Text ab. Erkläre die Antwort auf deine Frage in eigenen Worten. Profis nennen ein Beispiel aus ihrer Praxisstelle.<textarea data-f="erkl">${esc(d.erkl||'')}</textarea></label>
+<label>Deck den Text ab. Erkläre die Antwort auf deine Frage in eigenen Worten. Profis nennen ein Beispiel aus ihrer Praxisstelle. Danach schreibst du die Antwort in 3 bis 5 Wörtern unter deine Frage am Rand: Frage und Kurzantwort sind deine Lernkarte.<textarea data-f="erkl">${esc(d.erkl||'')}</textarea></label>
 <p style="margin:8px 0 4px"><b>Wie sicher bist du?</b></p>
 <div class="row">${[['sicher','sicher'],['etwas','etwas unsicher'],['sehr','sehr unsicher']].map(([k,t])=>`<button class="ghost chip" data-sicher="${k}" aria-pressed="${d.sicher===k}">${t}</button>`).join('')}</div>
 ${d.sicher&&d.sicher!=='sicher'?reflHelp(a,d):''}
@@ -267,7 +267,7 @@ function feedback(a,d){
   const nf=norm(f);const same=nf===norm(a.q);const own=hits(a,f).length+(titleHit(a,f)?1:0);const [bs,bn]=bestSection(f);
   if(/…|\.\.\./.test(f))qt.push('Ersetze die Pünktchen im Frage-Starter durch Begriffe aus dem Abschnitt.');
   if(!f.endsWith('?'))qt.push('Eine Frage endet mit einem Fragezeichen.');
-  if(YN.test(nf))qt.push('Das ist eine Ja-Nein-Frage. Eine W-Frage (Was, Warum, Wozu …) führt zu einer ausführlicheren Antwort.');
+  if(YN.test(nf))qt.push('Das ist eine Ja-Nein-Frage. Eine Verständnisfrage (Warum …? Worin unterscheidet sich …? Wie hängt … zusammen?) führt zu einer ausführlicheren Antwort.');
   else if(!QW.test(nf))qt.push('Beginne mit einem Fragewort (Was, Warum, Wozu, Welche …).');
   if(words(f)>25)qt.push('Deine Frage ist sehr lang. Eine gute Randfrage passt in eine Zeile.');
   if(same)q=1;

@@ -144,7 +144,7 @@ function render(){
    const C=['Meine Markierung beantwortet meine Frage.','Ich habe die Fachbegriffe richtig verstanden.','Ich kann die Antwort in eigenen Worten sagen.'];
    h+=`<div class="step"><span class="sn">5</span><b>Prüfen und nachbessern.</b>${C.map((c,i)=>`<label class="ck"><input type="checkbox" data-ck="${i}" ${(d.ck||[])[i]?'checked':''}> ${c}</label>`).join('')}
    <label>Was hast du beim Prüfen falsch oder vergessen gefunden? Wie hast du nachgebessert?<textarea data-f="fehler">${esc(d.fehler)}</textarea></label>
-   <label>Deck den Text ab: Erkläre die Antwort auf deine Frage in eigenen Worten, wenn du kannst mit einem Beispiel aus deiner Praxisstelle.<textarea data-f="erkl">${esc(d.erkl)}</textarea></label>
+   <label>Deck den Text ab: Erkläre die Antwort auf deine Frage in eigenen Worten, wenn du kannst mit einem Beispiel aus deiner Praxisstelle. Danach schreibst du die Antwort in 3 bis 5 Wörtern unter deine Frage am Rand: Frage und Kurzantwort sind deine Lernkarte.<textarea data-f="erkl">${esc(d.erkl)}</textarea></label>
    <label class="ck"><input type="checkbox" data-ohne ${d.ohne?'checked':''}> Ich habe beim Erklären nicht in den Text geschaut.</label>${stepHelp(t,a,d,'pruef')}</div>`;
    h+=`<div class="row" style="margin-top:10px"><button data-fb>${d.res!=null?'Rückmeldung aktualisieren':'Rückmeldung'}</button></div><div class="fb" id="fb_${t.id}_${a.n}" aria-live="polite">${d.res!=null?feedback(t,a,d):''}</div>`;
    h+=`</div></details>`;
