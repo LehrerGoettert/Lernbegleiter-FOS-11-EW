@@ -225,7 +225,7 @@ function feedback(t,a,d){
  const eg=hits(a,d.erkl).length,kop=(d.erkl||'').trim()&&norm(d.erkl)===norm(a.q);
  if(kop)inh+=`<p class="no"><b>Du hast die Frage abgeschrieben.</b> Beantworte sie mit eigenen Worten.</p>`;
  if(!kop&&eg&&miss.length&&!misc.length)inh+=`<p><b>Im Prinzip richtig, aber unvollständig.</b> <i>Warum wichtig?</i> Mit Lücken kannst du den Abschnitt später nicht ganz erklären, und genau das wird im Quiz und in der Klausur gefragt.</p>`;
- if(!kop&&eg&&words(d.erkl)<8)inh+=`<p><b>Nur Stichworte.</b> Erkläre in ganzen Sätzen. <i>Warum?</i> Erst beim Erklären merkst du, ob du den Zusammenhang verstanden hast.</p>`;
+ if(!kop&&eg&&words(d.erkl)<8&&!/[.!?]/.test(d.erkl))inh+=`<p><b>Nur Stichworte.</b> Erkläre in ganzen Sätzen. <i>Warum?</i> Erst beim Erklären merkst du, ob du den Zusammenhang verstanden hast.</p>`;
  if(got.length)inh+=`<p><b>Gut:</b> Du nennst ${got.map(esc).join(', ')}.</p>`;
  if(miss.length){
   if(ST(t)===2)inh+=`<p><b>Noch nicht dabei:</b> ${miss.map(esc).join(', ')}. Such dazu die Stelle im Abschnitt.</p>`;
