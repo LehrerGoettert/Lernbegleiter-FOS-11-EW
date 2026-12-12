@@ -64,15 +64,24 @@ a.lbtn.ghost{background:transparent;color:var(--pe);border:2px solid var(--pe)}
 .q .sit{border-left:5px solid var(--pe);background:var(--pe2);padding:8px 12px;border-radius:8px;margin:8px 0}
 .q label b{display:block;margin-bottom:3px}
 .opt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.items{list-style:none;padding:0;margin:8px 0;counter-reset:it}
+.items>li{counter-increment:it;padding:10px 0;border-top:1px solid var(--line)}
+.items>li:first-child{border-top:0}
+.items .st{display:block;margin-bottom:6px;padding-left:28px;position:relative}
+.items .st::before{content:counter(it) ".";position:absolute;left:0;font-weight:700}
+.items .bt{display:flex;flex-wrap:wrap;gap:6px;padding-left:28px}
+.paar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center;padding:8px 0}.paar+.paar{border-top:1px solid var(--line)}
+.paar button{white-space:normal;width:100%;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;padding-left:6px;padding-right:6px}
+.fl{margin:4px 0 8px;padding-left:22px}.fl.abc{list-style:none;padding-left:4px}.fl li{margin:3px 0}
 .opt .st{flex:1 1 260px}
-.opt button{min-width:52px}.opt .bt{display:flex;gap:6px;flex:0 0 auto}
+.opt button,.items button{min-width:52px}
 textarea.hand{min-height:96px;line-height:1.6}
-.res td.n{font-size:22px;font-weight:800;text-align:center;width:56px}
+.res td:first-child,.res th:first-child{white-space:nowrap}.res td.n{font-size:22px;font-weight:800;text-align:center;width:56px}
 .n1,.n2{color:var(--g)}.n3,.n4{color:light-dark(#9a6b00,#e8b10e)}.n5,.n6{color:var(--r)}
 .big{font-size:28px;font-weight:800}
 input:disabled,textarea:disabled{opacity:.75}
 .res td{overflow-wrap:anywhere}.ml{display:none}
-@media(max-width:640px){.res table,.res tbody,.res tr,.res td{display:block;width:auto!important}.res thead{display:none}.res tr{border:1px solid var(--line);border-radius:8px;margin:0 0 10px;padding:4px}.res td{border:0;padding:4px 6px}.res td.n{text-align:left}.ml{display:inline}.res td[data-l]::before{content:attr(data-l);display:block;font-weight:700;font-size:13px;color:var(--mut)}}
+@media(max-width:640px){.res table,.res tbody,.res tr,.res td{display:block;width:auto!important}.res thead{display:none}.res tr{border:1px solid var(--line);border-radius:8px;margin:0 0 10px;padding:4px}.res td{border:0;padding:4px 6px}.res td:first-child,.res th:first-child{white-space:nowrap}.res td.n{text-align:left}.ml{display:inline}.res td[data-l]::before{content:attr(data-l);display:block;font-weight:700;font-size:13px;color:var(--mut)}}
 .timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:20px}
 </style>
 </head>
@@ -115,6 +124,7 @@ const b64e=t=>btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/
 const hsh=t=>{let h=5381;for(const c of 'EW1-salz-26'+t)h=((h*33)^c.charCodeAt(0))>>>0;return h.toString(36).slice(-5)};
 function abgabeCode(){const body=b64e(JSON.stringify({v:1,q:'abruf_erz1',t:QUIZ,n:S.name.trim(),d:S.res.date,m:S.res.mode==='claude'?'k':'r',p:S.res.list.map(x=>x.pts),x:S.res.list.map(x=>x.max),a:Q.map(q=>ans(q).map(v=>String(v).trim().slice(0,600)))}));return 'EW1-'+body+'-'+hsh(body)}
 const abgabeLink=()=>AUSW_URL+'#'+abgabeCode();
+const kz=s=>{s=String(s).replace(/„/g,'‚').replace(/“/g,'‘');if(s.length>50){s=s.slice(0,50);s=s.slice(0,s.lastIndexOf(' '))+' …'}return '„'+s+'“'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- Textvergleich ohne KI ---------- */
@@ -148,8 +158,8 @@ const Q=[
 {n:2,nr:'E1',q:'Text 1, Abschnitt 3',max:3,typ:'wahl',
  frage:'Was ist das? Ordne jede Situation zu.',
  items:[['Ein Werbespot im Kinderfernsehen bringt Kinder dazu, bei den Eltern um ein Spielzeug zu betteln.','Manipulation'],['Ein Kind übernimmt das Fluchen seines Vaters, obwohl der das gar nicht will.','funktionale Erziehung'],['Ein Kind bekommt jedes Mal ein Gummibärchen, wenn es beim Klingeln aufsteht. Erklärt wird nie etwas.','Dressur']],opts:['Manipulation','funktionale Erziehung','Dressur','Sozialisation'],
- loesung:'Manipulation (verdeckt, nützt vor allem dem Hersteller) · funktionale Erziehung (unbeabsichtigte Wirkung eines Erwachsenen) · Dressur (Verhalten antrainiert, ohne Einsicht).',
- grade(a){const r=new R(this);this.items.forEach(([s,k],i)=>r.c(a[i]===k,1,`„${s.slice(0,40)}…“ ist ${k}.`,a[i]?`„${s.slice(0,40)}…“ ist ${k}, nicht ${a[i]}.`:`Diese Situation hast du nicht zugeordnet. Es ist ${k}.`));return r}},
+ loesung:'1. Manipulation (verdeckt, nützt vor allem dem Hersteller) · 2. funktionale Erziehung (unbeabsichtigte Wirkung eines Erwachsenen) · 3. Dressur (Verhalten antrainiert, ohne Einsicht).',
+ grade(a){const r=new R(this);this.items.forEach(([s,k],i)=>r.c(a[i]===k,1,`${i+1}. ${k}: richtig.`,a[i]?`${i+1}. ${kz(s)} ist ${k}, nicht ${a[i]}.`:`${i+1}. Nicht zugeordnet. Es ist ${k}.`));return r}},
 {n:3,nr:'E1',q:'Text 1, Abschnitt 3',max:2,typ:'text',satz:[0, 4],warum:["Ohne Fachbegriff bleibt deine Erklärung Alltagssprache.", "Wer einen Begriff nur nennt, zeigt noch nicht, dass er ihn verstanden hat."],
  sit:'Leon (6) spielt Kampfszenen aus einem Film nach, den er bei seinem großen Bruder gesehen hat. Seine Mutter sagt: „Das hat er nicht von mir. So erziehe ich ihn nicht.“',
  frage:'Mit welchem Fachbegriff kannst du erklären, woher Leon das hat? Erkläre den Begriff.',felder:['Fachbegriff','Erklärung'],
@@ -214,10 +224,10 @@ const ans=q=>{const x=S.a[q.n];const len=q.felder?q.felder.length:q.items.length
 const locked=()=>!!S.res;
 
 function drawQs(){const L=locked()?' disabled':'';let h='';
- for(const q of Q){const a=ans(q);h+=`<section class="q" data-q="${q.n}"><h3>Frage ${q.n} <span class="tag">Nr. ${esc(q.nr)}</span></h3>${q.sit?`<div class="sit">${esc(q.sit)}</div>`:''}<p style="margin:6px 0"><b>${esc(q.frage)}</b></p>`;
-  if(q.typ==='text')q.felder.forEach((f,i)=>{h+=`<label><b>${esc(f)}</b><textarea class="hand" data-i="${i}" spellcheck="true"${L}>${esc(a[i])}</textarea></label>`});
-  if(q.typ==='wahl')q.items.forEach(([s],i)=>{h+=`<div class="opt" role="group" aria-label="${esc(s)}"><span class="st">${esc(s)}</span><span class="bt">${q.opts.map(o=>`<button class="ghost chip" data-i="${i}" data-v="${o}" aria-pressed="${a[i]===o}"${L}>${o}</button>`).join('')}</span></div>`});
-  if(q.typ==='paar')q.items.forEach((p,i)=>{h+=`<div class="opt" role="group" aria-label="Paar ${i+1}">${p.map(o=>`<button class="ghost chip" data-i="${i}" data-v="${esc(o)}" aria-pressed="${a[i]===o}"${L}>${esc(o)}</button>`).join('<span class="mut">oder</span>')}</div>`});
+ for(const q of Q){const a=ans(q);h+=`<section class="q" data-q="${q.n}"><h3>Frage ${q.n} <span class="tag">Nr. ${esc(q.nr)}</span></h3>${q.sit?`<div class="sit">${esc(q.sit)}</div>`:''}${fr(q.frage)}`;
+  if(q.typ==='text')q.felder.forEach((f,i)=>{h+=`<label><b>${esc(f)}</b><textarea class="hand" data-i="${i}"${q.hoch?` style="min-height:${q.hoch}px"`:''} spellcheck="true"${L}>${esc(a[i])}</textarea></label>`});
+  if(q.typ==='wahl'){h+='<ol class="items">';q.items.forEach(([s],i)=>{h+=`<li role="group" aria-label="${esc(s)}"><span class="st">${esc(s)}</span><span class="bt">${q.opts.map(o=>`<button class="ghost chip" data-i="${i}" data-v="${o}" aria-pressed="${a[i]===o}"${L}>${esc((q.lab||{})[o]||o)}</button>`).join('')}</span></li>`});h+='</ol>'}
+  if(q.typ==='paar')q.items.forEach((p,i)=>{h+=`<div class="paar" role="group" aria-label="Paar ${i+1}">${p.map(o=>`<button class="ghost chip" data-i="${i}" data-v="${esc(o)}" aria-pressed="${a[i]===o}"${L}>${esc(o)}</button>`).join('<span class="mut">oder</span>')}</div>`});
   h+='</section>'}
  document.getElementById('qs').innerHTML=h;
  const nm=document.getElementById('name');nm.value=S.name||'';nm.disabled=locked();drawGo()}
@@ -227,6 +237,7 @@ function drawGo(){const g=document.getElementById('go');
  const kiOn=KI.enabled();
  g.innerHTML=`<div class="row"><button id="eval">${kiOn?'Fertig: Mit Claude auswerten':'Fertig: Auswerten'}</button></div><p class="mut" id="goMsg" style="margin-bottom:0">Danach kannst du deine Antworten nicht mehr ändern.</p>`}
 
+function fr(t){const L=String(t).split('\n');return `<p style="margin:6px 0"><b>${esc(L[0])}</b></p>`+(L.length>1?`<ul class="fl${L.slice(1).every(x=>/^[a-z]\) /.test(x))?' abc':''}">${L.slice(1).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'')}
 function clean(q,a){if(q.typ!=='text')return a;return a.map((x,i)=>{const w=norm(x).split(' ').filter(Boolean);if(w.length<3)return x;const ref=' '+norm(q.frage+' '+((q.felder||[])[i]||''))+' ';return w.every(v=>ref.includes(' '+v+' '))?'':x})}
 function evalRules(){const out=[];for(const q of Q){const r=q.grade(clean(q,ans(q)));out.push({n:q.n,pts:r.pts,max:q.max,note:NOTE(r.pts/q.max),gut:r.gut,fehlt:r.fehlt,warum:r.warum})}return out}
 
@@ -235,10 +246,10 @@ function drawRes(){const o=document.getElementById('out');if(!S.res){o.innerHTML
  let h=`<section class="card res"><h2 style="margin-top:0">Deine Rückmeldung</h2><p>Durchschnitt: <span class="big">${avg.toFixed(1).replace('.',',')}</span> <span class="mut">(${S.res.mode==='claude'?'ausgewertet von Claude':'automatisch ausgewertet, ohne KI'})</span></p>`;
  if(gut.length)h+=`<div class="help"><b>Das weißt du schon gut:</b> ${gut.map(x=>`Frage ${x.n} (Nr. ${esc(Q[x.n-1].nr)})`).join(', ')}</div>`;
  const teil=R0.filter(x=>x.pts>0&&x.pts<x.max&&x.note<=3);if(teil.length)h+=`<div class="help"><b>Im Prinzip richtig, aber unvollständig:</b> ${teil.map(x=>`Frage ${x.n}`).join(', ')}. Unten steht, was fehlt und warum es wichtig ist.</div>`;
- if(weg.length)h+=`<div class="help warn"><b>Das solltest du wiederholen:</b> ${weg.map(x=>`Frage ${x.n} (Nr. ${esc(Q[x.n-1].nr)}, ${esc(Q[x.n-1].q)})`).join(' · ')}<br>Trag diese Nummern in deinen Lernbegleiter ein und lern sie noch einmal.</div>`;
+ if(weg.length)h+=`<div class="help warn"><b>Das solltest du wiederholen:</b> <ul class="fl">${weg.map(x=>`<li>Frage ${x.n} (Nr. ${esc(Q[x.n-1].nr)}, ${esc(Q[x.n-1].q)})</li>`).join('')}</ul>Trag diese Nummern in deinen Lernbegleiter ein und lern sie noch einmal.</div>`;
  h+=`<div class="fb"><table><thead><tr><th>Frage</th><th>Note</th><th>Gut gewusst</th><th>Noch nicht so gut</th></tr></thead><tbody>`;
  for(const x of R0){const q=Q[x.n-1];h+=`<tr><td><b>Frage ${x.n}</b><br><span class="mut">Nr. ${esc(q.nr)}</span></td><td class="n n${x.note}"><span class="ml">Note </span>${x.note}</td><td data-l="Gut gewusst">${x.gut.length?x.gut.map(esc).join('<br>'):'<span class="mut">–</span>'}</td><td data-l="Noch nicht so gut">${x.fehlt.length?(x.pts>0?`<b>${q.typ==='text'?'Im Prinzip richtig, aber unvollständig.':'Teilweise richtig.'}</b><br>`:'')+x.fehlt.map((f,i)=>esc(f)+(x.pts>0&&x.warum&&x.warum[i]?`<br><i>Warum wichtig?</i> ${esc(x.warum[i])}`:'')).join('<br>')+`<br><span class="mut">Lies nach: ${esc(q.q)}</span>`:'<span class="done">Alles da!</span>'}</td></tr>`}
- h+=`</tbody></table></div><details style="margin-top:12px"><summary><b>Musterlösung ansehen</b></summary><ol>${Q.map(q=>`<li>${esc(q.loesung)}</li>`).join('')}</ol></details>`;
+ h+=`</tbody></table></div><details style="margin-top:12px"><summary><b>Musterlösung ansehen</b></summary>${Q.map(q=>`<p style="margin:10px 0"><b>Frage ${q.n}</b><br>${q.typ==='text'?esc(q.loesung).replace(/ (b\)|Wen:|Wie:|Tipp:|Begründung:|Stil:|Folgen:|Hilfreich:|Vorschlag:|Soll:|Kann:) /g,'<br>$1 '):String(q.loesung).split(' · ').map(esc).join('<br>')}</p>`).join('')}</details>`;
  h+=S.res.mode==='claude'?`<p class="mut">Claude kann sich irren. Wenn du meinst, eine Antwort ist anders gemeint, sprich deine Lehrkraft an.</p>`:`<p class="mut">Die Auswertung ohne KI sucht nach wichtigen Begriffen. Eine richtige Antwort mit ungewöhnlichen Wörtern kann sie übersehen. Deine Lehrkraft sieht deine Antworten und kann die Note ändern.</p>`;
  h+=`</section><section class="card"><h2 style="margin-top:0">Ergebnis abgeben</h2>`;
  if(FORMS_LINK)h+=`<p>Der Knopf öffnet das Abgabe-Formular. Dort ist alles schon eingetragen. Drück im Formular auf <b>Absenden</b>.</p><a class="lbtn" href="${esc(formsUrl())}" target="_blank" rel="noopener">Ergebnis abgeben</a>`;
