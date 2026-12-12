@@ -103,7 +103,7 @@ const ST=t=>t.stufe||CFG.stufe;
 function minLv(t){return ST(t)>=4?(t.pflicht||2):1}
 const g=(t,n)=>{S[t]=S[t]||{};return S[t][n]||(S[t][n]={})};
 
-const HINT={2:'Wähle für jeden Abschnitt deine Stufe. Ampel rot → Einstieg, gelb → Sicher, grün → Profi. Bei jedem Schritt gibt es einen Tipp, falls du nicht weiterkommst.',
+const HINT={2:'Wähle für jeden Abschnitt deine Stufe. Schau auf die Ampel bei deiner Nummer im Lernbegleiter:<ul style="margin:4px 0 8px;padding-left:20px"><li>Ampel rot → <u>Einstieg</u></li><li>Ampel gelb → <u>Sicher</u></li><li>Ampel grün → <u>Profi</u></li></ul>Bei jedem Schritt gibt es einen Tipp, falls du nicht weiterkommst.',
  3:'Du wählst deine Stufe selbst. Hilfen gibt es nur noch, wenn du sie ausdrücklich aufklappst. Versuch es zuerst ohne. Denn am Ende sollst du ohne Hilfe lesen können.',
  4:'<b>Hier startest du mindestens auf der Stufe Sicher.</b> Hilfen gibt es keine mehr. Ein Abschnitt gilt erst als geschafft, wenn deine Rückmeldung die verlangte Stufe zeigt. So zeigst du, dass du die Technik allein beherrschst.'};
 function intro(){
