@@ -289,7 +289,7 @@ function drucke(titel,txt){$("#druck").textContent="Klausur-Werkstatt EW: "+tite
 
 /* ---------- Probeklausur ---------- */
 let takt;
-const LINKS={stile:["uebungsklausur-erziehung","Übungsklausur Erziehung"],saeulen:["uebungsklausur-erziehung","Übungsklausur Erziehung"],bindung:["uebungsklausur-bindung-resilienz","Übungsklausur Bindung und Resilienz"],resilienz:["uebungsklausur-bindung-resilienz","Übungsklausur Bindung und Resilienz"],sozialisation:["uebungsklausur-hurrelmann","Übungsklausur Hurrelmann"]};
+const LINKS={wahrnehmung:["uebungsklausur-wahrnehmung-beobachtung","Übungsklausur Wahrnehmung und Beobachtung"],stile:["uebungsklausur-erziehung","Übungsklausur Erziehung"],saeulen:["uebungsklausur-erziehung","Übungsklausur Erziehung"],bindung:["uebungsklausur-bindung-resilienz","Übungsklausur Bindung und Resilienz"],resilienz:["uebungsklausur-bindung-resilienz","Übungsklausur Bindung und Resilienz"],sozialisation:["uebungsklausur-hurrelmann","Übungsklausur Hurrelmann"]};
 function probe(){const t=T(),d=D(),p=t.probe,P=d.probe||(d.probe={stand:0,acc:0,run:null,ew:{}}),PH=[[10,"Lesen und planen"],[30,"Aufgabe 1"],[60,"Aufgabe 2"],[85,"Aufgabe 3"],[90,"Durchlesen"]];
  const L=LINKS[t.id],link=L&&block(h("h3",{},"Noch eine Klausur zu diesem Thema"),h("p",{},h("a",{href:"../"+L[0]+"/"},L[1])," mit eigener Korrekturseite."));
  const neu=()=>{male();scrollTo(0,0)};
