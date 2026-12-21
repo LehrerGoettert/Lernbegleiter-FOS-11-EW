@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klausur-Werkstatt EW</title>
+<meta name="description" content="Schritt für Schritt eine EW-Klausur schreiben lernen: Thema wählen, Fall lesen, drei Aufgaben üben, Probeklausur schreiben.">
+<style>
+/* Idee: der Klausurbogen. Geschrieben wird auf liniertem Papier in Füllerblau,
+   Rückmeldungen stehen rot im Korrekturrand, Textstellen werden mit Textmarker markiert. */
+:root{color-scheme:light;--tisch:#e3e9ee;--papier:#fff;--tinte:#1b2a55;--text:#20262e;--leise:#55606c;--linie:#c5d6e6;--rand:#c9d2da;--rot:#b3202b;--rotbg:#fbeced;--marker:#ffe95e;--gut:#1e7a46;--gutbg:#e6f4ea;--blau:#2747a8;--blaubg:#e8edfa}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--tisch);color:var(--text);font:17px/1.55 "Avenir Next","Segoe UI",system-ui,sans-serif;overflow-wrap:break-word}
+h1,h2,h3{color:var(--tinte);line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,46px);margin:0;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3.4vw,31px);margin:0 0 8px;letter-spacing:-.01em}
+h3{font-size:19px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+ul,ol{margin:0 0 12px;padding-left:22px;max-width:66ch}li{margin:3px 0}
+button,select,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;padding:8px 16px;border-radius:6px;border:1.5px solid var(--tinte);background:#fff;color:var(--tinte);font-weight:600;text-align:left}
+button.haupt{background:var(--tinte);color:#fff}
+button[aria-pressed=true]{background:var(--tinte);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+select,input[type=number],input[type=text]{min-height:44px;padding:6px 10px;border:1.5px solid var(--rand);border-radius:6px;background:#fff;max-width:100%;font-size:16px}
+a{color:var(--blau)}
+.wrap{max-width:1240px;margin:0 auto;padding:20px clamp(12px,2.5vw,32px) 80px}
+.reihe{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.leise{color:var(--leise);font-size:15px}
+.bogen{background:var(--papier);border:1px solid var(--rand);padding:clamp(18px,3vw,34px)}
+/* Kopf */
+.kopf{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.kopf strong{color:var(--tinte);font-size:20px}
+.schritte{display:flex;overflow-x:auto;margin:0;padding:0;list-style:none;max-width:none;gap:3px;scrollbar-width:thin}
+.schritte li{flex:1 0 auto;margin:0}
+.schritte button{width:100%;border:0;border-radius:6px 6px 0 0;background:#cfd9e2;color:var(--tinte);padding:8px 12px;font-size:15px;white-space:nowrap;display:flex;gap:7px;align-items:center}
+.schritte button[aria-current]{background:var(--papier);box-shadow:inset 0 3px 0 var(--tinte)}
+.punkt{width:11px;height:11px;border-radius:50%;border:1.5px solid #7a8794;flex:none}
+.p1{background:#cf3a34;border-color:#cf3a34}.p2{background:#e5ab00;border-color:#e5ab00}.p3{background:#2b9154;border-color:#2b9154}
+.arbeit{display:grid;gap:18px;align-items:start}
+.schritte+.arbeit .bogen:first-child{border-top:0}
+@media(min-width:1020px){.arbeit.zwei{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.fallbox{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}}
+/* Fall */
+.zeile{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;font-size:16px;line-height:1.7}
+.zeile i{font-style:normal;color:var(--leise);font-size:13px;text-align:right;padding-top:2px;font-variant-numeric:tabular-nums;user-select:none}
+.satz.mk{cursor:pointer}
+.satz.an{background:var(--marker)}
+.satz.fehlt{text-decoration:underline 2px dashed var(--rot);text-underline-offset:4px}
+.satz.treffer{background:var(--marker);box-shadow:0 2px 0 var(--gut)}
+.quelle{font-size:14px;color:var(--leise);margin:10px 0 0 38px}
+details>summary{cursor:pointer;font-weight:600;color:var(--tinte);padding:9px 0;min-height:44px}
+@media(min-width:1020px){.fallbox{padding:14px 18px}.fallbox .zeile{font-size:15px;grid-template-columns:22px minmax(0,1fr)}.fallbox .quelle{margin-left:30px}}
+@media(max-width:560px){.zeile{display:inline}.zeile i:empty{padding:0!important}.zeile i{padding:0 4px 0 0;font-weight:700;color:var(--blau)}.quelle{margin-left:0}}
+/* Übungen */
+.block{border-top:1px solid var(--rand);padding-top:20px;margin-top:24px}
+.item{padding:12px 0;border-bottom:1px solid #e5eaee}
+.item p{margin-bottom:8px}
+.item .reihe button{min-height:42px;padding:6px 13px;font-size:16px}
+.wahl{display:block;width:100%;margin:8px 0;font-weight:400;color:var(--text);border-color:var(--rand)}
+.wahl.r{border-color:var(--gut);background:var(--gutbg)}.wahl.f{border-color:var(--rot);background:var(--rotbg)}
+.rm{margin:8px 0 0;padding-left:12px;border-left:3px solid;font-size:16px;max-width:66ch}
+.rm.r{color:#155c34;border-color:var(--gut)}.rm.f{color:var(--rot);border-color:var(--rot)}.rm.n{color:var(--tinte);border-color:var(--blau)}
+.regel{background:var(--blaubg);padding:14px 18px;margin:0 0 16px;max-width:74ch}
+.regel>:last-child{margin-bottom:0}
+/* Schreibfläche mit Korrekturrand */
+.schreib{display:grid;border:1px solid var(--rand);margin:10px 0}
+.schreib textarea{display:block;width:100%;min-height:290px;border:0;resize:vertical;padding:7px 14px 8px;line-height:32px;font-size:17px;color:var(--tinte);background:repeating-linear-gradient(#fff 0 31px,var(--linie) 31px 32px);background-attachment:local;background-position:0 7px}
+.schreib textarea:focus-visible{outline-offset:-3px}
+.korr{border-top:1px solid var(--rand);padding:12px 14px;font-size:15px;line-height:1.45;color:var(--rot)}
+.korr p{margin:0 0 9px}.korr .ok{color:var(--gut)}.korr .leise{color:var(--leise)}
+@media(min-width:700px){.schreib{grid-template-columns:minmax(0,1fr) 200px}.korr{border-top:0;border-left:1px solid var(--rand)}}
+.muster{background:#f4f7f9;padding:16px 18px;margin:10px 0}
+.muster p{max-width:70ch}
+.drei{display:grid;gap:10px;margin:12px 0}
+.drei div{border-left:4px solid var(--tinte);padding:2px 0 2px 14px}
+.drei b{display:block;color:var(--tinte);font-size:15px}
+/* Startseite */
+.start{display:grid;gap:26px;padding-top:clamp(14px,5vw,54px)}
+@media(min-width:900px){.start{grid-template-columns:5fr 6fr;gap:52px}}
+.themen{display:grid;gap:0;border-top:2px solid var(--tinte);background:#fff}
+.themen button{border:0;border-bottom:1px solid var(--rand);border-radius:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:14px 18px;background:#fff;color:var(--text);font-weight:400}
+.themen button:hover{background:var(--marker)}
+.themen b{font-size:19px;color:var(--tinte)}.themen span{color:var(--leise);font-size:15px}
+.themen em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-size:15px;color:var(--leise)}
+table{border-collapse:collapse;width:100%;margin:8px 0 14px;font-size:16px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rand);vertical-align:top}th{color:var(--tinte)}
+td input[type=number]{width:84px}
+@media(max-width:560px){table{font-size:15px}th,td{padding:8px 6px;overflow-wrap:anywhere;hyphens:auto}td input[type=number]{width:64px}}
+.uhr{position:sticky;top:0;z-index:3;background:var(--tinte);color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between}
+.uhr b{font-size:23px;font-variant-numeric:tabular-nums}
+.uhr button{background:transparent;color:#fff;border-color:#fff}
+.weiter{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:28px;border-top:2px solid var(--tinte);padding-top:16px}
+label.ck{display:flex;gap:10px;align-items:flex-start;padding:7px 0;max-width:68ch}label.ck input{width:22px;height:22px;flex:none;margin-top:2px}
+.druck{display:none}
+@media print{body{background:#fff}.wrap{display:none}.druck{display:block;white-space:pre-wrap;font-size:12pt;line-height:1.6}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="druck" id="druck"></div>
+<noscript>Diese Seite braucht JavaScript.</noscript>
+<script src="themen.js"></script>
+<script>
+"use strict";
+/* ---------- Speicher: alles bleibt im Browser dieses Geräts ---------- */
+const KEY="klausur-werkstatt-ew-1";
+let Z={t:null,step:0,d:{}};
+try{const g=JSON.parse(localStorage.getItem(KEY));if(g&&g.d)Z=g}catch(e){}
+if(!THEMEN.some(t=>t.id===Z.t))Z.t=null;
+let speicherOk=true;
+function sichern(){try{localStorage.setItem(KEY,JSON.stringify(Z))}catch(e){speicherOk=false}}
+const T=()=>THEMEN.find(t=>t.id===Z.t);
+function D(id){const k=id||Z.t;const d=Z.d[k]||(Z.d[k]={});for(const n of["txt","ex","vor","nach","mk","ck"])d[n]=d[n]||{};return d}
+
+/* ---------- Hilfen ---------- */
+const $=(s,r)=>(r||document).querySelector(s),app=$("#app");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function h(tag,attr,...kids){const e=document.createElement(tag);for(const k in attr||{}){const v=attr[k];if(k==="on")for(const n in v)e.addEventListener(n,v[n]);else if(k==="html")e.innerHTML=v;else if(v===true)e.setAttribute(k,"");else if(v!==false&&v!=null)e.setAttribute(k,v)}
+ for(const c of kids.flat(9))if(c!=null&&c!==false)e.append(c);return e}
+const setze=(e,...k)=>e.replaceChildren(...k.flat(9).filter(x=>x!=null&&x!==false&&x!==""));
+const wz=s=>(s.trim().match(/[\p{L}\d]+(?:[-’'.:][\p{L}\d]+)*/gu)||[]).length;
+function mische(a,seed){let x=7;for(const c of seed)x=(x*31+c.charCodeAt(0))%2147483647;const r=a.map((v,i)=>[v,i]);for(let i=r.length-1;i>0;i--){x=(x*48271)%2147483647;const j=x%(i+1);[r[i],r[j]]=[r[j],r[i]]}return r}
+
+/* ---------- Fall mit festen Zeilennummern ---------- */
+const umbruch=new Map();
+function zeilen(f){if(umbruch.has(f))return umbruch.get(f);
+ const L=[];let akt=[],len=0;const von=[],bis=[];
+ f.s.forEach((s,i)=>s.split(" ").forEach(w=>{if(len+w.length>54&&len){L.push(akt);akt=[];len=0}
+  const l=akt[akt.length-1];if(l&&l.i===i)l.t+=" "+w;else akt.push({i,t:w});len+=w.length+1;
+  if(von[i]==null)von[i]=L.length+1;bis[i]=L.length+1}));
+ L.push(akt);const r={L,von,bis};umbruch.set(f,r);return r}
+function ref(txt,f){const z=zeilen(f);
+ return txt.replace(/\{(\d+)(?:-(\d+))?\}(?: \{(\d+)(?:-(\d+))?\})*/g,m=>"(Z.\u00a0"+[...m.matchAll(/\{(\d+)(?:-(\d+))?\}/g)].map(x=>{const a=z.von[+x[1]],b=z.bis[+(x[2]||x[1])];return a===b?a:a+"–"+b}).join(", ")+")")}
+function fallText(f,mk){const z=zeilen(f);const box=h("div",{});const gesehen={};
+ z.L.forEach((l,n)=>{const p=h("span",{});l.forEach((t,j)=>{const erst=!gesehen[t.i];gesehen[t.i]=1;
+   const a={class:"satz"+(mk?" mk":"")+(mk&&mk.klasse(t.i)?" "+mk.klasse(t.i):""),"data-s":t.i};
+   if(mk){a.on={click:()=>mk.tipp(t.i)};if(erst){a.tabindex=0;a.role="button";a["aria-pressed"]=!!mk.an(t.i);a["aria-label"]=f.s[t.i];a.on.keydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();mk.tipp(t.i)}}}}
+   p.append(h("span",a,t.t),j<l.length-1?" ":"")});
+  box.append(h("div",{class:"zeile"},h("i",{"aria-hidden":"true"},(n+1)%5===0||n===0?n+1:""),p)," ")});
+ box.append(h("p",{class:"quelle"},"Klausur-Werkstatt EW, 2026. Alle Personen sind erfunden."));return box}
+function fallBox(){const t=T();const breit=matchMedia("(min-width:1020px)").matches;
+ const d=h("details",{open:breit||!!fallBox.auf},h("summary",{},"Fall: "+t.fall.titel),fallText(t.fall),h("h3",{style:"margin-top:18px"},"Aufgaben"),h("ol",{},t.aufgaben.map(a=>h("li",{},a))));
+ d.addEventListener("toggle",()=>fallBox.auf=d.open);
+ return h("aside",{class:"bogen fallbox"},d)}
+
+/* ---------- Übungsbausteine ---------- */
+const rm=(art,t)=>h("p",{class:"rm "+art,role:"status"},t);
+function sortieren(key,items,kats,seed){const d=D();const box=h("div",{});
+ mische(items,seed+key).forEach(([it,i])=>{const k=key+i,e=h("div",{class:"item"});
+  const mal=()=>{const a=d.ex[k];setze(e,h("p",{},it.t),h("div",{class:"reihe"},kats.map(([w,n])=>h("button",{type:"button","aria-pressed":a===w,on:{click:()=>{d.ex[k]=w;sichern();mal()}}},n))),
+    a!=null&&rm(a===it.k?"r":"f",(a===it.k?"Stimmt. ":"Noch nicht. ")+(a===it.k?it.w:"Überlege: "+(it.tipp||tippSort(a,it.k)))))};mal();box.append(e)});return box}
+function tippSort(a,k){if(k===1)return"Steht das so im Text, oder kommt Theorie oder ein Vorschlag dazu?";if(k===2)return"Kommt ein Fachbegriff vor, mit dem etwas erklärt wird?";return"Geht es um das, was ist, oder um das, was jemand tun könnte?"}
+function auswahl(key,items,seed){const d=D(),box=h("div",{});
+ const mal=()=>{const a=d.ex[key];setze(box,...mische(items,seed+key).map(([it,i])=>h("button",{type:"button",class:"wahl"+(a===i?(i===0?" r":" f"):""),"aria-pressed":a===i,style:a===i?"color:var(--text)":"",on:{click:()=>{d.ex[key]=i;sichern();mal()}}},it.t)),a!=null?rm(a===0?"r":"f",(a===0?"Ja, das ist der beste Satz. ":"Noch nicht. ")+items[a].w+(a===0?"":" Versuche einen anderen.")):"")};mal();return box}
+function zuordnen(key,items,begriffe,seed){/* items: [text, richtigerIndex, hinweis] */
+ const d=D(),box=h("div",{});const opt=mische(begriffe,seed+key);
+ items.forEach(([txt,ri,hin],i)=>{const k=key+i,e=h("div",{class:"item"}),r=h("div",{});
+  const zeig=()=>{const a=d.ex[k];setze(r,a==null||a===""?"":a===ri?rm("r","Stimmt: "+hin):rm("f","Passt noch nicht. „"+begriffe[a][0]+"“ bedeutet: "+begriffe[a][1]))};
+  const s=h("select",{"aria-label":"Begriff wählen",on:{change:()=>{d.ex[k]=s.value===""?null:+s.value;sichern();zeig()}}},h("option",{value:""},"Begriff wählen …"),opt.map(([b,j])=>h("option",{value:j,selected:d.ex[k]===j},b[0])));
+  zeig();e.append(h("p",{},txt),s,r);box.append(e)});return box}
+
+/* Automatische Prüfung: nur Merkmale, die man am Text erkennen kann */
+const V=(p,ok,ja,nein)=>[ok,ok?ja:nein];
+function fachw(t,s){const g=new Set();for(const f of t.fach){const m=s.match(new RegExp("[\\p{L}-]*"+f+"[\\p{L}-]*","iu"));if(m)g.add(m[0])}return[...g]}
+const reB=/\b(weil|denn|da|daran|deshalb|dadurch|damit|darin|also|nämlich|dies zeigt|das zeigt|deutlich|entspricht|passt)\b/i,reF=/\b(insgesamt|zusammenfassend|abschließend|fazit|alles in allem)\b/i,reZ=/\bZ(?:eile|eilen|\.)\s*\d+/g,reM=/\b(ich finde|meiner meinung|ich denke|ich glaube|leider|zum glück)\b/i;
+function pruefe(art,s,t){const n=wz(s),z=(s.match(reZ)||[]).length,f=fachw(t,s),o=[];
+ const lang=(a,b)=>o.push([n>=a&&n<=b,n<a?`Noch kurz (${n} Wörter). Ziel hier: etwa ${a} bis ${b}.`:n>b?`Lang (${n} Wörter). Ziel hier: etwa ${a} bis ${b}. Was kann weg?`:`Guter Umfang (${n} Wörter).`]);
+ if(art==="a1"){lang(80,190);
+  o.push(V(0,s.toLowerCase().includes(t.fall.titel.toLowerCase())&&/2026/.test(s.slice(0,400)),"Titel und Jahr sind genannt.","Im Einleitungssatz fehlt Titel oder Jahr."));
+  o.push(V(0,z>=2,z+" Zeilenangaben gefunden.","Ergänze Zeilenangaben, zum Beispiel (Z. 4–6)."));
+  o.push(V(0,!reM.test(s),"Keine eigene Meinung gefunden.","Eigene Meinung gehört nicht in Aufgabe 1."));
+  const ft=(t.fall.titel+" "+t.fall.s.join(" ")).toLowerCase(),fn=f.filter(x=>!ft.includes(x.toLowerCase())&&!/^(eingewöhnung|trennung)$/i.test(x));if(fn.length)o.push([false,"Fachbegriff gefunden: "+fn.slice(0,3).join(", ")+". Deutest du hier schon? Das gehört in Aufgabe 2."]);
+  const q=(s.match(/[„"“][^„“"”]{25,}[“"”]/g)||[]).length;if(q>1)o.push([false,"Mehrere lange Zitate. Sag es lieber in eigenen Worten."])}
+ if(art==="a2a"){lang(40,130);o.push(V(0,f.length>=3,"Fachbegriffe: "+f.slice(0,6).join(", ")+".","Weniger als drei Fachbegriffe gefunden. Schau in die Übung oben."));
+  const p=t.personen.filter(x=>new RegExp("\\b"+x+"\\b").test(s));o.push(V(0,!p.length,"Du bleibst bei der Theorie.","Du nennst schon "+p.join(", ")+". Vorweg reicht die Theorie allein."))}
+ if(art==="a2"){lang(110,280);o.push(V(0,z>=3,z+" Zeilenangaben gefunden.",(z?"Erst "+z:"Noch keine")+" Zeilenangaben. Jede Textstelle braucht eine."));
+  o.push(V(0,f.length>=3,"Fachbegriffe: "+f.slice(0,7).join(", ")+".","Weniger als drei Fachbegriffe gefunden."));
+  o.push(V(0,(s.match(new RegExp(reB.source,"gi"))||[]).length>=3,"Du begründest mehrfach.","Wenige Begründungswörter (weil, denn, daran). Steht überall, warum der Begriff passt?"));
+  o.push(V(0,reF.test(s),"Ein Fazit ist erkennbar.","Kein Fazit gefunden. Beginne etwa mit „Insgesamt …“."))}
+ if(art==="a3"){lang(100,260);const p=t.personen.filter(x=>s.includes(x));
+  o.push(V(0,p.length>0,"Du beziehst dich auf Personen aus dem Fall.","Nenne, wer aus dem Fall was tut."));
+  o.push(V(0,z>=1,"Bezug zum Text mit Zeilenangabe.","Belege das Problem mit einer Zeilenangabe."));
+  o.push(V(0,f.length>=2,"Theorie: "+f.slice(0,5).join(", ")+".","Begründe mit Fachbegriffen aus dem Thema."));
+  o.push(V(0,/\b(allerdings|schwierig|nachteil|schwer|risiko|grenzen?|jedoch|aber|problematisch|vorteil)\b/i.test(s),"Du bedenkst auch Schwierigkeiten.","Was könnte bei der Umsetzung schwierig werden?"));
+  o.push(V(0,reF.test(s),"Ein Fazit ist erkennbar.","Kein Fazit gefunden."))}
+ if(art==="st"){lang(60,220);o.push(V(0,/\b(einerseits|zwar|dafür spricht|pro)\b/i.test(s)&&/\b(andererseits|aber|jedoch|dagegen|allerdings)\b/i.test(s),"Du wägst zwei Seiten ab.","Zeige beide Seiten, zum Beispiel mit „einerseits … andererseits“."));o.push(V(0,f.length>=2,"Theorie: "+f.slice(0,5).join(", ")+".","Erst Fachwissen, dann Meinung. Es fehlen Fachbegriffe."));o.push(V(0,reF.test(s),"Ein Urteil am Ende ist erkennbar.","Kein abschließendes Urteil gefunden."))}
+ return o}
+function schreiben(key,o){/* o: art, titel, tipps[], anfaenge[], muster(node), platz */
+ const d=D(),t=T(),korr=h("div",{class:"korr","aria-live":"polite"},h("p",{class:"leise"},"Korrekturrand"));
+ const ta=h("textarea",{"aria-label":o.titel,placeholder:o.platz||"Hier schreiben …",spellcheck:"true",on:{input:()=>{d.txt[key]=ta.value;sichern();zahl.textContent=wz(ta.value)+" Wörter";sperre()}}});ta.value=d.txt[key]||"";
+ const zahl=h("span",{class:"leise"},wz(ta.value)+" Wörter");
+ const mbox=h("div",{});const mb=h("button",{type:"button",on:{click:()=>{if(mbox.firstChild){mbox.replaceChildren();mb.textContent="Musterlösung zeigen"}else{mbox.append(o.muster());mb.textContent="Musterlösung ausblenden"}}}},"Musterlösung zeigen");
+ const mt=h("span",{class:"leise"});const sperre=()=>{const zu=wz(ta.value)<30;mb.disabled=zu&&!mbox.firstChild;mt.textContent=mb.disabled?"Wird frei, sobald du 30 Wörter geschrieben hast.":""};sperre();
+ return h("div",{},h("h3",{},o.titel),
+  o.tipps&&h("details",{},h("summary",{},"Hilfe 1: Worauf kommt es an?"),h("ul",{},o.tipps.map(x=>h("li",{},x)))),
+  o.anfaenge&&h("details",{},h("summary",{},"Hilfe 2: Satzanfänge zum Antippen"),h("div",{class:"reihe"},o.anfaenge.map(x=>h("button",{type:"button",style:"font-weight:400",on:{click:()=>{ta.value+=(ta.value&&!/\s$/.test(ta.value)?" ":"")+x+" ";ta.dispatchEvent(new Event("input"));ta.focus()}}},x+" …")))),
+  h("div",{class:"schreib"},ta,korr),
+  h("div",{class:"reihe"},h("button",{type:"button",class:"haupt",on:{click:()=>{setze(korr,...(wz(ta.value)<5?[h("p",{},"Schreib erst ein paar Sätze, dann kann ich etwas prüfen.")]:[...pruefe(o.art,ta.value,t).map(([ok,x])=>h("p",{class:ok?"ok":""},(ok?"✓ ":"")+x)),h("p",{class:"leise"},"Geprüft werden nur äußere Merkmale. Ob es inhaltlich stimmt, siehst du im Vergleich mit der Musterlösung.")]))}}},"Text prüfen"),mb,zahl,mt),mbox)}
+const muster=(...a)=>()=>h("div",{class:"muster"},h("h3",{},"Eine mögliche Lösung"),a.map(x=>h("p",{},ref(x,T().fall))),h("p",{class:"leise"},"Dein Text darf anders aussehen. Vergleiche: Welche Textstelle oder Begründung fehlt dir noch? Ergänze sie oben in deinen Worten."));
+
+/* ---------- Schritte ---------- */
+const STEPS=["Überblick","Fall lesen","Aufgabe 1","Theorie","Analyse","Handeln","Überarbeiten","Probeklausur"];
+const KOENNEN=[[1,"einen Fall gezielt lesen und wichtige Stellen markieren"],[2,"einen Text sachlich wiedergeben (Aufgabe 1)"],[3,"die Theorie mit Fachbegriffen erklären"],[4,"Textstellen mit der Theorie verbinden (Aufgabe 2)"],[5,"begründete Handlungsmöglichkeiten entwickeln (Aufgabe 3)"],[6,"meinen Text sprachlich überarbeiten"]];
+const AMP=[[1,"unsicher"],[2,"geht so"],[3,"sicher"]];
+function ampel(wo,i){const d=D(),box=h("div",{class:"reihe"});const mal=()=>setze(box,...AMP.map(([w,n])=>h("button",{type:"button","aria-pressed":d[wo][i]===w,style:"display:inline-flex;gap:8px;align-items:center;min-height:42px",on:{click:()=>{d[wo][i]=w;sichern();mal();nav()}}},h("span",{class:"punkt p"+w,style:"border-color:#fff"}),n)));mal();return box}
+const block=(...k)=>h("section",{class:"block"},k);
+const regel=(...k)=>h("div",{class:"regel"},k);
+
+const S=[
+/* 0 Überblick */
+()=>{const d=D(),t=T();
+ const ZEIT=[["Lesen, markieren, planen",10],["Aufgabe 1: Darstellen",20],["Aufgabe 2: Analysieren",30],["Aufgabe 3: Handlungsmöglichkeiten",25],["Durchlesen und verbessern",5]];
+ const erg=h("div",{});d.zeit=d.zeit||[];
+ const inp=ZEIT.map(([n],i)=>h("input",{type:"number",min:0,max:90,inputmode:"numeric","aria-label":"Minuten für "+n,value:d.zeit[i]??"",on:{input:e=>{d.zeit[i]=e.target.value===""?null:+e.target.value;sichern()}}}));
+ const pr=()=>{const v=inp.map(x=>+x.value||0),s=v.reduce((a,b)=>a+b,0);const o=[];
+  o.push(s===90?rm("r","Zusammen genau 90 Minuten."):rm("f",`Zusammen ${s} Minuten. Die Klausur dauert 90.`));
+  if(v[0]<5)o.push(rm("f","Zu wenig Zeit zum Lesen und Planen. Wer den Fall nicht gut kennt, verliert später mehr Zeit."));
+  if(v[1]>v[2])o.push(rm("f","Aufgabe 1 dauert länger als Aufgabe 2. Die Analyse bringt mehr Punkte und braucht mehr Denkzeit."));
+  if(v[4]<3)o.push(rm("f","Plane ein paar Minuten zum Durchlesen ein."));
+  o.push(h("div",{class:"muster"},h("p",{},"Ein Vorschlag, der oft passt: "+ZEIT.map(z=>z[0]+" "+z[1]).join(", ")+" Minuten.")));setze(erg,...o)};
+ return[h("h2",{},"So ist eine EW-Klausur aufgebaut"),h("p",{},"Du bekommst einen Fall und drei Aufgaben. Sie bauen aufeinander auf und verlangen jedes Mal etwas anderes von dir."),
+ h("table",{},h("tr",{},["Aufgabe","Was du tust","Punkte"].map(x=>h("th",{},x))),[["1 Darstellen","Du gibst den Fall sachlich und in eigenen Worten wieder. Ohne Theorie, ohne Meinung.",30],["2 Analysieren","Du erklärst Textstellen mit der Theorie und begründest, warum sie passt.",35],["3 Handlungsmöglichkeiten entwickeln","Du schlägst konkrete Schritte vor und begründest sie fachlich. Manchmal steht hier stattdessen eine Stellungnahme.",35]].map(r=>h("tr",{},r.map(x=>h("td",{},x))))),
+ h("p",{class:"leise"},"Dazu kommt die Darstellungsleistung: Aufbau, Fachsprache, Zeilenangaben und Rechtschreibung."),
+ block(h("h3",{},"Wo stehst du gerade?"),h("p",{},"Schätze dich ehrlich ein. Am Ende vergleichst du. Beginne danach mit dem Schritt, der am unsichersten ist, oder geh der Reihe nach vor."),KOENNEN.map(([i,x])=>h("div",{class:"item"},h("p",{},"Ich kann "+x+"."),ampel("vor",i)))),
+ block(h("h3",{},"Übung: Welche Aufgabe ist das?"),h("p",{},"Hier siehst du Sätze aus Schülertexten zum Thema "+t.name+". Zu welcher Aufgabe gehören sie?"),sortieren("ordne",t.sort,[[1,"Aufgabe 1"],[2,"Aufgabe 2"],[3,"Aufgabe 3"]],t.id)),
+ block(h("h3",{},"Übung: Teile dir 90 Minuten ein"),h("table",{},ZEIT.map((z,i)=>h("tr",{},h("td",{},z[0]),h("td",{},inp[i]," Min.")))),h("button",{type:"button",class:"haupt",on:{click:pr}},"Zeitplan prüfen"),erg)]},
+/* 1 Fall lesen */
+()=>{const d=D(),t=T(),wichtig=[...new Set(t.match.map(m=>m[0]))];let gep=false;const fb=h("div",{}),fbt=h("div",{});
+ const mk={an:i=>d.mk[i],klasse:i=>gep&&wichtig.includes(i)?(d.mk[i]?"treffer":"fehlt"):d.mk[i]?"an":"",tipp:i=>{d.mk[i]=!d.mk[i];sichern();const y=scrollY,f=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.s;mal();if(f){const e=$('[data-s="'+f+'"][tabindex]',fbt);e&&e.focus({preventScroll:true})}scrollTo(0,y)}};
+ const mal=()=>setze(fbt,fallText(t.fall,mk));mal();
+ return[h("h2",{},"Den Fall mit der Aufgabe im Kopf lesen"),regel(h("ol",{},h("li",{},"Lies zuerst die Aufgaben. Dann weißt du, wonach du suchst."),h("li",{},"Lies den Fall einmal ganz, ohne zu markieren."),h("li",{},"Markiere beim zweiten Lesen nur Stellen, die du mit der Theorie erklären kannst."))),
+ h("h3",{},"Aufgaben"),h("ol",{},t.aufgaben.map(a=>h("li",{},a))),
+ block(h("h3",{},t.fall.titel),h("p",{class:"leise"},"Tippe die Sätze an, die du für Aufgabe 2 brauchst. Gesucht ist alles, was zu diesem Bereich passt: "+t.fokus+"."),fbt,
+  h("div",{class:"reihe",style:"margin-top:14px"},h("button",{type:"button",class:"haupt",on:{click:()=>{gep=true;mal();const tr=wichtig.filter(i=>d.mk[i]).length,mehr=Object.keys(d.mk).filter(i=>d.mk[i]&&!wichtig.includes(+i)).length;
+   setze(fb,rm(tr>=wichtig.length-1?"r":"n",`Du hast ${tr} von ${wichtig.length} besonders ergiebigen Stellen markiert.`+(tr<wichtig.length?" Die übrigen sind jetzt rot unterstrichelt. Überlege: Was könnte die Theorie dazu sagen?":"")),mehr>4?rm("f","Du hast noch "+mehr+" weitere Sätze markiert. Zu viele Markierungen helfen beim Schreiben nicht mehr."):mehr?rm("n",mehr+" weitere Markierung"+(mehr>1?"en":"")+": Das kann passen, wenn du sie begründen kannst."):"")}}},"Markierung prüfen"),h("button",{type:"button",on:{click:()=>{d.mk={};gep=false;sichern();mal();fb.replaceChildren()}}},"Neu anfangen")),fb),
+ block(h("h3",{},"Worum geht es im Kern?"),h("p",{},"Schreib das Thema in einem Satz auf. Nenne dabei nicht, was nacheinander passiert, sondern worum es geht."),(()=>{const o=h("div",{}),i=h("input",{type:"text",style:"width:100%","aria-label":"Thema in einem Satz",placeholder:"Es geht um …",value:d.txt.kern||"",on:{input:()=>{d.txt.kern=i.value;sichern()}}});return[i,h("p",{}),h("button",{type:"button",on:{click:()=>setze(o,rm("n",wz(i.value)<3?"Schreib zuerst deinen eigenen Satz.":"Zum Vergleich: Es geht um "+t.fall.thema+"."))}},"Vergleichen"),o]})())]},
+/* 2 Aufgabe 1 */
+()=>{const t=T();return[h("h2",{},"Aufgabe 1: Den Fall darstellen"),regel(h("ul",{},h("li",{},"Einleitungssatz mit Titel, Autor oder Herkunft, Jahr und Thema"),h("li",{},"Deutlich machen, dass du einen Text wiedergibst: „Es wird dargestellt, dass …“, Konjunktiv bei Aussagen anderer"),h("li",{},"Eigene Worte und Zeilenangaben"),h("li",{},"Enthalten sein müssen das Grundlegende und alles, was du in der Analyse nutzen willst"),h("li",{},"Keine Theorie, keine Wertung"))),
+ h("h3",{},"Übung: Welcher Einleitungssatz ist am besten?"),auswahl("intro",t.intro,t.id),
+ block(schreiben("a1",{art:"a1",titel:"Jetzt du: "+t.aufgaben[0],tipps:["Gruppiere: Ausgangslage, was passiert, wie es endet.","Lass weg, was für die Analyse keine Rolle spielt.","Statt „Er sagt: ‚…‘“ schreibst du „Er sagt, er habe …“."],anfaenge:["Das Fallbeispiel „"+t.fall.titel+"“ (Klausur-Werkstatt EW, 2026) handelt von","Zu Beginn wird dargestellt, dass","Im weiteren Verlauf","Daraufhin","Am Ende"],muster:muster(t.muster.a1)}))]},
+/* 3 Theorie */
+()=>{const t=T(),d=D();const box=h("div",{});const mal=()=>{setze(box,h("div",{class:"reihe",style:"margin-bottom:14px"},[["A","Theorie vorweg erklären"],["B","Theorie direkt an der Textstelle erklären"]].map(([w,n])=>h("button",{type:"button","aria-pressed":d.weg===w,on:{click:()=>{d.weg=w;sichern();mal()}}},n))),
+  d.weg==="A"?h("div",{},h("p",{},"Du schreibst zuerst einen kurzen Theorieteil und wendest ihn danach auf den Fall an. Erkläre nur, was du wirklich brauchst."),schreiben("a2a",{art:"a2a",titel:"Skizziere die Theorie in wenigen Sätzen",tipps:["Nenne, von wem die Theorie stammt und worum es geht.","Erkläre die Begriffe, die du gleich auf den Fall anwendest, genauer.","Der Fall kommt hier noch nicht vor."],anfaenge:["Die Theorie besagt, dass","Darunter versteht man","Davon zu unterscheiden ist"],muster:muster(t.muster.a2a)}))
+  :d.weg==="B"?h("div",{},h("p",{},"Du beginnst gleich mit der ersten Textstelle und erklärst jeden Begriff in dem Moment, in dem du ihn anwendest. Zum Beispiel so:"),h("div",{class:"muster"},h("p",{},ref(t.stark.join(" "),t.fall))),h("p",{},"Achte darauf, dass trotzdem ein zusammenhängender Text entsteht. Geschrieben wird im nächsten Schritt.")):h("p",{class:"leise"},"Wähle einen Weg. Du kannst später wechseln."))};mal();
+ return[h("h2",{},"Aufgabe 2: Die Theorie parat haben"),h("p",{},"Für die Analyse brauchst du Fachbegriffe, die du sicher erklären kannst."),h("h3",{},"Übung: Welcher Begriff ist gemeint?"),h("p",{class:"leise"},"Versuche es zuerst ohne Heft."),
+  zuordnen("def",mische(t.begriffe.map((b,i)=>[b[1],i,b[0]+"."]),t.id+"q").map(x=>x[0]),t.begriffe,t.id),
+  block(h("h3",{},"Zwei Wege, beide sind erlaubt"),h("p",{},"Du darfst die Theorie vorweg erklären oder direkt dort, wo du sie anwendest. Wichtig ist, dass jeder genutzte Begriff erklärt wird und ein sinnvoller Text entsteht."),box)]},
+/* 4 Analyse */
+()=>{const t=T(),d=D(),z=zeilen(t.fall),N=["Was steht in der Textstelle?","Welcher Teil der Theorie ist das?","Warum passt dieser Teil?"];
+ return[h("h2",{},"Aufgabe 2: Fall und Theorie verbinden"),regel(h("p",{},"Beantworte zu jeder Textstelle drei Fragen:"),h("ol",{},h("li",{},"Was steht in der Textstelle? (mit Zeilenangabe)"),h("li",{},"Welcher Teil der Theorie ist das?"),h("li",{},"Warum ist es genau dieser Teil?")),h("p",{},"Am Schluss fasst du deine Ergebnisse in einem kurzen Fazit zusammen.")),
+ h("h3",{},"Übung: Welcher Begriff erklärt die Stelle?"),zuordnen("match",t.match.map(([s,b])=>[t.fall.s[s]+" "+ref("{"+s+"}",t.fall),b,t.begriffe[b][0]+". "+t.begriffe[b][1]]),t.begriffe,t.id),
+ block(h("h3",{},"Vorher und nachher"),h("p",{},"So steht es oft in Klausuren:"),h("div",{class:"muster"},h("p",{},t.schwach)),
+  (()=>{const o=h("div",{}),b=h("button",{type:"button",on:{click:()=>{b.remove();o.append(h("p",{},"Es fehlen Teile der drei Fragen. Vollständig sieht es so aus:"),h("div",{class:"drei"},t.stark.map((x,i)=>h("div",{},h("b",{},N[i]),ref(x,t.fall)))))}}},"Was fehlt hier? Erst überlegen, dann zeigen");o.append(b);return o})()),
+ block(h("div",{class:"reihe",style:"margin-bottom:12px"},h("span",{},"Dein Weg:"),[["A","Theorie vorweg"],["B","Theorie an der Textstelle"]].map(([w,n])=>h("button",{type:"button","aria-pressed":(d.weg||"B")===w,on:{click:()=>{d.weg=w;sichern();const y=scrollY;male();scrollTo(0,y)}}},n))),
+  d.weg==="A"&&h("details",{},h("summary",{},"Mein Theorieteil aus dem letzten Schritt"),h("div",{class:"muster"},h("p",{},d.txt.a2a||"Noch leer. Du kannst ihn im Schritt „Theorie“ schreiben."))),
+  schreiben("a2",{art:"a2",titel:"Jetzt du: "+t.aufgaben[1],tipps:["Wähle mindestens drei Textstellen aus.",d.weg==="A"?"Wiederhole die Theorie nicht noch einmal ganz, greife die Begriffe auf.":"Erkläre jeden Begriff in ein bis zwei Sätzen, wenn du ihn zum ersten Mal nutzt.","Verbinde die Absätze, statt eine Liste zu schreiben.","Formuliere vorsichtig, was du nur vermutest: „scheint“, „deutet darauf hin“."],anfaenge:["In Zeile","Das entspricht","Darunter versteht man","Das wird daran deutlich, dass","Im Gegensatz dazu","Insgesamt zeigt die Analyse, dass"],muster:()=>muster(d.weg==="A"?t.muster.a2:t.muster.a2b)()}))]},
+/* 5 Handeln */
+()=>{const t=T(),d=D(),st=t.stellung;const box=h("div",{});
+ mische(t.opts,t.id+"o").forEach(([o,i])=>{const k="opt"+i,e=h("div",{class:"item"});const mal=()=>{const a=d.ex[k];setze(e,h("p",{},o.t),h("div",{class:"reihe"},[[1,"überzeugt"],[0,"noch nicht"]].map(([w,n])=>h("button",{type:"button","aria-pressed":a===w,on:{click:()=>{d.ex[k]=w;sichern();mal()}}},n))),a!=null&&rm(a===o.ok?"r":"f",(a===o.ok?"Sehe ich auch so. ":"Schau noch einmal hin. ")+o.w))};mal();box.append(e)});
+ return[h("h2",{},"Aufgabe 3: Handlungsmöglichkeiten entwickeln"),regel(h("p",{},"Geh bei jedem Vorschlag so vor:"),h("ol",{},h("li",{},"Problem: Was ist die Schwierigkeit, und warum verhält sich die Person so?"),h("li",{},"Handlung: Was genau wird getan? Wer, was, wann, wie?"),h("li",{},"Wirkung: Warum hilft das gegen das Problem? Begründe mit Theorie.")),h("p",{},"Denke auch an Schwierigkeiten bei der Umsetzung, und nutze möglichst mehr als eine Theorie. Zum Schluss folgt ein Fazit.")),
+ h("h3",{},"Übung: Überzeugt der Vorschlag?"),box,
+ block(schreiben("a3",{art:"a3",titel:"Jetzt du: "+t.aufgaben[2],tipps:["Zwei bis drei gut ausgearbeitete Vorschläge sind besser als sechs Stichpunkte.","Prüfe jeden Vorschlag: Könnte morgen jemand genau das tun?","Knüpfe an Stärken aus dem Fall an."],anfaenge:["Das Problem besteht darin, dass","Eine Möglichkeit wäre,","Konkret könnte","Das hilft, weil","Schwierig könnte sein, dass","Insgesamt"],muster:muster(t.muster.a3)})),
+ block(h("details",{},h("summary",{},"Variante: Aufgabe 3 als Stellungnahme üben"),h("p",{},"Hier zählt zuerst Fachwissen, dann deine Meinung. Zeige beide Seiten, belege sie am Text, und komme zu einem begründeten Urteil."),
+  schreiben("st",{art:"st",titel:st.q,anfaenge:["Einerseits","Dafür spricht, dass","Andererseits","Aus fachlicher Sicht","Insgesamt komme ich zu dem Urteil, dass"],muster:()=>h("div",{class:"muster"},h("h3",{},"Mögliche Argumente"),[["Dafür",st.pro],["Dagegen",st.contra],["Urteil",st.urteil]].map(([a,b])=>h("p",{},h("b",{},a+": "),ref(b,t.fall))))})))]},
+/* 6 Überarbeiten */
+()=>{const t=T(),d=D();
+ const SP=[["Aussagen anderer in Aufgabe 1",{t:"Die Leitung sagt, das Kind sei unruhig.",w:"Konjunktiv I: Du zeigst, dass es nicht deine Aussage ist."},{t:"Die Leitung sagt, das Kind ist unruhig.",w:"So klingt es, als würdest du zustimmen. Nutze den Konjunktiv: „sei“."}],
+ ["Zeilenangabe",{t:"Er „lacht laut“ (Z. 12) und läuft weg.",w:"Kurzes Zitat, in den Satz eingebaut, mit Zeile."},{t:"In Zeile 12 steht ein Zitat: „lacht laut“. Er läuft weg.",w:"Baue Zitate in deinen eigenen Satz ein."}],
+ ["Vermutungen",{t:"Das Kind scheint verunsichert zu sein.",w:"Gefühle kann man nicht sehen, also vorsichtig formulieren."},{t:"Das Kind ist total verunsichert.",w:"Das kannst du nicht wissen, und „total“ ist Umgangssprache."}],
+ ["Fachsprache",{t:"Die Erzieherin reagiert feinfühlig, weil sie das Signal richtig deutet.",w:"Fachbegriff und Begründung in einem Satz."},{t:"Die Erzieherin macht das super mit dem Kind.",w:"Was genau macht sie? Benenne es fachlich."}],
+ ["Zeitform",{t:"Danach geht er in den Garten und spielt allein.",w:"Texte gibst du im Präsens wieder."},{t:"Danach ging er in den Garten und spielte allein.",w:"In der Klausur steht die Wiedergabe im Präsens."}]];
+ const ga=h("textarea",{"aria-label":"Ganze Klausur",style:"min-height:520px",on:{input:()=>{d.txt.ganz=ga.value;sichern()}}});ga.value=d.txt.ganz||"";
+ const teile=()=>["Aufgabe 1\n"+(d.txt.a1||""),"Aufgabe 2\n"+[d.weg==="A"?d.txt.a2a:"",d.txt.a2].filter(Boolean).join("\n\n"),"Aufgabe 3\n"+(d.txt.a3||"")].join("\n\n\n");
+ const msg=h("span",{class:"leise",role:"status"});
+ const CK=["Mein Einleitungssatz nennt Titel, Herkunft, Jahr und Thema.","In Aufgabe 1 stehen weder Theorie noch Meinung.","Alles, was ich in der Analyse nutze, kommt in Aufgabe 1 vor.","Jede Textstelle in Aufgabe 2 hat eine Zeilenangabe.","Zu jeder Textstelle steht, welcher Teil der Theorie passt und warum.","Jeder Fachbegriff ist erklärt, vorweg oder an der Stelle.","Jeder Vorschlag in Aufgabe 3 nennt Problem, Handlung und Wirkung.","Aufgabe 2 und 3 enden mit einem Fazit.","Ich habe den Text einmal nur auf Rechtschreibung und Kommas gelesen."];
+ return[h("h2",{},"Überarbeiten: aus Teilen wird eine Klausur"),h("h3",{},"Übung: Welcher Satz passt in die Klausur?"),SP.map((s,i)=>h("div",{class:"item"},h("p",{},h("b",{},s[0])),auswahl("sp"+i,s.slice(1),"sp"))),
+ block(h("h3",{},"Deine ganze Klausur"),h("p",{},"Hol dir deine Texte aus den Schritten, und lies sie am Stück. Verbessere, was nicht zusammenpasst."),
+  h("div",{class:"reihe"},h("button",{type:"button",class:"haupt",on:{click:()=>{if(ga.value.trim()&&ga.value!==teile()&&!hol.dataset.ja){hol.dataset.ja=1;msg.textContent="Das ersetzt deinen Text unten. Zum Bestätigen noch einmal tippen.";return}delete hol.dataset.ja;ga.value=teile();ga.dispatchEvent(new Event("input"));msg.textContent="Eingefügt."}}},"Meine Texte einfügen"),h("button",{type:"button",on:{click:()=>kopiere(ga,msg)}},"Kopieren (z. B. für OneNote)"),h("button",{type:"button",on:{click:()=>drucke(t.fall.titel,ga.value)}},"Drucken"),msg),
+  h("div",{class:"schreib",style:"grid-template-columns:1fr"},ga)),
+ block(h("h3",{},"Checkliste vor der Abgabe"),CK.map((x,i)=>h("label",{class:"ck"},h("input",{type:"checkbox",checked:!!d.ck[i],on:{change:e=>{d.ck[i]=e.target.checked;sichern()}}}),h("span",{},x))))]
+ },
+/* 7 Probeklausur */
+()=>probe()];
+let hol;
+function kopiere(ta,msg){const ok=()=>msg.textContent="Kopiert.";const alt=()=>{ta.focus();ta.select();try{document.execCommand("copy")?ok():0}catch(e){msg.textContent="Bitte markieren und selbst kopieren."}};navigator.clipboard?navigator.clipboard.writeText(ta.value).then(ok,alt):alt()}
+function drucke(titel,txt){$("#druck").textContent="Klausur-Werkstatt EW: "+titel+"\n\n"+txt;print()}
+
+/* ---------- Probeklausur ---------- */
+let takt;
+const LINKS={stile:["uebungsklausur-erziehung","Übungsklausur Erziehung"],saeulen:["uebungsklausur-erziehung","Übungsklausur Erziehung"],bindung:["uebungsklausur-bindung-resilienz","Übungsklausur Bindung und Resilienz"],resilienz:["uebungsklausur-bindung-resilienz","Übungsklausur Bindung und Resilienz"],sozialisation:["uebungsklausur-hurrelmann","Übungsklausur Hurrelmann"]};
+function probe(){const t=T(),d=D(),p=t.probe,P=d.probe||(d.probe={stand:0,acc:0,run:null,ew:{}}),PH=[[10,"Lesen und planen"],[30,"Aufgabe 1"],[60,"Aufgabe 2"],[85,"Aufgabe 3"],[90,"Durchlesen"]];
+ const L=LINKS[t.id],link=L&&block(h("h3",{},"Noch eine Klausur zu diesem Thema"),h("p",{},h("a",{href:"../"+L[0]+"/"},L[1])," mit eigener Korrekturseite."));
+ const neu=()=>{male();scrollTo(0,0)};
+ if(!P.stand)return[h("h2",{},"Probeklausur: "+t.name),h("p",{},"Ein neuer Fall, drei Aufgaben, 90 Minuten, keine Hilfen. Leg dir Papier zum Planen bereit. Dein Text wird laufend auf diesem Gerät gespeichert."),h("div",{class:"reihe"},h("button",{type:"button",class:"haupt",on:{click:()=>{P.stand=1;P.run=Date.now();P.acc=0;sichern();neu()}}},"Mit Uhr starten (90 Minuten)"),h("button",{type:"button",on:{click:()=>{P.stand=1;P.run=null;P.ohne=true;sichern();neu()}}},"Ohne Uhr üben")),link];
+ const min=()=>(P.acc+(P.run?Date.now()-P.run:0))/60000;
+ if(P.stand===1){const zeit=h("b",{}),ph=h("span",{});const akt=()=>{const m=min(),r=Math.max(0,90-m);zeit.textContent=String(Math.floor(r)).padStart(2,"0")+":"+String(Math.floor(r*60%60)).padStart(2,"0");ph.textContent=m>=90?"Die Zeit ist um. Schreib den Satz zu Ende.":"Jetzt sinnvoll: "+PH.find(x=>m<x[0])[1]};
+  const knopf=h("button",{type:"button",on:{click:()=>{if(P.run){P.acc+=Date.now()-P.run;P.run=null}else P.run=Date.now();sichern();knopf.textContent=P.run?"Pause":"Weiter"}}},P.run?"Pause":"Weiter");
+  if(!P.ohne){akt();takt=setInterval(akt,1000)}
+  return[!P.ohne&&h("div",{class:"uhr"},zeit,ph,knopf),h("h2",{style:"margin-top:16px"},p.titel),fallText(p),h("div",{style:"height:18px"}),
+   p.aufgaben.map((a,i)=>{const z=h("p",{class:"leise"},wz(d.txt["p"+i]||"")+" Wörter");const ta=h("textarea",{"aria-label":"Aufgabe "+(i+1),on:{input:()=>{d.txt["p"+i]=ta.value;sichern();z.textContent=wz(ta.value)+" Wörter"}}});ta.value=d.txt["p"+i]||"";return block(h("h3",{},(i+1)+". "+a+" ("+[30,35,35][i]+" Punkte)"),h("div",{class:"schreib",style:"grid-template-columns:1fr"},ta),z)}),
+   h("button",{type:"button",class:"haupt",on:{click:()=>{if(P.run){P.acc+=Date.now()-P.run;P.run=null}P.stand=2;sichern();neu()}}},"Fertig, zur Auswertung")]}
+ /* Auswertung: erst schätzen, dann mit dem Erwartungshorizont vergleichen */
+ const est=h("input",{type:"number",min:0,max:100,inputmode:"numeric","aria-label":"Geschätzte Punkte",value:P.est??""});
+ if(P.est==null)return[h("h2",{},"Erst schätzen, dann vergleichen"),h("p",{},"Wie viele von 100 Punkten würdest du dir geben? Schätze, bevor du die Erwartungen siehst."),h("div",{class:"reihe"},est,h("button",{type:"button",class:"haupt",on:{click:()=>{if(est.value==="")return est.focus();P.est=Math.min(100,Math.max(0,+est.value));sichern();neu()}}},"Erwartungen zeigen"),h("button",{type:"button",on:{click:()=>{P.stand=1;sichern();neu()}}},"Zurück zum Text"))];
+ const erg=h("div",{"aria-live":"polite"}),MAX=[30,35,35],alle=p.ewh.reduce((a,x)=>a+x.length,0);
+ const rech=()=>{const pk=p.ewh.map((x,i)=>x.reduce((a,_,j)=>a+(P.ew[i+"-"+j]||0),0)/x.length*MAX[i]).map(Math.round),n=Object.keys(P.ew).length;
+  if(n<alle){setze(erg,h("p",{class:"leise"},`${n} von ${alle} Punkten der Liste eingeschätzt.`));return}
+  const s=pk[0]+pk[1]+pk[2],df=s-P.est,q=pk.map((x,i)=>x/MAX[i]),w=q.indexOf(Math.min(...q));
+  setze(erg,h("h3",{},`Ergebnis: etwa ${s} von 100 Punkten`),h("p",{},`Aufgabe 1: ${pk[0]} von 30, Aufgabe 2: ${pk[1]} von 35, Aufgabe 3: ${pk[2]} von 35. Das ist deine eigene Einschätzung und keine Note. Die Darstellungsleistung bewertet deine Lehrkraft zusätzlich.`),
+   h("p",{},Math.abs(df)<=8?"Deine Schätzung ("+P.est+") lag nah am Ergebnis. Du kannst deine Leistung gut einschätzen.":df<0?"Du hattest dich mit "+P.est+" höher eingeschätzt. Schau genau, welche Erwartungen du übersehen hast.":"Du hattest dich mit "+P.est+" niedriger eingeschätzt. Du kannst mehr, als du dachtest."),
+   q[w]<.95&&h("button",{type:"button",class:"haupt",on:{click:()=>gehe([2,4,5][w])}},"Als Nächstes üben: "+STEPS[[2,4,5][w]]))};rech();
+ return[h("h2",{},"Vergleiche mit den Erwartungen"),h("p",{},"Lies deinen Text und entscheide zu jedem Punkt ehrlich, ob er darin vorkommt. Noch besser: Tausche mit jemandem aus deiner Klasse."),h("details",{},h("summary",{},"Fall noch einmal lesen: "+p.titel),fallText(p)),
+  p.ewh.map((x,i)=>block(h("h3",{},"Aufgabe "+(i+1)),h("details",{open:true},h("summary",{},"Mein Text"),h("div",{class:"muster",style:"white-space:pre-wrap"},d.txt["p"+i]||"Kein Text geschrieben.")),x.map((e,j)=>{const k=i+"-"+j,r=h("div",{class:"reihe"});const mal=()=>setze(r,...[[1,"ja"],[.5,"teilweise"],[0,"fehlt"]].map(([w,n])=>h("button",{type:"button","aria-pressed":P.ew[k]===w,on:{click:()=>{P.ew[k]=w;sichern();mal();rech()}}},n)));mal();return h("div",{class:"item"},h("p",{},ref(e,p)),r)}))),
+  block(erg),
+  block(h("h3",{},"Vorher und jetzt"),h("p",{class:"leise"},"Deine Einschätzungen vom Start und nach den Schritten."),h("table",{},h("tr",{},["Ich kann …","vorher","jetzt"].map(x=>h("th",{},x))),KOENNEN.map(([i,x])=>h("tr",{},h("td",{},x),["vor","nach"].map(w=>h("td",{},d[w][i]?AMP[d[w][i]-1][1]:"–")))))),
+  h("div",{class:"reihe",style:"margin-top:16px"},h("button",{type:"button",on:{click:()=>drucke(p.titel,p.aufgaben.map((a,i)=>(i+1)+". "+a+"\n\n"+(d.txt["p"+i]||"")).join("\n\n\n"))}},"Text drucken oder als PDF sichern"),h("button",{type:"button",on:{click:e=>{const b=e.currentTarget;if(!b.dataset.ja){b.dataset.ja=1;b.textContent="Texte wirklich löschen und neu beginnen?";return}[0,1,2].forEach(i=>delete d.txt["p"+i]);delete d.probe;sichern();neu()}}},"Probeklausur neu beginnen")),link]}
+
+/* ---------- Rahmen ---------- */
+function gehe(i){Z.step=i;sichern();male();scrollTo(0,0);const e=$("h2");if(e){e.tabIndex=-1;e.focus({preventScroll:true});e.style.outline="none"}}
+let navEl;
+function nav(){if(!navEl)return;const d=D();setze(navEl,...STEPS.map((s,i)=>h("li",{},h("button",{type:"button","aria-current":Z.step===i?"step":null,on:{click:()=>gehe(i)}},(i+1)+" "+s,i>0&&i<7&&h("span",{class:"punkt p"+(d.nach[i]||0),title:d.nach[i]?AMP[d.nach[i]-1][1]:"noch nicht eingeschätzt"})))))}
+function start(){setze(app,h("div",{class:"start"},h("div",{},h("h1",{},"Klausur-Werkstatt"),h("p",{style:"font-size:20px;margin-top:14px"},"Hier lernst du Schritt für Schritt, wie man eine Klausur in Erziehungswissenschaften schreibt. Du übst an deinem aktuellen Thema."),h("p",{},"Du liest einen Fall, bearbeitest die drei typischen Aufgaben mit Hilfen und schreibst am Ende eine Probeklausur ohne Hilfen. Du kannst jederzeit unterbrechen oder direkt zu dem Schritt springen, der dir schwerfällt."),h("p",{class:"leise"},"Deine Texte bleiben auf diesem Gerät und in diesem Browser. Nichts wird verschickt. Schreib trotzdem keine echten Namen aus deiner Praxisstelle."),h("p",{class:"leise"},h("a",{href:"../"},"Zu den Lernbegleitern"))),
+  h("div",{},h("h2",{style:"font-size:22px"},"Welches Thema hast du gerade?"),h("div",{class:"themen"},THEMEN.map(t=>{const n=Object.keys((Z.d[t.id]||{}).nach||{}).length;return h("button",{type:"button",on:{click:()=>{Z.t=t.id;gehe(n?Z.d[t.id].zuletzt||0:0)}}},h("b",{},t.name),h("span",{},t.info),h("em",{},n?n+" von 6 Schritten":Z.d[t.id]?"angefangen":""))})))))}
+function male(){clearInterval(takt);if(!Z.t){navEl=null;return start()}
+ const i=Z.step,t=T(),d=D();d.zuletzt=i;const mitFall=i>=2&&i<=5;
+ const inhalt=h("main",{class:"bogen"},S[i](),i<7&&h("div",{class:"weiter"},i>0?h("div",{},h("p",{style:"margin-bottom:8px"},"Wie sicher bist du jetzt bei diesem Schritt?"),ampel("nach",i)):h("span",{}),h("button",{type:"button",class:"haupt",on:{click:()=>gehe(i+1)}},"Weiter: "+STEPS[i+1])));
+ hol=[...inhalt.querySelectorAll("button")].find(b=>b.textContent==="Meine Texte einfügen");
+ const wahl=h("select",{"aria-label":"Thema wechseln",on:{change:()=>{Z.t=wahl.value||null;gehe(Z.t?(Z.d[Z.t]||{}).zuletzt||0:0)}}},THEMEN.map(x=>h("option",{value:x.id,selected:x.id===Z.t},x.name)));
+ navEl=h("ol",{class:"schritte"});
+ setze(app,h("header",{class:"kopf"},h("strong",{},"Klausur-Werkstatt"),h("div",{class:"reihe"},wahl,h("button",{type:"button",on:{click:()=>{Z.t=null;sichern();male();scrollTo(0,0)}}},"Alle Themen"))),h("nav",{"aria-label":"Schritte"},navEl),h("div",{class:"arbeit"+(mitFall?" zwei":"")},mitFall&&fallBox(),inhalt));
+ nav();const c=$("[aria-current]",navEl);if(c)navEl.scrollLeft=c.offsetLeft-navEl.offsetLeft-60;
+ if(!speicherOk)app.prepend(h("p",{class:"rm f"},"Dieser Browser speichert nichts, zum Beispiel im privaten Modus. Kopiere deine Texte, bevor du die Seite schließt."))}
+male();
+</script>
+</body>
+</html>
