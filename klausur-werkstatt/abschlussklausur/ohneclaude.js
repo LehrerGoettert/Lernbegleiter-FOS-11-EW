@@ -5,7 +5,8 @@
      {lage, notlage, kriterien: {id: "ja|teilweise|nein"}, gut, fehler: [..], schritt}
    kriterien  [{id, t: Text, p: Punkte}]
    muster     {id: {b, teil, ja, muss, fuerja, f, name, schritt}}
-     b       Bausteine: "opa|grossvater & fahrrad # Opa". „|“ = oder, „&“ = im selben Satz, „+“ = in zwei Sätzen nebeneinander, „&&“ = irgendwo im Text.
+     b       Bausteine: "opa|grossvater & fahrrad # Opa". „|“ = oder, „&“ = im selben Satz, „+“ = in zwei Sätzen nebeneinander, „&&“ = irgendwo im Text, „||“ = oder zwischen ganzen Mustern,
+             „??“ = danach stehen ungenaue Umschreibungen, sie zählen nur halb.
              Es zählen Wortanfänge, *wort = Teil eines Wortes, „typisch emil“ = Wörter direkt hintereinander. Hinter „ # “ steht der Name für die Rückmeldung.
              Sonderbausteine: "#zeilen:3", "#absaetze:3", "#woerter:150", "#ohne:finde|schrecklich" (keins davon außerhalb von Zitaten), auch mit „ # Name“ dahinter.
      teil    ab so vielen verschiedenen Bausteinen „teilweise“, ja: ab so vielen „ja“
@@ -26,13 +27,57 @@ const OHNECLAUDE = (() => {
     return r[b.length] <= max;
   }
   const passt = (w, p) => p.innen ? w.includes(p.w) : w.startsWith(p.w) || (p.w.length >= 6 && w.length >= p.w.length - 1 && w[0] === p.w[0] && (nah(w.slice(0, p.w.length), p.w, 1) || nah(w.slice(0, p.w.length + 1), p.w, 1) || nah(w.slice(0, p.w.length - 1), p.w, 1)));
-  const speicher = new Map();
+  /* Andere Ausdrücke für dasselbe. Steht das erste Wort als Alternative in einem Muster, zählen auch die übrigen. */
+  const SYN = `gespraech: *gespraech|reden|redet|spricht|sprechen|unterhalt|unterhaelt|austausch
+troestet: troest|beruhig|umarmt|in den arm|kuschel
+muede: uebermuedet|erschoepft|gaehnt|schlaeft ein|schlaeft in|pennt
+geld: *geld|finanz|armut|schulden|geldsorgen|sparen
+getrennt: trenn|geschieden|scheidung|auseinander
+kuendigung: kuendig|gekuendigt|gefeuert|rausgeflogen|entlassen|ausbildung verloren|abgebrochen
+gekuendigt: kuendig|gefeuert|rausgeflogen|entlassen|ausbildung verloren|abgebrochen
+bett: schlafen|schlafenszeit|bettzeit|einschlaf
+blossgestellt: blossstell|blamiert|vorgefuehrt|beschaemt|erniedrigt|ausgelacht|auslach|tadelt|schimpft|fertig gemacht
+befehl: anweisung|kommando|anordn|vorschreib|schreibt vor|widerspruch
+abstimm: stimmen ab|mitentscheid|mitbestimm|mitreden|was wollen wir
+brot: drunter und drueber|unruhe|unruhig|toben|benehmen sich
+fazit: insgesamt|alles in allem|abschliess|letztlich|zusammengefasst|zusammenfassend|man sieht|somit|am ende
+falsch: nicht richtig|liegt falsch|nicht gut erzogen|sehe ich anders|leicht gesagt|zu einfach|widerspreche|stimme nicht|stimmt nicht|nicht recht
+nicht recht: liegt falsch|falsch|leicht gesagt|zu einfach|widerspreche|stimme nicht|stimmt nicht|unrecht
+deutet: interpret|vermutet|schliesst daraus|nimmt an|glaubt|geht davon aus|denkt
+waehlt: filter|auswahl|beachtet|konzentriert|sieht nur|achtet
+ordnet: verknuepft|geschichte|setzt zusammen|verbindet|reimt
+praxisanleitung: praxisanleit|anleiter|anleitung|mentor
+keine lust: weigert|sagt nein|zuerst nein|erst nein|will das nicht|blockt|schaemt|misstrau|kein interesse
+schaemen: schaemt|peinlich
+selbstvertrauen: selbstbewusst|selbstwert|zweifel|glaubt nicht an sich|mut
+vertrauen: selbstbewusst|selbstwert|zweifel|glaubt nicht an sich|selbstvertrauen
+rueckzug: zurueckzieht|zurueckzieh|zieht sich|isolier|kapselt
+zieht sich: zurueckzieht|zurueckzieh|isolier|kapselt|rueckzug
+beeinfluss: wirkt sich aus|auswirk|haengen zusammen|haengt zusammen
+krank: nicht da|nich da|abwesend|weg ist|war weg
+nicht spielen: nicht explor|nicht erkunden|spielt nicht|mag nicht spielen
+spielt nicht: nicht spielen|nich spielen|nicht explor|nicht erkunden
+naehe: arm|anhaenglich|klammer|laeuft hinterher|ersatz
+schreit: ausgerastet|bruellt|rastet aus|weint lange
+zusammen: gemeinsam|miteinander
+ernst: respekt|wertschaetz|vertraut ihm|traut ihm|akzept
+traut ihm: vertraut ihm|glaubt an ihn|zutrau
+minuten: viertelstunde|halbe stunde|stunde lang
+sofort: gleich|direkt|sofort
+selbst gesehen: nicht gesehen|wirklich gesehen|selber gesehen
+vorurteil: denkt schlecht|voreingenommen|klischee|pauschal
+schreibt auf: aufschreib|schreibt sie|notier|mitschreib|festhalt|protokoll|aufschreiben was
+wichtigsten: am meisten hilft|am wirksamsten|am sinnvollsten
+freiwillig: zeit lassen|nicht draengen|nicht nachbohren
+weiter: danach wieder|spielt wieder|zurueck
+erinner: vergisst|vergessen|gedaechtnis`.split("\n").map(z => { const [k, v] = z.split(": "); return [k, v.split("|")]; });
+  const speicher = new Map(), dazu = new Map(SYN.map(([k, v]) => [k.split(" ").map(falt).join(" "), v]));
   function lies(m) {
     if (!speicher.has(m)) {
-      const [vorn, name = ""] = m.split(" # ").map(x => x.trim()), sonder = vorn.match(/^#(zeilen|absaetze|woerter|ohne):(.+)$/);
-      const oder = x => x.split("|").map(o => o.trim().split(/\s+/).map(w => ({innen: w[0] === "*", w: falt(w.replace("*", ""))})));
-      speicher.set(m, sonder ? {name, art: sonder[1], wert: sonder[2], oder: sonder[1] === "ohne" ? oder(sonder[2]) : null}
-        : {name, ueberall: vorn.split("&&").map(teil => ({weit: teil.includes("+"), g: teil.split(/[&+]/).map(oder)}))});
+      const [ganz, name = ""] = m.split(" # ").map(x => x.trim()), [vorn, weich = ""] = ganz.split("??").map(x => x.trim()), sonder = vorn.match(/^#(zeilen|absaetze|woerter|ohne):(.+)$/);
+      const oder = x => x.split("|").flatMap(o => [o, ...(dazu.get(o.trim().split(/\s+/).map(falt).join(" ")) || [])]).map(o => o.trim().split(/\s+/).map(w => ({innen: w[0] === "*", w: falt(w.replace("*", ""))})));
+      speicher.set(m, sonder ? {name, weich, art: sonder[1], wert: sonder[2], oder: sonder[1] === "ohne" ? oder(sonder[2]) : null}
+          : {name, weich, formen: vorn.split("||").map(form => form.split("&&").map(teil => ({weit: teil.includes("+"), g: teil.split(/[&+]/).map(oder)})))});
     }
     return speicher.get(m);
   }
@@ -55,12 +100,15 @@ const OHNECLAUDE = (() => {
     if (x.art === "absaetze") return text.split(/\n+/).filter(a => a.trim()).length >= +x.wert ? "ja" : "";
     if (x.art === "woerter") return worte(text).length >= +x.wert ? "ja" : "";
     if (x.art === "ohne") { const W = worte(ohneZitat(text)); return x.oder.some(o => drin(W, o)) ? "" : "ja"; }
-    const alle = x.ueberall.map(({weit, g}) => {
+    for (const form of x.formen) {
+    const alle = form.map(({weit, g}) => {
       for (let i = 0; i < S.length; i++) if (g.every(o => o.some(p => drin(S[i].w, p)))) return S[i].t;
       if (weit) for (let i = 0; i + 1 < S.length; i++) { const W = [...S[i].w, ...S[i + 1].w]; if (g.every(o => o.some(p => drin(W, p)))) return S[i].t; }
       return "";
     });
-    return alle.every(Boolean) ? alle[0] : "";
+    if (alle.every(Boolean)) return alle[0];
+    }
+    return "";
   }
   const gramme = (W, n) => { const s = new Set(); for (let i = 0; i + n <= W.length; i++) s.add(W.slice(i, i + n).join(" ")); return s; };
   function gleich(W, quelle, n = 5) { // Anteil der Wörter, die in wortgleichen Folgen stehen
@@ -84,6 +132,8 @@ const OHNECLAUDE = (() => {
     return {wert: kopie >= .5 ? 0 : p >= 3.5 && z >= 4 && W.length >= 150 ? 1 : p >= 1.5 ? .5 : 0, fehlt, da: [], stelle: ""};
   }
 
+  /* An Rückmeldungen von Claude angepasst: Gewicht einer Umschreibung, Nachlass für „ja“ und „teilweise“ */
+  const HALB = .35, JAB = .5, TAB = .75;
   function bewerte({text, kriterien, muster, material = "", loesung = "", theorie = ""}) {
     text = String(text || "").trim();
     const S = Object.assign(saetze(text).map(t => ({t, w: worte(t)})), {text}), W = worte(text), voll = {};
@@ -94,9 +144,9 @@ const OHNECLAUDE = (() => {
       const m = muster?.[k.id]; if (!m) return null;
       if (lage === "leer") return {k, m, wert: 0, fehlt: [], da: [], stelle: ""};
       if (m.art === "abstand") return {k, m, ...abstand(text, S, W, kopie)};
-      const da = [], fehlt = []; let stelle = "";
-      for (const b of m.b) { const s = finde(b, S); if (s) { da.push(b); if (s !== "ja" && (s.length > stelle.length && s.length < 170 || !stelle)) stelle = s; } else fehlt.push(lies(b).name); }
-      let wert = da.length >= m.ja ? 1 : da.length >= m.teil ? .5 : 0;
+      const da = [], fehlt = []; let stelle = "", summe = 0;
+      for (const b of m.b) { let s = finde(b, S), g = 1; if (!s && lies(b).weich) { s = finde(lies(b).weich, S); g = HALB; } if (s) { da.push(b); summe += g; if (s !== "ja" && (s.length > stelle.length && s.length < 170 || !stelle)) stelle = s; } else fehlt.push(lies(b).name); }
+      let wert = summe >= m.ja - JAB ? 1 : summe >= m.teil - TAB ? .5 : 0;
       if (wert && (m.muss || []).some(b => !finde(b, S))) wert = 0;
       const offen = (m.fuerja || []).filter(b => !finde(b, S));
       if (wert === 1 && offen.length) { wert = .5; fehlt.length = 0; offen.forEach(b => fehlt.push(lies(b).name)); }
