@@ -124,7 +124,7 @@ function uebersicht() {
    <h1>Abschlussklausur üben</h1>
    <p style="font-size:20px;margin-top:14px">Vier Probeklausuren, so aufgebaut wie die Abschlussprüfung: 180 Minuten, ein langer Fall, drei Aufgaben, 100 Punkte.</p>
    <p>In der Prüfung steht nicht dabei, welche Theorie du brauchst. Das findest du selbst heraus. In jedem Fall stecken mindestens zwei Themen.</p>
-   <p>Du brauchst Hilfe bei den einzelnen Aufgaben? Dann übe zuerst Schritt für Schritt ${KI ? "in der Klausur-Werkstatt" : `in der <a href="../">Klausur-Werkstatt</a>`}.</p>
+   <p>Du brauchst Hilfe bei den einzelnen Aufgaben? Dann übe zuerst Schritt für Schritt in der <a ${KI ? 'href="https://lehrergoettert.github.io/Lernbegleiter-FOS-11-EW/klausur-werkstatt/" target="_blank" rel="noopener"' : 'href="../"'}>Klausur-Werkstatt</a>.</p>
    <p class="leise">${KI ? "Dein Text und deine Fotos gehen erst an Claude, wenn du auf „Tipp von Claude“ oder „Rückmeldung von Claude“ klickst. Schreib keine echten Namen hinein. Auf Fotos dürfen kein Name und kein Gesicht zu sehen sein." : "Deine Texte bleiben auf diesem Gerät und in diesem Browser. Nichts wird verschickt."}</p>
    ${!KI && CLAUDE_URL ? `<details><summary>Rückmeldung mit Claude, nur ab 18 Jahren</summary>
     <p>In dieser Version kann die KI Claude (Anbieter: Anthropic) deinen Text oder Fotos davon lesen und dir Tipps und Punkte geben.</p>
