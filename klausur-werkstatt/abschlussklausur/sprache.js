@@ -15,11 +15,11 @@
 "use strict";
 const SPRACHE = (() => {
   const MIN = 80; // darunter kein Urteil
-  const PASSUS = "In der Abschlussprüfung haben Darstellung und Sprachrichtigkeit keine eigenen Punkte. Sie wirken sich aber angemessen auf die Note aus.";
+  const PASSUS = "Für Darstellung und Sprachrichtigkeit gibt es in der Abschlussprüfung keine extra Punkte. Es wird erwartet, dass du beides kannst. Machst du viele Fehler oder ist dein Text schwer zu verstehen, werden Punkte abgezogen.";
   /* Beleg: § 8 Abs. 3 APO-BK (Häufige Verstöße gegen die sprachliche Richtigkeit sind bei der Note angemessen zu berücksichtigen, ohne feste Zahl).
-     Obergrenze 10 %: Leistungsbewertungskonzept Berufskolleg Vera Beckers, Stand 9/2023, Anlage C, nicht sprachliche Fächer.
-     Die Abstufung darunter ist eine eigene Orientierung. */
-  const QUELLE = "Die Prüfungsordnung (§ 8 Abs. 3 APO-BK) nennt keine feste Zahl. Deine Lehrkraft entscheidet und berücksichtigt dabei auch dein Alter, deinen Ausbildungsstand und deine Herkunftssprache. Wir rechnen hier mit höchstens 10 von 100 Punkten. Das orientiert sich an einem anderen Berufskolleg, das die Darstellung mit bis zu 10 % berücksichtigt.";
+     Obergrenze 30 von 100 Punkten, nur als Abzug: Vorgabe der Fachlehrkraft vom 23.12.2026.
+     Die Abstufung darunter ist eine eigene Orientierung. Der volle Abzug gilt nur, wenn Sprache und Darstellung beide auf der schlechtesten Stufe sind. */
+  const QUELLE = "Die Prüfungsordnung (§ 8 Abs. 3 APO-BK) nennt keine feste Zahl. Deine Lehrkraft entscheidet und berücksichtigt dabei auch dein Alter, deinen Ausbildungsstand und deine Herkunftssprache. Wir rechnen hier mit einem Abzug von höchstens 30 von 100 Punkten. So viel wird es nur, wenn ein Text sehr viele Fehler hat und zugleich schwer zu verstehen ist.";
   const RECHT = [
     {name: "sicher", text: "0 bis 1 Fehler auf 100 Wörter"},
     {name: "kleine Unsicherheiten", text: "2 bis 3 Fehler auf 100 Wörter"},
@@ -55,7 +55,7 @@ const SPRACHE = (() => {
     const foto = x.ursache === "foto" ? "Dein Foto ist schwer zu lesen. Das liegt wahrscheinlich nicht an deiner Schrift. Mach ein neues Foto bei gutem Licht, gerade von oben und scharf, und hol dir dann die Rückmeldung noch einmal." : "";
     return [foto || SCHRIFT[n].text, t(x.grund), st.length ? "Nicht sicher lesbar: " + st.join("; ") + "." : "", foto ? "" : t(x.tipp)].filter(Boolean).join(" ");
   }
-  const ABZUG = [[0, 0], [0, 2], [1, 4], [2, 6], [4, 8], [5, 10], [6, 10]]; // Summe der beiden Stufen → Punkte von … bis
+  const ABZUG = [[0, 0], [0, 4], [2, 9], [6, 15], [12, 21], [18, 26], [24, 30]]; // Summe der beiden Stufen → Abzug von … bis. Nachbarstufen überlappen sich, weil die Einschätzung um eine Stufe schwanken kann
 
   const woerter = texte => texte.reduce((n, t) => n + (t.text.match(/[\p{L}\d]+/gu) || []).length, 0);
 
