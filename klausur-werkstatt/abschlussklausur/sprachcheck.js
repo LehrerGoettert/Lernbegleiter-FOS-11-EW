@@ -113,8 +113,7 @@ const SPRACHCHECK = (() => {
       if (istGross(w)) {
         if (form(w)) continue;
         if (kennt(klein(w)) || bekannt.genau.has(klein(w))) {
-          if (anfang || inZitat || /^(Hause|Kurz|Schwächere|Schwächeren|Morgen|Abend|Strenge|Nähe|Multipler?|Ähnliches|Fünf|Sechs)$/.test(w) || /^(der|die|das|dem|den|des|ein|eine|einen|einem|einer|mein|sein|ihr|unser|mehr|viel|wenig|kein|keine|mit|durch|ohne|gegen|nach|vor|und|oder|sowie|frühe|späte|gemeinsame|ständige|lange|genaue)$/.test(vw.toLowerCase()) && /(en|eln|ern)$/.test(w) || /s$/.test(vw) && istGross(vw) && /en$/.test(w) || /^\p{Lu}\p{Ll}*(ende|enden|ender|ige|igen|iche|ichen|te|ten|ne|nen)$/u.test(w) && !/^\s+\p{Lu}/u.test(text.slice(ende)) || /^(das|dem|beim|zum|vom|im|ins|am|sein|ihr|etwas|nichts|alles|viel|wenig|zur|der|die|des|ein|kein|als|und|ohne|durch)$/i.test(vw)) continue;
-          fund(F, belegt, i, w, "Groß- und Kleinschreibung", klein(w)); continue;
+          continue; // vielleicht falsch groß geschrieben, das lässt sich hier nicht sicher sagen
         }
         if (zusammen(w) || form(w)) continue;
       } else {
@@ -144,7 +143,6 @@ const SPRACHCHECK = (() => {
   const REGEL = {
     "Nomen groß": ["Nomen klein geschrieben", "Wörter, vor die „der“, „die“ oder „das“ passt, schreibst du groß."],
     "Satzanfang groß": ["Satzanfang klein geschrieben", "Nach einem Punkt geht es groß weiter."],
-    "Groß- und Kleinschreibung": ["Falsch groß geschrieben", "Verben und Adjektive schreibst du klein, wenn kein Artikel dazugehört."],
     "„das“ und „dass“": ["„das“ und „dass“ verwechselt", "Kannst du „dieses“ oder „welches“ einsetzen, schreibst du „das“, sonst „dass“."],
     "„man“ und „Mann“": ["„man“ und „Mann“ verwechselt", "„Mann“ ist ein Mann. Meinst du alle Menschen, schreibst du „man“."],
     "„war“ und „wahr“": ["„war“ und „wahr“ verwechselt", "„War“ ist die Vergangenheit von „ist“. „Wahr“ heißt: Es stimmt."],
@@ -158,8 +156,7 @@ const SPRACHCHECK = (() => {
   };
   function musterAus(liste) {
     const g = new Map();
-    // Kleinschreibung zählt mit, wird aber nicht gezeigt: Ob ein Wort hier als Nomen gebraucht ist, erkennt die Seite nicht sicher
-    liste.filter(x => x.f.art !== "Groß- und Kleinschreibung").forEach(({f, text}) => { const k = f.art.startsWith("Komma") ? "Komma" : f.art; if (!g.has(k)) g.set(k, []); g.get(k).push({f, text}); });
+    liste.forEach(({f, text}) => { const k = f.art.startsWith("Komma") ? "Komma" : f.art; if (!g.has(k)) g.set(k, []); g.get(k).push({f, text}); });
     return [...g].sort((a, b) => b[1].length - a[1].length).slice(0, 4).map(([k, l]) => {
       const {f, text} = l.find(x => x.f.besser) || l[0], links = text.slice(0, f.i).match(/(?:[^\s]+\s+){0,2}[^\s]*$/)[0].replace(/^.*[.!?\n]\s*/s, ""), rest = text.slice(f.i + f.wort.length), rechts = rest.match(/^[^\s]*(?:\s+[^\s]+){0,2}/)[0].replace(/([.!?]).*$/s, "$1");
       const R = k === "Komma" ? ["Komma vor dem Nebensatz fehlt", "Vor Wörtern wie „weil“, „dass“, „wenn“ und „obwohl“ steht ein Komma."] : REGEL[k];
