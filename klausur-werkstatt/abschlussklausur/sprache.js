@@ -3,7 +3,7 @@
 
    SPRACHE.woerter(texte)              Wortzahl. texte = [{name: "Aufgabe 1", text: "..."}]
    SPRACHE.anfrage(texte, mitBild)     Anfrage für sample.json()
-   SPRACHE.lese(antwort, texte, mitBild)  geprüfte Antwort: {zuKurz, notlage, recht, darst: [0|1|2 ×5], gut, muster, schritt, schrift, schriftStufe} oder null
+   SPRACHE.lese(antwort, texte, mitBild)  geprüfte Antwort: {zuKurz, notlage, recht, darst: [0|1|2 ×5], gut, muster, schritt, schrift, schriftStufe, nurFoto} oder null
    SPRACHE.RECHT, SPRACHE.DARST        Stufen und Fragen für den Selbstcheck (recht 0–3, darst je 0 ja, 1 teilweise, 2 nein)
    SPRACHE.SCHRIFT                     Stufen für den Selbstcheck zur Handschrift (0–3): {name, text}. Zählt nicht in die Wirkung hinein
    SPRACHE.schriftAnfrage, .schriftJson  Regel und JSON-Feld "schrift", nur anhängen, wenn Bilder dabei sind (auch bei der Rückmeldung je Aufgabe)
@@ -42,16 +42,17 @@ const SPRACHE = (() => {
   ];
   const schriftAnfrage = `- Prüfe bei handschriftlichen Seiten auch die Lesbarkeit und melde Probleme früh. Maßstab ist eine Lehrkraft, die 25 Klausuren hintereinander liest, nicht was du mit Mühe erraten kannst. Musst du auch nur einige Wörter mehrmals ansehen oder aus dem Zusammenhang erschließen, ist es mindestens Stufe 1.
 - "schrift.stufe": 0 = durchgehend mühelos lesbar oder getippt, 1 = lesbar, aber stellenweise anstrengend, 2 = viele Wörter nur mit Mühe lesbar, 3 = große Teile nicht zu entziffern.
-- "schrift.grund" sagt freundlich und sachlich, was das Lesen schwer macht, zum Beispiel: n und u sehen gleich aus, Wörter kleben aneinander, Zeilen sind zu eng, viel durchgestrichen, Stift zu blass. Unterscheide davon ein unscharfes, dunkles oder schiefes Foto: Dafür kann die Schrift nichts, dann rätst du zu einem neuen Foto.
+- "schrift.grund" sagt freundlich und sachlich, was das Lesen schwer macht, zum Beispiel: n und u sehen gleich aus, Wörter kleben aneinander, Zeilen sind zu eng, viel durchgestrichen, Stift zu blass. \n- "schrift.ursache" ist "foto", wenn vor allem ein unscharfes, dunkles oder abgeschnittenes Foto das Lesen schwer macht, sonst "schrift".
 - "schrift.stellen" nennt höchstens 3 Wörter oder Stellen, die du nicht sicher lesen konntest, mit Ort, zum Beispiel: „Zeile 4, zweites Wort“. Rate nicht, was dort stehen könnte.
 - Bewerte nur, was du lesen kannst. Erfinde keinen Inhalt für unlesbare Stellen.`;
-  const schriftJson = `"schrift":{"stufe":0,"grund":"höchstens 1 Satz, leer bei Stufe 0","stellen":["..."],"tipp":"ein einfacher Tipp zum deutlicheren Schreiben oder Fotografieren, 1 Satz, leer bei Stufe 0"}`;
+  const schriftJson = `"schrift":{"stufe":0,"ursache":"schrift|foto","grund":"höchstens 1 Satz, leer bei Stufe 0","stellen":["..."],"tipp":"ein einfacher Tipp zum deutlicheren Schreiben oder Fotografieren, 1 Satz, leer bei Stufe 0"}`;
   const schriftTipp = " Ist die Handschrift auf den Bildern auch nur stellenweise anstrengend zu lesen, füg einen freundlichen Satz an, was sie schwer lesbar macht und was hilft. Ist nur das Foto schlecht, bitte um ein neues Foto. Konntest du große Teile nicht lesen, sag das ehrlich und rate keinen Inhalt.";
   function schrift(v) {
     const x = v?.schrift, n = Number(x?.stufe), t = y => typeof y === "string" ? y.trim() : "";
     if (![1, 2, 3].includes(n)) return "";
     const st = (Array.isArray(x.stellen) ? x.stellen : []).map(t).filter(Boolean).slice(0, 3);
-    return [SCHRIFT[n].text, t(x.grund), st.length ? "Nicht sicher lesbar: " + st.join("; ") + "." : "", t(x.tipp)].filter(Boolean).join(" ");
+    const foto = x.ursache === "foto" ? "Dein Foto ist schwer zu lesen. Das liegt wahrscheinlich nicht an deiner Schrift. Mach ein neues Foto bei gutem Licht, gerade von oben und scharf, und hol dir dann die Rückmeldung noch einmal." : "";
+    return [foto || SCHRIFT[n].text, t(x.grund), st.length ? "Nicht sicher lesbar: " + st.join("; ") + "." : "", foto ? "" : t(x.tipp)].filter(Boolean).join(" ");
   }
   const ABZUG = [[0, 0], [0, 2], [1, 4], [2, 6], [4, 8], [5, 10], [6, 10]]; // Summe der beiden Stufen → Punkte von … bis
 
@@ -93,11 +94,11 @@ Antworte nur mit JSON:
     // Nur Stellen zeigen, die es im Text wirklich gibt und die sich durch die Verbesserung ändern
     const muster = (Array.isArray(v.muster) ? v.muster : []).map(m => ({art: t(m?.art), stelle: t(m?.stelle).replace(/^[„"“”]+|[„"“”]+$/g, ""), besser: t(m?.besser).replace(/^[„"“”]+|[„"“”]+$/g, ""), regel: t(m?.regel)}))
       .filter(m => m.stelle && m.besser && m.stelle !== m.besser && (mitBild || m.stelle.split(/\.{3}|…/).every(x => alles.includes(glatt(x))))).slice(0, 4);
-    return {zuKurz, notlage: v.notlage === true, recht, darst, gut: t(v.gut), muster, schritt: t(v.schritt), schrift: mitBild ? schrift(v) : "", schriftStufe: mitBild && [0, 1, 2, 3].includes(Number(v.schrift?.stufe)) ? Number(v.schrift.stufe) : null};
+    return {zuKurz, notlage: v.notlage === true, recht, darst, gut: t(v.gut), muster, schritt: t(v.schritt), schrift: mitBild ? schrift(v) : "", schriftStufe: mitBild && [0, 1, 2, 3].includes(Number(v.schrift?.stufe)) ? Number(v.schrift.stufe) : null, nurFoto: mitBild && v.schrift?.ursache === "foto"};
   }
 
   /* ---------- Hinweise ohne Claude: nur Muster, die fast immer stimmen ---------- */
-  const FALSCH = {garnicht: "gar nicht", garnichts: "gar nichts", garkein: "gar kein", garkeine: "gar keine", vorallem: "vor allem", desweiteren: "des Weiteren", aufjedenfall: "auf jeden Fall", ausserdem: "außerdem", nähmlich: "nämlich", nemlich: "nämlich", warscheinlich: "wahrscheinlich", wahrscheinlig: "wahrscheinlich", vieleicht: "vielleicht", villeicht: "vielleicht", wiederspiegeln: "widerspiegeln", wiederspiegelt: "widerspiegelt", wiederspruch: "Widerspruch", wiederstand: "Widerstand", agressiv: "aggressiv", agression: "Aggression", agressionen: "Aggressionen", intresse: "Interesse", interresse: "Interesse", interesiert: "interessiert", ziehmlich: "ziemlich", entgültig: "endgültig", entäuscht: "enttäuscht", entäuschung: "Enttäuschung", entscheident: "entscheidend", vorraus: "voraus", vorraussetzung: "Voraussetzung", vorrausetzung: "Voraussetzung", standart: "Standard", seperat: "separat", tolleranz: "Toleranz", resillienz: "Resilienz", resilenz: "Resilienz", authoritär: "autoritär", autoriter: "autoritär", autoriter: "autoritär", hirachie: "Hierarchie", hierachie: "Hierarchie", rytmus: "Rhythmus", situtation: "Situation", pedagogisch: "pädagogisch", verhällt: "verhält", erzieung: "Erziehung", einzigste: "einzige", einzigster: "einziger", irgentwie: "irgendwie", bischen: "bisschen", muß: "muss", daß: "dass"};
+  const FALSCH = {is: "ist", nich: "nicht", un: "und", obwol: "obwohl", feler: "Fehler", manchma: "manchmal", garnicht: "gar nicht", garnichts: "gar nichts", garkein: "gar kein", garkeine: "gar keine", vorallem: "vor allem", desweiteren: "des Weiteren", aufjedenfall: "auf jeden Fall", ausserdem: "außerdem", nähmlich: "nämlich", nemlich: "nämlich", warscheinlich: "wahrscheinlich", wahrscheinlig: "wahrscheinlich", vieleicht: "vielleicht", villeicht: "vielleicht", wiederspiegeln: "widerspiegeln", wiederspiegelt: "widerspiegelt", wiederspruch: "Widerspruch", wiederstand: "Widerstand", agressiv: "aggressiv", agression: "Aggression", agressionen: "Aggressionen", intresse: "Interesse", interresse: "Interesse", interesiert: "interessiert", ziehmlich: "ziemlich", entgültig: "endgültig", entäuscht: "enttäuscht", entäuschung: "Enttäuschung", entscheident: "entscheidend", vorraus: "voraus", vorraussetzung: "Voraussetzung", vorrausetzung: "Voraussetzung", standart: "Standard", seperat: "separat", tolleranz: "Toleranz", resillienz: "Resilienz", resilenz: "Resilienz", authoritär: "autoritär", autoriter: "autoritär", hirachie: "Hierarchie", hierachie: "Hierarchie", rytmus: "Rhythmus", situtation: "Situation", pedagogisch: "pädagogisch", verhällt: "verhält", erzieung: "Erziehung", einzigste: "einzige", einzigster: "einziger", irgentwie: "irgendwie", bischen: "bisschen", muß: "muss", daß: "dass"};
   const SALOPP = ["voll", "krass", "halt", "irgendwie", "cool", "mega", "total", "kriegen", "kriegt", "gucken", "guckt", "checken", "checkt", "nervt", "blöd", "doof", "quasi", "sozusagen", "ne", "nix", "bock"];
   function hinweise(text) {
     const H = [], um = (i, l) => { const a = text.lastIndexOf(" ", Math.max(0, i - 18)) + 1, b = text.indexOf(" ", Math.min(text.length, i + l + 14)); return text.slice(i < 18 ? 0 : a, b < 0 ? text.length : b).replace(/\s+/g, " ").trim(); };

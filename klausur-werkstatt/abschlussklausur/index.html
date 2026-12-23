@@ -299,7 +299,7 @@ async function frage(K, art, i, btn) {
       out.textContent = "";
       if (!v) return sag("Die Rückmeldung war nicht lesbar. Versuch es noch einmal.", 1);
       if (v.lage !== "normal") sag(LAGE[v.lage]);
-      if (v.schrift) sag("Zur Handschrift: " + v.schrift, 1);
+      if (v.schrift) sag("Zur Lesbarkeit: " + v.schrift, 1);
       if (v.unlesbar && !text) return; // nichts Lesbares, also auch keine Bewertung
       if (v.gut) sag("Das ist gelungen: " + v.gut);
       if (v.lage !== "notlage" && v.fehler) sag("Das fehlt noch oder stimmt nicht: " + v.fehler);
@@ -333,8 +333,8 @@ async function frageSprache(K, btn) {
     out.textContent = "";
     if (!v) return sag("Die Rückmeldung war nicht lesbar. Versuch es noch einmal.", 1);
     if (v.notlage) sag(LAGE.notlage);
-    if (v.schrift) sag("Zur Handschrift: " + v.schrift, 1);
-    if (v.schriftStufe === 3 && SPRACHE.woerter(texte) < SPRACHE.MIN) { s.spr.h = 3; sichern(); schriftZeigen(s); return; }
+    if (v.schrift) sag("Zur Lesbarkeit: " + v.schrift, 1);
+    if (v.schriftStufe === 3 && SPRACHE.woerter(texte) < SPRACHE.MIN) { if (!v.nurFoto) { s.spr.h = 3; sichern(); schriftZeigen(s); } return; }
     if (v.gut) sag("Das ist gelungen: " + v.gut);
     if (v.muster.length) {
       const h = document.createElement("h3"), ul = document.createElement("ul"); h.textContent = "Darauf achtest du beim Überarbeiten"; ul.className = "spr";
@@ -342,7 +342,7 @@ async function frageSprache(K, btn) {
       out.append(h, ul);
     }
     if (v.schritt) sag("Dein nächster Schritt: " + v.schritt);
-    s.spr = {r: v.recht, d: v.darst, h: v.schriftStufe ?? s.spr.h}; sichern();
+    s.spr = {r: v.recht, d: v.darst, h: v.nurFoto ? s.spr.h : v.schriftStufe ?? s.spr.h}; sichern();
     document.getElementById("sr").innerHTML = rechtKnoepfe(s); v.darst.forEach((_, j) => document.getElementById("sd" + j).innerHTML = darstKnoepfe(s, j)); schriftZeigen(s); ergebnis(K);
     sag((bilder.length > imgs.length ? (imgs.length ? `Claude hat nur die ersten ${MAXFOTO} Fotos gelesen. ` : "Die Fotos konnten nicht gelesen werden. Es zählt nur dein getippter Text. ") : "") + (imgs.length ? "Bei Handschrift kann Claude sich verlesen. " : "") + "Claude hat die Einschätzung unten vorläufig ausgefüllt. Prüfe sie. Ganz unten steht, wie sich das wahrscheinlich auf deine Note ausgewirkt hätte.");
   } catch (e) {
