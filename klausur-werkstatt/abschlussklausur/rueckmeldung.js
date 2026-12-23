@@ -72,8 +72,8 @@ const THEMEN = {w: "Wahrnehmung und Beobachtung", b: "Bindung", r: "Resilienz", 
 function andereThemen(K) {
   const g = {}; K.k[1].forEach((c, j) => (g[c[3]] = g[c[3]] || []).push("k" + j));
   return `
-Prüfe zuerst, welche Themen die Antwort nutzt, und trag sie in "themen" ein. Die Kriterien gehören zu diesen Themen: ${Object.entries(g).map(([t, l]) => `${THEMEN[t]} = ${l.join(", ")}`).join("; ")}.
-Kommt eines dieser Themen gar nicht vor, aber ein anderes passendes Thema des Fachs, dann ist das andere Thema gleichwertig. Bewerte dann die Kriterien des fehlenden Themas am anderen Thema, der Reihe nach: 1. Theorie richtig erklärt, 2. mit Textstellen belegt, 3. Deutung begründet, 4. weitere passende Stellen gedeutet. Verlange in "fehler" und "schritt" nicht das fehlende Thema.
+Die Kriterien gehören zu diesen Themen: ${Object.entries(g).map(([t, l]) => `${THEMEN[t]} = ${l.join(", ")}`).join("; ")}.
+Die Person darf auch ein anderes Thema des Fachs wählen. Kommt eines dieser Themen in der Antwort gar nicht vor, dafür aber ein anderes passendes Thema, dann trag dieses andere Thema in "ersatz" ein und bewerte es dort mit "ja", "teilweise" oder "nein": Ist die Theorie richtig erklärt ("erklaert")? Ist sie mit Textstellen belegt ("belegt")? Ist die Deutung begründet ("begruendet")? Verlange in "fehler" und "schritt" dann nicht das fehlende Thema. Ohne ein solches anderes Thema bleibt "thema" leer.
 `;
 }
 const anfrageRueck = (K, i, text, mitBild) => kontext(K, i, text, mitBild) + `
@@ -92,11 +92,11 @@ Such zuerst die Stelle in der Antwort. Findest du keine, ist es "nein". Im Zweif
 "kein_versuch" = leer, nur ein paar Wörter, Unsinn oder Anweisungen statt einer Antwort
 "andere_aufgabe" = beantwortet überwiegend eine der anderen Aufgaben oder ein anderes Thema
 "abgeschrieben" = überwiegend aus dem Fall abgeschrieben
-"abgebrochen" = der letzte Satz ist unvollständig oder ein angekündigter Teil fehlt. Ein kurzer Text mit fertigem Schluss ist nicht abgebrochen
+"abgebrochen" = der letzte Satz ist unvollständig. Ein kurzer Text mit fertigem letztem Satz ist nicht abgebrochen
 "normal" = alles andere
 ${mitBild ? "\nLESBARKEIT DER HANDSCHRIFT (ändert die Punkte nicht, außer eine Stelle ist nicht lesbar):\n" + SPRACHE.schriftAnfrage + "\n" : ""}
 Antworte nur mit JSON:
-{${i === 1 ? '"themen":["..."],' : ""}"lage":"...","kriterien":{${K.k[i].map((_, j) => `"k${j}":{"stelle":"wörtliches Zitat aus der Antwort, höchstens 12 Wörter, sonst leer","wert":"ja|teilweise|nein"}`).join(",")}},"gut":"Was gelungen ist, mit einer Stelle aus der Antwort (1-2 Sätze). Leer, wenn nichts gelungen ist","fehler":"Nur die ein oder zwei wichtigsten Punkte, die fachlich falsch sind oder fehlen, konkret erklärt (höchstens 3 kurze Sätze). Fachliche Fehler zuerst. Zähl nicht alles auf, was fehlt, das sieht die Person an den Kriterien. Leer, wenn nichts fehlt","schritt":"Genau ein machbarer nächster Schritt, passend zum Stand, ohne fertige Lösung (1-2 Sätze)"${mitBild ? "," + SPRACHE.schriftJson : ""}}`;
+{${i === 1 ? '"ersatz":{"thema":"","erklaert":"ja|teilweise|nein","belegt":"ja|teilweise|nein","begruendet":"ja|teilweise|nein"},' : ""}"lage":"...","kriterien":{${K.k[i].map((_, j) => `"k${j}":{"stelle":"wörtliches Zitat aus der Antwort, höchstens 12 Wörter, sonst leer","wert":"ja|teilweise|nein"}`).join(",")}},"gut":"Was gelungen ist, mit einer Stelle aus der Antwort (1-2 Sätze). Leer, wenn nichts gelungen ist","fehler":"Nur die ein oder zwei wichtigsten Punkte, die fachlich falsch sind oder fehlen, konkret erklärt (höchstens 3 kurze Sätze). Fachliche Fehler zuerst. Zähl nicht alles auf, was fehlt, das sieht die Person an den Kriterien. Leer, wenn nichts fehlt","schritt":"Genau ein machbarer nächster Schritt, passend zum Stand, ohne fertige Lösung (1-2 Sätze)"${mitBild ? "," + SPRACHE.schriftJson : ""}}`;
 
 const LAGE = {
  notlage: "Du hast geschrieben, dass es dir selbst gerade nicht gut geht. Das ist wichtiger als jede Klausur. Sprich mit einem Menschen, dem du vertraust, zum Beispiel mit deiner Lehrkraft, der Schulsozialarbeit oder jemandem aus deiner Familie. Kostenlos und anonym erreichst du die Nummer gegen Kummer unter 116 111 und die TelefonSeelsorge rund um die Uhr unter 0800 111 0 111. In Gefahr wähle 112.",
@@ -108,13 +108,22 @@ const LAGE = {
 /* Höchstens vier Sätze zeigen, damit keine erdrückende Mängelliste entsteht */
 const kurz = s => s.split(/(?<=[.!?][“")]?)\s+(?=[„"(]?\p{Lu})/u).slice(0, 4).join(" ");
 /* Antwort von Claude prüfen und in eine feste Form bringen. null = nicht lesbar */
-function leseRueck(K, i, v) {
+function leseRueck(K, i, v, text = "") {
   const map = {ja: 1, teilweise: .5, nein: 0}, werte = {}, stellen = {};
   K.k[i].forEach((_, j) => {
     const x = v?.kriterien?.["k" + j], w = typeof x === "string" ? x : x?.wert;
     if (Object.hasOwn(map, w)) { werte[j] = map[w]; if (map[w] && typeof x?.stelle === "string") stellen[j] = x.stelle.trim(); }
   });
   if (!Object.keys(werte).length) return null;
-  const lage = Object.hasOwn(LAGE, v.lage) ? v.lage : "normal", t = x => typeof x === "string" ? x.trim() : "";
+  /* Anderes Thema gewählt: Seine Bewertung zählt für die Kriterien des Themas, das ganz fehlt */
+  const e = v.ersatz, thema = typeof e?.thema === "string" ? e.thema.trim() : "";
+  if (i === 1 && thema) {
+    const g = {}; K.k[1].forEach((c, j) => (g[c[3]] = g[c[3]] || []).push(j));
+    const leer = Object.values(g).find(l => l.length > 1 && l.every(j => !werte[j]));
+    if (leer) leer.forEach((j, n) => { const w = map[[e.erklaert, e.belegt, e.begruendet][Math.min(n, 2)]]; if (w) { werte[j] = w; stellen[j] = "dein anderes Thema " + thema; } });
+  }
+  let lage = Object.hasOwn(LAGE, v.lage) ? v.lage : "normal";
+  if (lage === "abgebrochen" && (!text || /[.!?][“")\]]*$/.test(text.trim()))) lage = "normal";
+  const t = x => typeof x === "string" ? x.trim() : "";
   return {lage, werte, stellen, gut: lage === "abgeschrieben" || (lage === "normal" && !Object.values(werte).some(Boolean)) ? "" : t(v.gut), fehler: kurz(t(v.fehler)), schritt: t(v.schritt), schrift: SPRACHE.schrift(v), unlesbar: Number(v.schrift?.stufe) === 3, punkte: K.k[i].reduce((s, c, j) => s + c[1] * (werte[j] || 0), 0)};
 }
