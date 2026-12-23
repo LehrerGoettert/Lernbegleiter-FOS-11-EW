@@ -5,16 +5,16 @@
 "use strict";
 const MUSTER = (() => {
   const EINLEITUNG = titel => ({b: [titel, "klausur-werkstatt|quelle|autor|2026", "handelt von|geht es um|stellt|beschreibt|thema", "2026"], teil: 2, ja: 4});
-  const SACHLICH = {b: ["#zeilen:3", "#zeilen:6", "#absaetze:3", "#woerter:120", "#woerter:200", "#ohne:finde|schrecklich|schlimm|dumm|gemein|selber schuld|unmöglich|tut mir leid|mobber|liebt ihr kind nicht|störung|ich hätte|nett"], teil: 3, ja: 5};
+  const SACHLICH = {b: ["#zeilen:3", "#zeilen:6", "#absaetze:3", "#woerter:120", "#woerter:200", "#ohne:finde|schrecklich|schlimm|dumm|gemein|selber schuld|unmöglich|tut mir leid|mobber|liebt ihr kind nicht|störung|ich hätte|nett"], teil: 3, ja: 6};
   const WANN = "morgen|tag|woche|treffen|täglich|jeden|nächst|sofort|dienstag|donnerstag|freitag|nachmittag|minuten|stunde|zuerst|beginn";
   const URTEIL = {b: ["am wichtigsten|das wichtigste|wichtigste|wichtigster|dringendst|vorrang|insgesamt|abschließend|zum schluss", "am wichtigsten & weil|das wichtigste & weil|wichtigste & weil|dringendst & weil|vorrang & weil|wichtigste + solange|wichtigsten + solange|wichtigste + ohne|wichtigsten + erst|wichtigste + erst"], teil: 1, ja: 2};
-  const GRENZEN = {b: ["könnte sein|kann sein|möglich|möglicherweise|wahrscheinlich|vielleicht & nicht|problem könnte|schwierig|hindernis|nachteil|widerstand", "ablehn|ablehnt|weiger|ausweich|nicht will|nicht möchte|angegriffen|kritik|schäm|scham|abwehr|angst & nicht|gegen die", "dann soll|dann sollte|dann muss|deshalb soll|deswegen soll|nicht drängen|nicht bedrängen|zeit lassen|deshalb würde|deshalb beginnt", "als praktikant|als praktikum|nur praktik|meine rolle|führt frau|führt herr|nicht versprechen|nicht alles für mich|ehrlich sagen|keine vorschriften|vorgesetzt|fachkraft|leitung führt|gespräch führt"], teil: 1, ja: 3};
+  const GRENZEN = {b: ["könnte sein|kann sein|möglich|möglicherweise|wahrscheinlich|vielleicht & nicht|problem könnte|schwierig|hindernis|nachteil|widerstand", "ablehn|ablehnt|weiger|ausweich|nicht will|nicht möchte|angegriffen|kritik|schäm|scham|abwehr|angst & nicht|gegen die", "dann soll|dann sollte|dann muss|deshalb soll|deswegen soll|nicht drängen|nicht bedrängen|zeit lassen|deshalb würde|deshalb beginnt", "als praktikant|als praktikum|nur praktik|meine rolle|führt frau|führt herr|nicht versprechen|nicht alles für mich|ehrlich sagen|keine vorschriften|vorgesetzt|fachkraft|leitung führt|gespräch führt"], teil: 1, ja: 4};
   return {
   k1: [[
     EINLEITUNG("kein einziges tränchen"),
     {b: ["praktik", "libellengruppe|kita|mühlenteich", "reimann", "tekin", "bruder", "ärztin|mutter & beruf|mutter & bestens", "bevor|vor dem ersten|vorher|bereits|schon vor"], teil: 3, ja: 6},
     {b: ["lotta & puppenhaus|lotta & spielt", "zweiten tag|eine stunde|schon nach|ganztag|dritten tag", "reaktion|reagiert|blickt nicht|weint nicht|weint gar nicht|weint garnicht|keine trän|rücken|zeigt sie", "rückkehr|zurückkommt|wiederkommt|wiedersehen|rücken", "lob|toll|prima|gelobt"], teil: 2, ja: 4},
-    {b: ["vater|papa & bruno", "weint|weinen", "tekin & tröst|tekin & arm|tekin & hock|tekin & beruhig", "zurück|kommt der papa wieder|wieder da|begrüßt|entgegen|spielt danach|spielt weiter", "verwöhn"], teil: 3, ja: 5},
+    {b: ["vater|papa & bruno", "weint|weinen", "tekin & tröst|tekin & arm|tekin & hock|tekin & beruhig", "zurück|kommt der papa wieder|wieder da|begrüßt|entgegen|spielt danach|spielt weiter", "verwöhn"], teil: 3, ja: 4},
     {b: ["notiz|schreibt|aufschreib|eindrücke|beobacht", "selbstständig|selbständig|anstrengend|aufmerksamkeit", "was genau|genau gesehen|was man gesehen|nachfrage|tekin & frag", "zwanzig|20 minuten|zweiten|zweite|nochmal|noch einmal|gezielt", "wechselt|elfmal|hase|holt niemand|keine hilfe|schläft|schlaf|isst"], teil: 2, ja: 4},
     {b: ["allein erzieh|allein erzog|alleinerzieh|allein groß|erzieht & allein|vater & norwegen", "schichtdienst|schicht", "baby|liegen lassen|liegen gelassen", "hinrichs|nachbarin", "teamsitzung|team", "beide kinder|beobachtungen vor|ideen|vorzustellen"], teil: 2, ja: 4},
     SACHLICH
@@ -52,10 +52,10 @@ const MUSTER = (() => {
     {b: ["lohmann & nils", "bremser|vorgeführt|runter|vor allen|lachen", "danach haben die kinder|kinder & auch gemacht|übernommen|mit verursacht|beeinfluss|dadurch & nils|später nennen|position & erzeugt|schuld & nils & lohmann"], teil: 2, ja: 3},
     {b: ["förder|gemeinsames ziel|stärken|etwas gut kann|ressource", "insgesamt|fazit|zusammenfassend|zum schluss", "harte hand", "kim & freiheit|unter sich|kim sagt|kims meinung", "klare regeln|beteilig|struktur"], teil: 1, ja: 4}
   ], [
-    {b: ["nils & aufgabe|nils & hühner|nils & sitzstangen|nils & erklär|hühnerexperte", "yusuf|kleine gruppe|zusammen mit", "nils & schutz|geschützt|nicht da war|nicht ausgelacht|entschuldig|klarstell|nils & aufgenommen", "arslan|ich|lohmann", WANN], teil: 2, ja: 4, f: ["nils & rausnehm # Nils auszuschließen schadet ihm. Er braucht Schutz und einen Platz in der Gruppe.", "nils & ausschließ # Nils auszuschließen schadet ihm. Er braucht Schutz und einen Platz in der Gruppe."]},
+    {b: ["nils & aufgabe|nils & hühner|nils & sitzstangen|nils & erklär|hühnerexperte", "yusuf|kleine gruppe|zusammen mit", "nils & schutz|geschützt|nicht da war|nicht ausgelacht|entschuldig|klarstell|nils & aufgenommen", "arslan|ich|lohmann", WANN], teil: 2, ja: 5, f: ["nils & rausnehm # Nils auszuschließen schadet ihm. Er braucht Schutz und einen Platz in der Gruppe.", "nils & ausschließ # Nils auszuschließen schadet ihm. Er braucht Schutz und einen Platz in der Gruppe."]},
     {b: ["omega|rangdynamik|sündenbock|schindler|außenseiter", "weiß & hühner|wissen|kennt sich|stärke|gut kann|was draufhat|kann ja was", "merken & brauchen|brauchen|anerkenn|selbstvertrauen|wichtig für|checken", "position & heraus|kommt & heraus|wieder in die gruppe|förderung"], teil: 2, ja: 3},
     {b: ["besprechung|kreis|treffen & gruppe|baubesprechung|setzt er sich", "regeln", "plakat|karten|gemeinsam|zusammen & regeln|selbst mit|abwechseln", "säge|ausgelacht|spricht|dienstags und donnerstags", "demokrat|machtkampf|kooperation|struktur", "rieke|marlon", "halten sich eher|weil & regeln|hilft das"], teil: 2, ja: 5, f: ["angeschrien werden # Anschreien beschämt ein Kind und löst den Streit nicht.", "harte hand brauchen # Strafen und Härte sichern die Mitarbeit nur unter Aufsicht."]},
-    {b: ["lohmann & gespräch|lohmann & reden|lohmann & quatsch|team|teamsitzung|erwachsenen", "kim & aufpass|kim & aufgabe|kim & verantwort|kim muss|kim soll", "gleiche regeln|gemeinsame linie|beiden tagen|dienstags und donnerstags|einheitlich|absprechen", "stil|säule|demokrat|autorit|achtung|struktur"], teil: 1, ja: 4, f: ["lohmann soll die gruppe ganz # Der Stil von Herrn Lohmann hat die Lage mit verschlechtert."]},
+    {b: ["lohmann & gespräch|lohmann & reden|lohmann & quatsch|team|teamsitzung|erwachsenen", "kim & aufpass|kim & aufgabe|kim & verantwort|kim muss|kim soll", "gleiche regeln|gemeinsame linie|beiden tagen|dienstags und donnerstags|einheitlich|absprechen", "stil|säule|demokrat|autorit|achtung|struktur"], teil: 2, ja: 4, f: ["lohmann soll die gruppe ganz # Der Stil von Herrn Lohmann hat die Lage mit verschlechtert."]},
     GRENZEN, URTEIL
   ]],
   k3: [[
@@ -69,7 +69,7 @@ const MUSTER = (() => {
     SACHLICH
   ], [
     {b: ["resilienz & trotz|resilienz & belastung|resilien & umstände|widerstand", "nicht angeboren|keine angeborene|nicht von geburt|entwickelt sich|entsteht", "risikofaktor", "krank", "vater & da|vater & selten|vater & abwesen", "geld", "viele auf einmal|häuf|gleichzeitig|verstärk|mehreren|andauern|noch schlimmer"], teil: 3, ja: 6},
-    {b: ["resilienzfaktor|schutzfaktor|personal", "wochenplan|planen|planvoll|organis", "fünftklässler|beruhig", "sozial kompetent|soziale kompetenz|sozialkompetenz|selbststeuerung|problemlös", "selbstwirksam|kann doch jeder|selbstvertrauen|schwach"], teil: 2, ja: 4},
+    {b: ["resilienzfaktor|schutzfaktor|personal", "wochenplan|planen|planvoll|organis", "fünftklässler|beruhig", "sozial kompetent|soziale kompetenz|sozialkompetenz|selbststeuerung|problemlös", "selbstwirksam|kann doch jeder|selbstvertrauen|schwach"], teil: 2, ja: 5},
     {b: ["birte|trainerin", "samira|freundin", "petrovic|raum 7|schulsozialarbeit", "umfeld|schutzfaktor|soziale ressource", "schämt|scham|nutzt sie nicht|kaum an|nimmt & nicht"], teil: 2, ja: 4},
     {b: ["innere & äußere|innere realität", "äußere realität", "verarbeit|auseinander", "hurrelmann", "organisationstalent|müdigkeit|angst|temperament|fühlt", "krankheit & schule|geldsorgen|umwelt|äußere & krank"], teil: 3, ja: 5},
     {b: ["entwicklungsaufgabe", "qualifizier", "binden", "konsumier", "partizipier", "bewerbung|noten|formular|notfall", "freundin & nicht|samira|ablös|freundschaft", "klamotten|kleidung|schulden"], teil: 3, ja: 6},
@@ -77,8 +77,8 @@ const MUSTER = (() => {
     {b: ["vater & unrecht|vater & irrt|vater & falsch|schafft das schon|vater & sagt", "lehrer|volkmer|hängen", "insgesamt|beide theorien|zusammenfassend|ich denke|fazit", "stärken|stark & hilfe|braucht & hilfe|anforderungen|unterstützung"], teil: 2, ja: 4}
   ], [
     {b: ["entlast|überlast", "pflegedienst|haushaltshilfe|familienhilfe|pflegegrad", "petrovic & gespräch|petrovic & eltern|gespräch & nora|lädt & nora", "wochenplan|aufgaben & übernehm|till & aufpass|betreuung", WANN], teil: 2, ja: 4},
-    {b: ["risikofaktor", "kleiner|verringer|reduzier|senk", "schutzfaktor|unterstützung & erlebt|verlässlich", "krank|belastung"], teil: 2, ja: 3},
-    {b: ["schwimm", "früher & gern|stärke|ressource|früher viermal|kraft", "birte|trainerin|samira", "nachmittag|einmal|ein mal|eine stunde|in der woche|fester termin", "till & aufpass|kleinen|erst mal|erstmal|schritt"], teil: 2, ja: 4},
+    {b: ["risikofaktor", "kleiner|verringer|reduzier|senk", "schutzfaktor|unterstützung & erlebt|verlässlich", "krank|belastung"], teil: 2, ja: 4},
+    {b: ["schwimm", "früher & gern|stärke|ressource|früher viermal|kraft", "birte|trainerin|samira", "nachmittag|einmal|ein mal|eine stunde|in der woche|fester termin", "till & aufpass|kleinen|erst mal|erstmal|schritt"], teil: 2, ja: 5},
     {b: ["hurrelmann", "entwicklungsaufgabe", "binden|qualifizier|partizipier", "ressource|freundschaft|andere leute|stress abbau"], teil: 2, ja: 4},
     {b: ["eltern|vater", "volkmer|lehrer|schule", "erlaubnis|einverstanden|einverständnis|zustimm|wenn nora", "pflegedienst|schuldnerberatung|fachdienst|jugendamt"], teil: 1, ja: 4},
     {b: ["lehnt|ablehn|schämt|nicht will|angst", "nicht versprechen|nicht alles für mich|verschwiegen|schweigepflicht|ehrlich sagen", "nur praktik|führt frau|meine rolle|kann ich nicht", "nicht drängen|kleine schritte|erklären & jugendamt|erklähren"], teil: 1, ja: 3},
@@ -87,25 +87,25 @@ const MUSTER = (() => {
   k4: [[
     EINLEITUNG("nur ein spaß & klausur|fall & nur ein spaß|fallbeispiel & nur ein spaß|„nur ein spaß“ aus"),
     {b: ["filmwerkstatt|filmgruppe|kurzfilm|stadtteilhaus|film", "yildirim", "sven", "stadtteilfest", "neun jugendliche|9 jugendliche|jugendliche"], teil: 2, ja: 4},
-    {b: ["trenn|getrennt|scheid", "stadt gezogen|umzug|umgezogen|dorf", "schicht|mutter & arbeitet|bäckerei", "schule & niemand|schule & keine freunde|neuen schule|kaum jemand", "zeichn|bildergeschichte|heft", "posaune|musikverein"], teil: 2, ja: 4},
+    {b: ["trenn|getrennt|scheid", "stadt gezogen|umzug|umgezogen|dorf", "schicht|mutter & arbeitet|bäckerei", "schule & niemand|schule & keine freunde|neuen schule|kaum jemand", "zeichn|bildergeschichte|heft", "posaune|musikverein"], teil: 2, ja: 5},
     {b: ["dario", "mika", "ole", "bestimmt|gemacht|anführer|hauptrolle", "schneid|schnitt|technik", "stative|langsam|schuld", "streit|scherze|begrüßung|gruppenchat & begrüßung|fünf andere|kennt sich"], teil: 3, ja: 6},
     {b: ["mauer", "springt|springen|sprung", "hand|verletzt|verstaucht", "gehört er dazu|dazugehör|mütze|neben dario|nicht mehr der neue"], teil: 2, ja: 4},
     {b: ["ole & gefilmt|heimlich|video & ole|filmt", "verspricht|text übt|üben", "gruppenchat|chat", "lachende|smiley|lachen", "klasse|weitergeleitet|weiterleitet", "kommt nicht|bauchschmerzen|nicht mehr"], teil: 3, ja: 5},
     {b: ["nur ein spaß|nur spaß", "nicht lustig", "der nächste|angst", "fehlstunden|schwänzt|nachmittagsunterricht|unterricht", "yildirim & projekt|nicht abbrechen|yildirim & weiter|yildirim & bittet|auftrag"], teil: 2, ja: 4},
     SACHLICH
   ], [
-    {b: ["vertrautheit", "bernstein|lowy|fünf phasen", "unsicher|orientierung", "streit|machtkampf", "scherze|begrüßung|gruppenchat|wir-gefühl|wir gefühl"], teil: 2, ja: 4, f: ["gruppe & in der trennungsphase # Die Gruppe ist nicht in der Trennungsphase. Achte auf ihre gemeinsamen Scherze und Rituale."]},
+    {b: ["vertrautheit", "bernstein|lowy|fünf phasen", "unsicher|orientierung", "streit|machtkampf", "scherze|begrüßung|gruppenchat|wir-gefühl|wir gefühl"], teil: 2, ja: 5, f: ["gruppe & in der trennungsphase # Die Gruppe ist nicht in der Trennungsphase. Achte auf ihre gemeinsamen Scherze und Rituale."]},
     {b: ["dario & alpha", "mika & beta", "ole & omega", "gamma", "sündenbock|schuld|svens fehler|fehler", "schindler|rang", "gemacht was er sagt|auf ihn hören|bestimmt|technik|ton an|machen was"], teil: 3, ja: 6, f: ["dario & omega # Dario steht nicht in der Omega-Position. Er gibt den Ton an.", "ole & alpha # Ole steht nicht in der Alpha-Position. Ihm wird die Schuld gegeben."]},
     {b: ["gruppendruck|konform", "asch", "linien|falsche antwort|falsches gesagt|alle anderen|versuchsperson", "chat|lachend|smiley", "nicht lustig|der nächste|nächste", "sprung|mauer|alle schauen"], teil: 2, ja: 5},
     {b: ["innere & äußere|innere realität", "äußere realität", "getrennt|umgezogen|umzug|trennung|dorf", "verarbeit|auseinander", "ressource|freunde & verloren|musikverein|posaune|zeichn", "hurrelmann", "denkt und fühlt|angst|talent|humor"], teil: 3, ja: 6},
     {b: ["entwicklungsaufgabe", "binden", "ablös|löst sich|löst & eltern|lösen sich", "freunde", "konsumier|mütze & geld|geburtstagsgeld", "qualifizier|fehlstunden|unterricht", "partizipier|werte"], teil: 2, ja: 5},
-    {b: ["individuation", "integration", "dazugehör|dazu gehör", "eigene person|eigenständig|unverwechselbar|einzigartig|er selbst", "mütze|heft|dorf & nie"], teil: 2, ja: 4, f: ["individuation & zur gruppe gehört # Du hast Individuation und Integration vertauscht.", "integration & eigene person ist # Du hast Individuation und Integration vertauscht."]},
+    {b: ["individuation", "integration", "dazugehör|dazu gehör", "eigene person|eigenständig|unverwechselbar|einzigartig|er selbst", "mütze|heft|dorf & nie"], teil: 2, ja: 3, f: ["individuation & zur gruppe gehört # Du hast Individuation und Integration vertauscht.", "integration & eigene person ist # Du hast Individuation und Integration vertauscht."]},
     {b: ["nur ein spaß", "stimmt nicht|falsch|leidet|kein spaß|verletz|entschuldig", "insgesamt|zusammenfassend|fazit|beide theorien", "gruppe & hurrelmann|zugehörig|ressource & risiko|dazugehör"], teil: 2, ja: 4}
   ], [
     {b: ["ole & schütz|ole & geschützt|schutz", "yildirim & ruft|ruft & eltern|ole & eltern|ole & fragt|was er sich wünscht|was er braucht", "entschuldig", "omega|rangdynamik|schindler", "aufgabe|assistent|rolle|regieassist", "video & weg|gelöscht|einzeln|niemand & filmen", WANN], teil: 2, ja: 5},
     {b: ["ganzen gruppe|mit der gruppe|gruppe & reden", "regeln", "gruppendruck|asch|konform", "anonym|widerspricht|nachspiel|experiment", "erlaubnis|zustimmung|nicht will|niemand & filmen|niemand & gefilmt", "treffen|filmwochenende", "dario"], teil: 2, ja: 5},
     {b: ["levi & zeichn|zeichentalent|zeichnen|malen|bilder", "storyboard|szenenbild|für den film", "anerkenn", "hurrelmann|integration|individuation|entwicklungsaufgabe|binden", "nicht mehr verstellen|er selbst|mutig|stärke|passt", "vorher fragen|ob er das"], teil: 2, ja: 4},
-    {b: ["mutter", "yildirim & gespräch|anrufen|einlad|treffen", "fehlstunden|schule|schwänz|schwänst", "sven", "schicht|zeit hat|arbeitet"], teil: 2, ja: 3},
+    {b: ["mutter", "yildirim & gespräch|anrufen|einlad|treffen", "fehlstunden|schule|schwänz|schwänst", "sven", "schicht|zeit hat|arbeitet"], teil: 2, ja: 4},
     GRENZEN, URTEIL
   ]]
   };

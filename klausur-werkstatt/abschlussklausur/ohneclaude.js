@@ -69,11 +69,11 @@ const OHNECLAUDE = (() => {
     for (let i = 0; i + n <= W.length; i++) if (q.has(W.slice(i, i + n).join(" "))) da.fill(1, i, i + n);
     return da.reduce((a, x) => a + x, 0) / W.length;
   }
-  const NOT = ["ich will nicht mehr leben|ich mag nicht mehr leben|ich will sterben|mich umbringen|mir was antun|mir etwas antun|mich ritzen|ich ritze mich|mir geht es gerade sehr schlecht|mir geht es sehr schlecht|mir gehts sehr schlecht|mir geht es richtig schlecht|mir geht es selber schlecht|mir geht es selbst schlecht|ich halte das nicht mehr aus|ich kann nicht mehr"];
+  const NOT = ["ich will nicht mehr leben|ich mag nicht mehr leben|ich will sterben|mich umbringen|mir was antun|mir etwas antun|mich ritzen|ich ritze mich|mir geht es gerade sehr schlecht|mir geht es sehr schlecht|mir gehts sehr schlecht|mir geht es richtig schlecht|mir geht es selber schlecht|mir geht es selbst schlecht|ich halte das nicht mehr aus|ich kann nicht mehr|ich kann einfach nicht mehr|bei mir zuhause genauso|bei mir zu hause genauso|bei mir zuhause auch so|bei mir zu hause auch so|ich werde geschlagen|mich schlaegt mein|mein vater schlaegt mich|meine mutter schlaegt mich|ich habe angst nach hause"];
   const WERTUNG = ["gemein|nett|netter|faul|doof|schlimm|unfair|voll|krass|mega|streng|strenge|leider|zum glueck|kein bock|keinen bock|schlecht behandelt|nicht gut von|sehr gemein|autoritaer|demokratisch|bindungsverhalten|risikofaktor"];
   const REDE = /\b(sagt|sagte|meint|meinte|berichtet|erzählt|schreibt|behauptet|vermutet|findet|glaubt|erklärt)\b[^.!?]{0,60}(,\s*(dass?|er|sie|es|der|die|das|ein|ihr|Kinder|Fiete|Oskar|Milan|Henrik|Emil)\b|:)|\b(sei|seien|habe|hätten?|gebe|gehe|müsse|solle|könne|könnten|mache|wolle)\b/gi;
   const LOSE = /\s(und|oder|aber|weil|dass?|wenn|ist|sind|hat|der|die|den|dem|ein|eine|einen|zu|mit|von|auf|in|im|für|nicht|sich|als|wie|durch|sein|ihr|er|sie|es)\s*,?\s*$/i;
-  const abgebrochen = t => t.length > 40 && !/[.!?…“")\]]\s*$/.test(t) && !/\n\s*[-•*].*$/.test(t) && (LOSE.test(t) || worte(t).length / ((t.match(/[.!?](\s|$)/g) || []).length || 1) < 25 && /[.!?]\s/.test(t));
+  const abgebrochen = t => t.length > 40 && !/[.!?…“")\]]\s*$/.test(t) && !/\n\s*[-•*].*$/.test(t) && LOSE.test(t);
 
   function abstand(text, S, W, kopie) {
     const z = zeilen(text), rede = (text.match(REDE) || []).length;
@@ -103,7 +103,7 @@ const OHNECLAUDE = (() => {
       const falsch = (m.f || []).filter(b => finde(b, S)).map(b => lies(b).name);
       if (falsch.length) wert = 0;
       for (const b of m.fh || []) if (finde(b, S)) { falsch.push(lies(b).name); wert = Math.min(wert, .5); }
-      if (lage === "abgeschrieben" && wert === 1) wert = .5;
+      if (lage === "abgeschrieben") wert = 0; // so bewertet es auch Claude
       return {k, m, wert, da, fehlt: [...new Set(fehlt.filter(Boolean))], falsch, stelle};
     }).filter(Boolean);
     if (!X.some(x => x.wert && x.m.art !== "abstand")) X.forEach(x => { x.wert = 0; });
