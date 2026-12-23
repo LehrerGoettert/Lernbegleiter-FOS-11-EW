@@ -59,11 +59,12 @@ label.feld{display:block;font-weight:600;margin:16px 0 5px}
 .krit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;padding:12px 0;border-top:1px solid #e5eaee;align-items:center}
 .krit p{margin:0}.krit .reihe{margin:0;gap:6px}
 .krit button{min-height:42px;padding:5px 12px;font-size:16px;font-weight:400}
-.krit button[aria-pressed=true]{background:var(--tinte);color:#fff}
+.krit button[aria-pressed=true],[data-spr][aria-pressed=true]{background:var(--tinte);color:#fff}
 @media(max-width:700px){.krit{grid-template-columns:1fr}}
 .rm{border-left:3px solid var(--blau);padding:2px 0 2px 12px;margin:10px 0;white-space:pre-wrap}
 .rm.f{border-color:var(--rot);color:var(--rot)}
 .bilder{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bilder img{max-height:180px;max-width:100%;border:1px solid var(--rand)}
+.spr{list-style:none;padding:0}.spr li{border-top:1px solid #e5eaee;padding:10px 0;margin:0}.spr q{font-weight:600}
 .punkte{font-size:clamp(34px,6vw,48px);font-weight:700;color:var(--tinte);line-height:1.1;margin:0 0 6px}
 .alter{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;max-width:68ch}.alter input{width:22px;height:22px;flex:none;margin-top:3px}
 #druck{display:none}
@@ -79,6 +80,7 @@ label.feld{display:block;font-weight:600;margin:16px 0 5px}
 <script src="k2.js"></script>
 <script src="k3.js"></script>
 <script src="k4.js"></script>
+<script src="sprache.js"></script>
 <script src="rueckmeldung.js"></script>
 <script>
 "use strict";
@@ -104,7 +106,7 @@ try { laden(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
 const sichern = () => { try { localStorage.setItem(KEY, JSON.stringify(Z)); } catch (e) { speicherOk = false; } };
 const stand = id => {
   const s = Z[id] || (Z[id] = {});
-  return Object.assign(s, {phase: s.phase || 0, ziel: s.ziel || "", txt: s.txt || ["", "", ""], est: s.est || ["", "", ""], ew: s.ew || {}, rest: s.rest ?? GESAMT, ende: s.ende || 0});
+  return Object.assign(s, {phase: s.phase || 0, ziel: s.ziel || "", txt: s.txt || ["", "", ""], est: s.est || ["", "", ""], ew: s.ew || {}, rest: s.rest ?? GESAMT, ende: s.ende || 0, spr: s.spr || {d: []}});
 };
 const fotos = {}; // nur im Arbeitsspeicher
 
@@ -147,7 +149,7 @@ function klausur(K) {
    <nav class="phasen" aria-label="Schritte">${["1 Vorbereiten", "2 Schreiben", "3 Auswerten"].map((t, i) => `<button type="button" data-phase="${i}"${s.phase === i ? ' aria-current="step"' : ""}>${t}</button>`).join("")}</nav>
    <main>${[vorbereiten, schreiben, auswerten][s.phase](K, s)}</main>`;
   if (s.phase === 1) uhr(K);
-  if (s.phase === 2) { [0, 1, 2].forEach(i => { zeigeFotos(K, i); }); ergebnis(K); }
+  if (s.phase === 2) { [0, 1, 2].forEach(i => { zeigeFotos(K, i); }); schriftZeigen(s); ergebnis(K); }
 }
 function vorbereiten(K, s) {
   return `<section class="bogen"><h2>Bevor du anfängst</h2>
@@ -201,10 +203,42 @@ function auswerten(K, s) {
     <h3 style="margin-top:18px">Was kommt in deinem Text vor?</h3>${i === 1 ? `<p class="leise">Hast du ein anderes passendes Thema gewählt, dann zähle die Punkte dafür entsprechend: Theorie erklärt, belegt und begründet.</p>` : ""}
     ${K.k[i].map((c, j) => `<div class="krit" role="group" aria-label="${esc(c[0])}"><p>${esc(c[0])} <span class="leise">(${c[1]} P.)</span><br><span class="leise" id="q${i}-${j}">${esc(stelle(s, i + "-" + j))}</span></p><div class="reihe" id="k${i}-${j}">${kritKnoepfe(s, i, j)}</div></div>`).join("")}
     <p style="margin-top:14px"><b id="s${i}"></b></p></section>`).join("")}
+   <section class="bogen" id="spr"><h2>Sprache und Darstellung</h2>
+    <p>${SPRACHE.PASSUS}</p>
+    ${KI ? `<p>Claude prüft Rechtschreibung, Grammatik, Zeichensetzung und Darstellung in allen drei Aufgaben zusammen.</p><div class="reihe"><button type="button" class="haupt" data-ki="sprache">Sprache von Claude prüfen lassen</button></div><div id="kis" aria-live="polite"></div>` : ""}
+    ${sprachHinweise(s)}
+    <h3 style="margin-top:18px">Sprachrichtigkeit</h3>
+    <p>${KI ? "Claude setzt hier einen Vorschlag. Du kannst auch selbst prüfen: " : ""}Nimm einen Absatz mit ungefähr 100 Wörtern. Lies ihn Satz für Satz von hinten nach vorn und zähle alle Fehler. ${KI ? "" : "Noch besser zählt jemand aus deiner Klasse. Auch die Rechtschreibprüfung in Word hilft."}</p>
+    <div class="reihe" id="sr" role="group" aria-label="Sprachrichtigkeit">${rechtKnoepfe(s)}</div>
+    <h3 style="margin-top:18px">Darstellung</h3>
+    ${SPRACHE.DARST.map((d, j) => `<div class="krit" role="group" aria-label="${esc(d)}"><p>${esc(d)}</p><div class="reihe" id="sd${j}">${darstKnoepfe(s, j)}</div></div>`).join("")}
+    <h3 style="margin-top:22px">Handschrift</h3>
+    <p>Gib eine handgeschriebene Seite jemandem, der deinen Text nicht kennt. Kann die Person sie laut vorlesen? Hast du nur getippt, überspring diese Frage. Schreib dann vor der Prüfung trotzdem eine Klausur mit der Hand.</p>
+    <div class="reihe" id="sh" role="group" aria-label="Handschrift"></div><p id="shText" class="rm f" aria-live="polite" hidden></p></section>
    <section class="bogen" id="erg" aria-live="polite"></section>
    <section class="bogen"><h3>Neu anfangen</h3><p class="leise">Das löscht deine Texte und Punkte zu dieser Klausur auf diesem Gerät.</p><button type="button" data-loeschen>Diese Klausur zurücksetzen</button></section>`;
 }
 const kritKnoepfe = (s, i, j) => [[1, "ja"], [.5, "teilweise"], [0, "fehlt"]].map(([w, t]) => `<button type="button" data-krit="${i}-${j}" data-w="${w}" aria-pressed="${s.ew[i + "-" + j] === w}">${t}</button>`).join("");
+
+const knopf = (was, w, an, t) => `<button type="button" data-spr="${was}" data-w="${w}" aria-pressed="${an}">${esc(t)}</button>`;
+const rechtKnoepfe = s => SPRACHE.RECHT.map((r, w) => knopf("r", w, s.spr.r === w, r.text)).join("");
+const darstKnoepfe = (s, j) => ["ja", "teilweise", "nein"].map((t, w) => knopf(j, w, s.spr.d[j] === w, t)).join("");
+function schriftZeigen(s) {
+  const p = document.getElementById("shText"); if (!p) return;
+  const t = SPRACHE.SCHRIFT[s.spr.h]?.text || "";
+  document.getElementById("sh").innerHTML = SPRACHE.SCHRIFT.map((x, w) => knopf("h", w, s.spr.h === w, x.name)).join("");
+  p.textContent = t; p.hidden = !t;
+}
+function sprachHinweise(s) {
+  if (KI || !s.txt.some(t => t.trim())) return "";
+  const l = s.txt.flatMap((t, i) => SPRACHE.hinweise(t).map(h => ({...h, i})));
+  return `<h3 style="margin-top:18px">Das ist der Seite aufgefallen</h3><p class="leise">Die Seite erkennt nur einige typische Fehler. Die meisten musst du selbst finden.</p>${l.length ? `<ul class="spr">${l.map(h => `<li>Aufgabe ${h.i + 1}: ${h.stelle ? `<q>${esc(h.stelle)}</q><br>` : ""}${esc(h.text)}</li>`).join("")}</ul>` : `<p>Keiner dieser typischen Fehler kommt in deinem Text vor.</p>`}`;
+}
+/* Wirkung auf die Note, erst wenn der Selbstcheck vollständig ist */
+function sprachWirkung(s, punkte) {
+  const w = SPRACHE.wirkung(s.spr.r, s.spr.d, punkte, NOTEN);
+  return `<h3 style="margin-top:22px">Sprache und Darstellung</h3>` + (w ? `<p>Sprachrichtigkeit: <b>${w.stufeR}</b>. Darstellung: <b>${w.stufeD}</b>.</p><p>${esc(w.text)}</p><p class="leise">${SPRACHE.QUELLE}</p>` : `<p>Fülle oben den Abschnitt „Sprache und Darstellung“ aus. Dann siehst du, wie sich beides wahrscheinlich auf deine Note ausgewirkt hätte.</p>`);
+}
 
 const stelle = (s, id) => s.stelle?.[id] ? `Claude sieht es hier: „${s.stelle[id].replace(/^[„"“”]+|[„"“”]+$/g, "")}“` : "";
 let kopierText = "";
@@ -212,20 +246,22 @@ function ergebnis(K) {
   const s = stand(K.id), box = document.getElementById("erg"); if (!box) return;
   AUFG.forEach((a, i) => document.getElementById("s" + i).textContent = `Aufgabe ${i + 1}: ${zahl(summe(K, i))} von ${a.pts} Punkten`);
   const o = offen(K);
-  if (o) { box.innerHTML = `<h2>Dein Ergebnis</h2><p>Noch ${o} ${o === 1 ? "Kriterium" : "Kriterien"} offen. Danach siehst du hier deine Punkte und deine Liste zum Wiederholen.</p>`; return; }
+  if (o) { box.innerHTML = `<h2>Dein Ergebnis</h2><p>Noch ${o} ${o === 1 ? "Kriterium" : "Kriterien"} offen. Danach siehst du hier deine Punkte und deine Liste zum Wiederholen.</p>${sprachWirkung(s, null)}`; return; }
   const p = AUFG.map((_, i) => summe(K, i)), ges = p[0] + p[1] + p[2], note = NOTEN.find(x => Math.round(ges) >= x[0])[1], sch = s.est.reduce((a, x) => a + +x, 0), df = ges - sch;
   const fehlt = AUFG.map((a, i) => ({a, i, quote: p[i] / a.pts, l: K.k[i].map((c, j) => ({c, weg: c[1] * (1 - s.ew[i + "-" + j])})).filter(x => x.weg > 0).sort((x, y) => y.weg - x.weg)})).filter(x => x.l.length).sort((x, y) => x.quote - y.quote);
   const themen = {}; fehlt.forEach(f => f.l.forEach(x => themen[x.c[3]] = (themen[x.c[3]] || 0) + x.weg));
   const top = Object.entries(themen).sort((x, y) => y[1] - x[1]).map(x => LB[x[0]]);
   box.innerHTML = `<h2>Dein Ergebnis</h2><p class="punkte">${zahl(ges)} von 100 Punkten</p>
-   <p>Das wäre ungefähr „${note}“. Es ist deine eigene Einschätzung und keine Note. In der Prüfung zählen außerdem Sprache und Darstellung.</p>
-   <p>${Math.abs(df) <= 8 ? `Deine Schätzung (${sch}) lag nah am Ergebnis. Du kannst deine Leistung gut einschätzen.` : df > 0 ? `Du hattest nur ${sch} Punkte geschätzt. Du kannst mehr, als du dachtest.` : `Du hattest ${sch} Punkte geschätzt. Schau genau hin, welche Kriterien du übersehen hast.`}</p>
+   <p>Das wäre ungefähr „${note}“. Es ist deine eigene Einschätzung und keine Note.</p>
+   ${sprachWirkung(s, ges)}
+   <h3 style="margin-top:22px">Deine Schätzung</h3><p>${Math.abs(df) <= 8 ? `Deine Schätzung (${sch}) lag nah am Ergebnis. Du kannst deine Leistung gut einschätzen.` : df > 0 ? `Du hattest nur ${sch} Punkte geschätzt. Du kannst mehr, als du dachtest.` : `Du hattest ${sch} Punkte geschätzt. Schau genau hin, welche Kriterien du übersehen hast.`}</p>
    ${s.ziel ? `<p>Du wolltest besonders darauf achten: „${esc(s.ziel)}“. Hat das geklappt?</p>` : ""}
    ${fehlt.length ? `<h3 style="margin-top:22px">Das wiederholst du zuerst</h3><p>Die meisten Punkte fehlen beim Thema ${esc(top[0])}. ${KI ? "" : `Üben kannst du es Schritt für Schritt in der <a href="../">Klausur-Werkstatt</a>.`}</p>
    <ol>${fehlt.map(f => `<li style="margin-bottom:14px"><b>Aufgabe ${f.i + 1}: ${f.a.kurz}</b><ul>${f.l.map(x => `<li>${esc(x.c[0])} (${zahl(x.weg)} P. fehlen)<br><span class="leise">Nummer ${esc(x.c[2])}. Nachlesen: ${esc(x.c[4])}</span></li>`).join("")}</ul></li>`).join("")}</ol>
    <p>Nimm dir nur den ersten Punkt vor und überarbeite dazu einen Absatz deines Textes. Trag den nächsten in deinen Lernplan ein.</p>` : `<p>Du hast alle Kriterien erfüllt. Such dir als Nächstes eine Klausur mit anderen Themen aus.</p>`}
    <div class="reihe"><button type="button" data-kopieren>Ergebnis kopieren</button><span class="leise" id="kopiert" aria-live="polite"></span></div>`;
-  kopierText = `Probe-Abschlussklausur „${K.titel}“: ${zahl(ges)} von 100 Punkten (geschätzt: ${sch})\n` + fehlt.map(f => `Aufgabe ${f.i + 1}: ${f.a.kurz}\n` + f.l.map(x => `- ${x.c[0]} (Nummer ${x.c[2]}; ${x.c[4]})`).join("\n")).join("\n");
+  const sw = SPRACHE.wirkung(s.spr.r, s.spr.d, ges, NOTEN);
+  kopierText = `Probe-Abschlussklausur „${K.titel}“: ${zahl(ges)} von 100 Punkten (geschätzt: ${sch})\n` + (sw ? `Sprachrichtigkeit: ${sw.stufeR}. Darstellung: ${sw.stufeD}. ${sw.text}\n` : "") + fehlt.map(f => `Aufgabe ${f.i + 1}: ${f.a.kurz}\n` + f.l.map(x => `- ${x.c[0]} (Nummer ${x.c[2]}; ${x.c[4]})`).join("\n")).join("\n");
 }
 
 /* ---------- Claude (nur in der Claude-Version) ---------- */
@@ -263,6 +299,8 @@ async function frage(K, art, i, btn) {
       out.textContent = "";
       if (!v) return sag("Die Rückmeldung war nicht lesbar. Versuch es noch einmal.", 1);
       if (v.lage !== "normal") sag(LAGE[v.lage]);
+      if (v.schrift) sag("Zur Handschrift: " + v.schrift, 1);
+      if (v.unlesbar && !text) return; // nichts Lesbares, also auch keine Bewertung
       if (v.gut) sag("Das ist gelungen: " + v.gut);
       if (v.lage !== "notlage" && v.fehler) sag("Das fehlt noch oder stimmt nicht: " + v.fehler);
       if (v.lage !== "notlage" && v.schritt) sag("Dein nächster Schritt: " + v.schritt);
@@ -275,6 +313,40 @@ async function frage(K, art, i, btn) {
     if (hinw) sag(hinw);
   } catch (e) {
     out.textContent = ""; sag(e?.code === "rate_limited" ? "Claude ist gerade ausgelastet. Warte kurz und versuch es noch einmal." : "Das hat nicht geklappt. Versuch es noch einmal oder vergleiche selbst mit der Musterlösung.", 1);
+  } finally { btn.disabled = false; }
+}
+
+async function frageSprache(K, btn) {
+  const s = stand(K.id), out = document.getElementById("kis"), texte = AUFG.map((a, i) => ({name: `Aufgabe ${i + 1}: ${a.kurz}`, text: s.txt[i]})), bilder = [0, 1, 2].flatMap(i => fotos[K.id]?.[i] || []);
+  const sag = (t, f) => { const p = document.createElement("p"); p.className = "rm" + (f ? " f" : ""); p.textContent = t; out.append(p); };
+  const zuKurz = () => sag(`Für eine Rückmeldung zur Sprache brauchst du mindestens ${SPRACHE.MIN} Wörter in allen Aufgaben zusammen.`, 1);
+  out.textContent = "";
+  if (!bilder.length && SPRACHE.woerter(texte) < SPRACHE.MIN) return zuKurz();
+  btn.disabled = true; sag("Claude prüft deine Sprache. Das dauert einen Moment.");
+  try {
+    const sample = await holeClaude();
+    if (!sample) { out.textContent = ""; return sag("Claude ist hier gerade nicht erreichbar. Nutze den Selbstcheck unten.", 1); }
+    let imgs = [];
+    if (bilder.length) try { if ((await sample.limits()).images) imgs = await Promise.all(bilder.slice(0, MAXFOTO).map(klein)); } catch (e) {}
+    if (!imgs.length && SPRACHE.woerter(texte) < SPRACHE.MIN) { out.textContent = ""; return bilder.length ? sag("Die Fotos lassen sich hier nicht auswerten. Nutze den Selbstcheck unten.", 1) : zuKurz(); }
+    const v = SPRACHE.lese(await sample.json(SPRACHE.anfrage(texte, !!imgs.length), {modelTier: "default", ...(imgs.length ? {images: imgs} : {})}), texte, !!imgs.length);
+    out.textContent = "";
+    if (!v) return sag("Die Rückmeldung war nicht lesbar. Versuch es noch einmal.", 1);
+    if (v.notlage) sag(LAGE.notlage);
+    if (v.schrift) sag("Zur Handschrift: " + v.schrift, 1);
+    if (v.schriftStufe === 3 && SPRACHE.woerter(texte) < SPRACHE.MIN) { s.spr.h = 3; sichern(); schriftZeigen(s); return; }
+    if (v.gut) sag("Das ist gelungen: " + v.gut);
+    if (v.muster.length) {
+      const h = document.createElement("h3"), ul = document.createElement("ul"); h.textContent = "Darauf achtest du beim Überarbeiten"; ul.className = "spr";
+      v.muster.forEach(m => { const li = document.createElement("li"), b = document.createElement("b"); b.textContent = m.art; li.append(b, document.createElement("br"), `Du schreibst: „${m.stelle}“`, document.createElement("br"), `Richtig: „${m.besser}“`, document.createElement("br"), m.regel); ul.append(li); });
+      out.append(h, ul);
+    }
+    if (v.schritt) sag("Dein nächster Schritt: " + v.schritt);
+    s.spr = {r: v.recht, d: v.darst, h: v.schriftStufe ?? s.spr.h}; sichern();
+    document.getElementById("sr").innerHTML = rechtKnoepfe(s); v.darst.forEach((_, j) => document.getElementById("sd" + j).innerHTML = darstKnoepfe(s, j)); schriftZeigen(s); ergebnis(K);
+    sag((bilder.length > imgs.length ? (imgs.length ? `Claude hat nur die ersten ${MAXFOTO} Fotos gelesen. ` : "Die Fotos konnten nicht gelesen werden. Es zählt nur dein getippter Text. ") : "") + (imgs.length ? "Bei Handschrift kann Claude sich verlesen. " : "") + "Claude hat die Einschätzung unten vorläufig ausgefüllt. Prüfe sie. Ganz unten steht, wie sich das wahrscheinlich auf deine Note ausgewirkt hätte.");
+  } catch (e) {
+    out.textContent = ""; sag(e?.code === "rate_limited" ? "Claude ist gerade ausgelastet. Warte kurz und versuch es noch einmal." : "Das hat nicht geklappt. Versuch es noch einmal oder nutze den Selbstcheck unten.", 1);
   } finally { btn.disabled = false; }
 }
 
@@ -297,6 +369,9 @@ app.addEventListener("click", e => {
     s.est = w; sichern(); male(); scrollTo(0, 0);
   }
   else if (d.krit) { s.ew[d.krit] = +d.w; sichern(); const [i, j] = d.krit.split("-"), box = document.getElementById("k" + d.krit); box.innerHTML = kritKnoepfe(s, i, j); box.querySelector(`[data-w="${d.w}"]`).focus(); ergebnis(K); }
+  else if (d.spr === "h") { s.spr.h = +d.w; sichern(); schriftZeigen(s); document.querySelector(`#sh [data-w="${d.w}"]`).focus(); }
+  else if (d.spr) { const w = +d.w, r = d.spr === "r", box = document.getElementById(r ? "sr" : "sd" + d.spr); if (r) s.spr.r = w; else s.spr.d[d.spr] = w; sichern(); box.innerHTML = r ? rechtKnoepfe(s) : darstKnoepfe(s, +d.spr); box.querySelector(`[data-w="${w}"]`).focus(); ergebnis(K); }
+  else if (d.ki === "sprache") frageSprache(K, b);
   else if (d.ki) frage(K, d.ki, +d.i, b);
   else if ("kopieren" in d) navigator.clipboard.writeText(kopierText).then(() => "Kopiert. Füg die Liste in OneNote ein.", () => "Kopieren ging nicht. Mach einen Screenshot.").then(t => document.getElementById("kopiert").textContent = t);
   else if ("loeschen" in d) { if (!d.ja) { d.ja = 1; b.textContent = "Texte und Punkte wirklich löschen?"; return; } delete Z[K.id]; delete fotos[K.id]; sichern(); male(); scrollTo(0, 0); }
