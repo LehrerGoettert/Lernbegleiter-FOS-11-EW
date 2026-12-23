@@ -11,6 +11,7 @@
      teil    ab so vielen verschiedenen Bausteinen „teilweise“, ja: ab so vielen „ja“
      muss    Bausteine, ohne die das Kriterium „nein“ ist; fuerja: Bausteine, ohne die es höchstens „teilweise“ ist
      f       falsche Aussagen im selben Satz: "brandt & demokratisch # Frau Brandt handelt nicht demokratisch." → „nein“
+     fh      falsche Aussagen wie f, aber das Kriterium bleibt höchstens „teilweise“
      art     "abstand" = eigene Worte, Zeilenangaben, Aussagen gekennzeichnet, keine Wertung (ohne Bausteine)
      name    kurzer Name des Kriteriums, schritt: Satz für den nächsten Schritt */
 const OHNECLAUDE = (() => {
@@ -79,8 +80,8 @@ const OHNECLAUDE = (() => {
     const wertung = WERTUNG[0].split("|").filter(w => drin(worte(ohneZitat(text)), w.split(" ").map(x => ({w: falt(x)})))).length;
     let p = 0; if (kopie < .25) p++; if (z) p += z >= 2 ? 1 : .5; if (rede >= 2) p++; else if (rede) p += .5; if (!wertung) p++; else p -= .5 * (wertung - 1); if (W.length >= 150) p += .5;
     const fehlt = [];
-    if (kopie >= .25) fehlt.push("eigene Worte"); if (wertung) fehlt.push("keine Wertung"); if (!z) fehlt.push("Zeilenangaben"); if (rede < 2) fehlt.push("Aussagen als Aussagen kennzeichnen (sie sagt, dass …)");
-    return {wert: kopie >= .5 ? 0 : p >= 3.5 ? 1 : p >= 1.5 ? .5 : 0, fehlt, da: [], stelle: ""};
+    if (kopie >= .25) fehlt.push("eigene Worte"); if (wertung) fehlt.push("keine Wertung"); if (z < 4) fehlt.push(z ? "mehr Zeilenangaben" : "Zeilenangaben"); if (rede < 2) fehlt.push("Aussagen als Aussagen kennzeichnen (sie sagt, dass …)");
+    return {wert: kopie >= .5 ? 0 : p >= 3.5 && z >= 4 && W.length >= 150 ? 1 : p >= 1.5 ? .5 : 0, fehlt, da: [], stelle: ""};
   }
 
   function bewerte({text, kriterien, muster, material = "", loesung = "", theorie = ""}) {
@@ -101,9 +102,11 @@ const OHNECLAUDE = (() => {
       if (wert === 1 && offen.length) { wert = .5; fehlt.length = 0; offen.forEach(b => fehlt.push(lies(b).name)); }
       const falsch = (m.f || []).filter(b => finde(b, S)).map(b => lies(b).name);
       if (falsch.length) wert = 0;
+      for (const b of m.fh || []) if (finde(b, S)) { falsch.push(lies(b).name); wert = Math.min(wert, .5); }
       if (lage === "abgeschrieben" && wert === 1) wert = .5;
       return {k, m, wert, da, fehlt: [...new Set(fehlt.filter(Boolean))], falsch, stelle};
     }).filter(Boolean);
+    if (!X.some(x => x.wert && x.m.art !== "abstand")) X.forEach(x => { x.wert = 0; });
     X.forEach(x => voll[x.k.id] = x.wert === 1 ? "ja" : x.wert ? "teilweise" : "nein");
     const name = x => x.m.name || x.k.t.split(/[:(]/)[0].trim();
     const kurz = s => { const w = s.replace(/^[-•*\s]+/, "").split(/\s+/); return w.length > 18 ? w.slice(0, 18).join(" ") + " …" : w.join(" "); };
@@ -121,6 +124,7 @@ const OHNECLAUDE = (() => {
     if (lage === "leer") schritt = "Schreib zuerst zwei einfache Sätze: Um wen geht es, und was passiert?";
     else if (lage === "musterloesung") schritt = "Leg die Musterlösung weg und schreib die Aufgabe noch einmal in eigenen Worten.";
     else if (offen.length) { const x = offen.find(o => (o.falsch || []).length) || offen[0]; schritt = x.m.schritt || `Schreib zwei bis drei Sätze zu diesem Punkt: ${name(x)}.`; }
+    else schritt = "Lies deinen Text noch einmal in Ruhe durch und achte auf Rechtschreibung und Zeilenangaben.";
     if (notlage) return {lage, notlage, kriterien: voll, gut: "", fehler: [], schritt: "Die Aufgabe kann warten."};
     return {lage, notlage, kriterien: voll, gut, fehler: fehler.slice(0, 3), schritt};
   }
