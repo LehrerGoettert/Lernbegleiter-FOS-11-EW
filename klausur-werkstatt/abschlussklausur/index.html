@@ -339,7 +339,7 @@ async function frageSprache(K, btn) {
     if (v.gut) sag("Das ist gelungen: " + v.gut);
     if (v.muster.length) {
       const h = document.createElement("h3"), ul = document.createElement("ul"); h.textContent = "Darauf achtest du beim Überarbeiten"; ul.className = "spr";
-      v.muster.forEach(m => { const li = document.createElement("li"), b = document.createElement("b"); b.textContent = m.art; li.append(b, document.createElement("br"), `Du schreibst: „${m.stelle}“`, document.createElement("br"), `Richtig: „${m.besser}“`, document.createElement("br"), m.regel); ul.append(li); });
+      v.muster.forEach(m => { const li = document.createElement("li"), b = document.createElement("b"); b.textContent = m.art; li.append(b, document.createElement("br"), `Du schreibst: „${m.stelle}“`, document.createElement("br"), `${m.typ === "fehler" ? "Richtig" : "Besser"}: „${m.besser}“`, document.createElement("br"), m.regel); ul.append(li); });
       out.append(h, ul);
     }
     if (v.schritt) sag("Dein nächster Schritt: " + v.schritt);
