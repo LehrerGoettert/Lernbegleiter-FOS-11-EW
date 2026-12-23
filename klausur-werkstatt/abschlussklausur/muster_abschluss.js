@@ -1,7 +1,8 @@
 /* Suchmuster für die Einschätzung ohne Claude (ohneclaude.js): MUSTER[Klausur][Aufgabe][Kriterium].
    b = Bausteine, jeder zählt höchstens einmal. teil/ja = so viele Treffer braucht „teilweise“ und „ja“. f = falsche Aussagen, dann „nein“.
-   „|“ heißt oder, „&“ im selben Satz, „+“ in zwei benachbarten Sätzen. Es zählen Wortanfänge, Schreibfehler gleicht der Code aus.
-   #zeilen:n, #absaetze:n, #woerter:n, #ohne:wort|wort prüfen Form und Umfang. */
+   „|“ heißt oder und bindet stärker als „&“ (im selben Satz), „+“ in zwei benachbarten Sätzen. Es zählen Wortanfänge, Schreibfehler gleicht der Code aus.
+   #zeilen:n, #absaetze:n, #woerter:n, #ohne:wort|wort prüfen Form und Umfang.
+   SCHWELLEN stellt teil/ja einzelner Kriterien nach, angepasst an 48 Antworten, die Claude bewertet hat. */
 "use strict";
 const MUSTER = (() => {
   const EINLEITUNG = titel => ({b: [titel, "klausur-werkstatt|quelle|autor|2026", "handelt von|geht es um|stellt|beschreibt|thema", "2026"], teil: 2, ja: 4});
@@ -9,7 +10,8 @@ const MUSTER = (() => {
   const WANN = "morgen|tag|woche|treffen|täglich|jeden|nächst|sofort|dienstag|donnerstag|freitag|nachmittag|minuten|stunde|zuerst|beginn";
   const URTEIL = {b: ["am wichtigsten|das wichtigste|wichtigste|wichtigster|dringendst|vorrang|insgesamt|abschließend|zum schluss", "am wichtigsten & weil|das wichtigste & weil|wichtigste & weil|dringendst & weil|vorrang & weil|wichtigste + solange|wichtigsten + solange|wichtigste + ohne|wichtigsten + erst|wichtigste + erst"], teil: 1, ja: 2};
   const GRENZEN = {b: ["könnte sein|kann sein|möglich|möglicherweise|wahrscheinlich|vielleicht & nicht|problem könnte|schwierig|hindernis|nachteil|widerstand", "ablehn|ablehnt|weiger|ausweich|nicht will|nicht möchte|angegriffen|kritik|schäm|scham|abwehr|angst & nicht|gegen die", "dann soll|dann sollte|dann muss|deshalb soll|deswegen soll|nicht drängen|nicht bedrängen|zeit lassen|deshalb würde|deshalb beginnt", "als praktikant|als praktikum|nur praktik|meine rolle|führt frau|führt herr|nicht versprechen|nicht alles für mich|ehrlich sagen|keine vorschriften|vorgesetzt|fachkraft|leitung führt|gespräch führt"], teil: 1, ja: 4};
-  return {
+  const SCHWELLEN = {"k1-0-0": [2, 3], "k1-0-3": [2, 3], "k1-0-4": [2, 5], "k1-1-0": [1, 5], "k1-1-1": [1, 2], "k1-1-5": [1, 5], "k1-2-2": [3, 5], "k2-0-7": [4, 6], "k2-2-1": [1, 3], "k2-2-2": [1, 6], "k2-2-4": [2, 4], "k3-0-7": [1, 6], "k3-1-6": [1, 4], "k3-2-0": [2, 5], "k4-0-1": [4, 5], "k4-0-3": [2, 7], "k4-0-5": [2, 5], "k4-1-6": [2, 3]};
+  const M = {
   k1: [[
     EINLEITUNG("kein einziges tränchen"),
     {b: ["praktik", "libellengruppe|kita|mühlenteich", "reimann", "tekin", "bruder", "ärztin|mutter & beruf|mutter & bestens", "bevor|vor dem ersten|vorher|bereits|schon vor"], teil: 3, ja: 6},
@@ -109,4 +111,6 @@ const MUSTER = (() => {
     GRENZEN, URTEIL
   ]]
   };
+  for (const [s, [teil, ja]] of Object.entries(SCHWELLEN)) { const [k, i, j] = s.split("-"); M[k][i][j] = {...M[k][i][j], teil, ja}; }
+  return M;
 })();
