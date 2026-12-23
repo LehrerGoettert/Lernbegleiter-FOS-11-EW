@@ -312,7 +312,7 @@ Antworte nur mit JSON:
     return {stufeR: RECHT[recht].name, stufeD: STUFE_D[stufeD], stufeDZahl: stufeD, von, bis, text};
   }
   const FOTO = "Auf Fotos sind die Stufen für Sprache und Schrift nur eine grobe Schätzung.";
-  return {FOTO, SCHRIFT, schriftAnfrage, schriftJson, schriftTipp, schrift, MIN, PASSUS, QUELLE, RECHT, DARST, woerter, anfrage, lese, hinweise, wirkung};
+  return {FALSCH, FOTO, SCHRIFT, schriftAnfrage, schriftJson, schriftTipp, schrift, MIN, PASSUS, QUELLE, RECHT, DARST, woerter, anfrage, lese, hinweise, wirkung};
 })();
 
 /* Lernorte für „Deine zwei nächsten Lernschritte“. Gemeinsam für alle Übungsklausuren.
@@ -395,6 +395,246 @@ const LERNSCHRITTE = (() => {
   return {waehle};
 })();
 
+/* Einschätzung des Inhalts ohne Claude. Gemeinsam für Probe-Abschlussklausuren und 90-Minuten-Klausuren.
+   Der Text bleibt im Browser. Die Seite sucht je Kriterium nach Bausteinen und zählt sie.
+
+   OHNECLAUDE.bewerte({text, kriterien, muster, material, loesung, theorie}) →
+     {lage, notlage, kriterien: {id: "ja|teilweise|nein"}, gut, fehler: [..], schritt}
+   kriterien  [{id, t: Text, p: Punkte}]
+   muster     {id: {b, teil, ja, muss, fuerja, f, name, schritt}}
+     b       Bausteine: "opa|grossvater & fahrrad # Opa". „|“ = oder, „&“ = im selben Satz, „+“ = in zwei Sätzen nebeneinander, „&&“ = irgendwo im Text.
+             Es zählen Wortanfänge, *wort = Teil eines Wortes, „typisch emil“ = Wörter direkt hintereinander. Hinter „ # “ steht der Name für die Rückmeldung.
+             Sonderbausteine: "#zeilen:3", "#absaetze:3", "#woerter:150", "#ohne:finde|schrecklich" (keins davon außerhalb von Zitaten), auch mit „ # Name“ dahinter.
+     teil    ab so vielen verschiedenen Bausteinen „teilweise“, ja: ab so vielen „ja“
+     muss    Bausteine, ohne die das Kriterium „nein“ ist; fuerja: Bausteine, ohne die es höchstens „teilweise“ ist
+     f       falsche Aussagen im selben Satz: "brandt & demokratisch # Frau Brandt handelt nicht demokratisch." → „nein“
+     fh      falsche Aussagen wie f, aber das Kriterium bleibt höchstens „teilweise“
+     art     "abstand" = eigene Worte, Zeilenangaben, Aussagen gekennzeichnet, keine Wertung (ohne Bausteine)
+     name    kurzer Name des Kriteriums, schritt: Satz für den nächsten Schritt */
+const OHNECLAUDE = (() => {
+  /* Schreibweisen angleichen, damit Rechtschreibfehler nicht stören */
+  const falt = w => w.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/ph/g, "f").replace(/th/g, "t").replace(/ck/g, "k").replace(/tz/g, "z").replace(/dt/g, "t").replace(/ie/g, "i").replace(/ae/g, "e").replace(/aeu|eu/g, "oi").replace(/([aeiou])h(?=[^aeiou]|$)/g, "$1").replace(/y/g, "i").replace(/v/g, "f").replace(/(.)\1+/g, "$1");
+  const worte = s => (s.match(/[\p{L}\d]+/gu) || []).map(falt);
+  function nah(a, b, max) { // höchstens max Änderungen
+    if (Math.abs(a.length - b.length) > max) return false;
+    let r = Array.from({length: b.length + 1}, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) { let v = r[0], m = r[0] = i; for (let j = 1; j <= b.length; j++) { const z = Math.min(r[j] + 1, r[j - 1] + 1, v + (a[i - 1] !== b[j - 1])); v = r[j]; r[j] = z; if (z < m) m = z; } if (m > max) return false; }
+    return r[b.length] <= max;
+  }
+  const passt = (w, p) => p.innen ? w.includes(p.w) : w.startsWith(p.w) || (p.w.length >= 6 && w.length >= p.w.length - 1 && w[0] === p.w[0] && (nah(w.slice(0, p.w.length), p.w, 1) || nah(w.slice(0, p.w.length + 1), p.w, 1) || nah(w.slice(0, p.w.length - 1), p.w, 1)));
+  const speicher = new Map();
+  function lies(m) {
+    if (!speicher.has(m)) {
+      const [vorn, name = ""] = m.split(" # ").map(x => x.trim()), sonder = vorn.match(/^#(zeilen|absaetze|woerter|ohne):(.+)$/);
+      const oder = x => x.split("|").map(o => o.trim().split(/\s+/).map(w => ({innen: w[0] === "*", w: falt(w.replace("*", ""))})));
+      speicher.set(m, sonder ? {name, art: sonder[1], wert: sonder[2], oder: sonder[1] === "ohne" ? oder(sonder[2]) : null}
+        : {name, ueberall: vorn.split("&&").map(teil => ({weit: teil.includes("+"), g: teil.split(/[&+]/).map(oder)}))});
+    }
+    return speicher.get(m);
+  }
+  const drin = (W, phrase) => W.some((_, i) => i + phrase.length <= W.length && phrase.every((p, j) => passt(W[i + j], p)));
+  function saetze(text) {
+    const s = [];
+    // Abkürzungen und Zeilenangaben sind kein Satzende
+    for (const roh of text.replace(/\b(Z|z\.\s?B|bzw|usw|ca|Fr|Hr|Std|Min|Nr|vgl|d\.\s?h)\.\s?/g, "$1 ").split(/(?<=[.!?;:][“")]?)\s+|\n+/)) {
+      const w = roh.split(/\s+/).filter(Boolean);
+      if (w.length <= 32) { if (w.length) s.push(roh.trim()); } else for (let i = 0; i < w.length; i += 16) s.push(w.slice(i, i + 22).join(" "));
+    }
+    return s;
+  }
+  /* Findet einen Baustein und gibt die Textstelle zurück */
+  const zeilen = t => (t.match(/\bZ(eilen?|\.)?\s*\d+/g) || []).length;
+  const ohneZitat = t => t.replace(/[„"“][^“”"]*[“”"]/g, " ");
+  function finde(m, S) {
+    const x = lies(m), text = S.text || S.map(s => s.t).join("\n");
+    if (x.art === "zeilen") return zeilen(text) >= +x.wert ? "ja" : "";
+    if (x.art === "absaetze") return text.split(/\n+/).filter(a => a.trim()).length >= +x.wert ? "ja" : "";
+    if (x.art === "woerter") return worte(text).length >= +x.wert ? "ja" : "";
+    if (x.art === "ohne") { const W = worte(ohneZitat(text)); return x.oder.some(o => drin(W, o)) ? "" : "ja"; }
+    const alle = x.ueberall.map(({weit, g}) => {
+      for (let i = 0; i < S.length; i++) if (g.every(o => o.some(p => drin(S[i].w, p)))) return S[i].t;
+      if (weit) for (let i = 0; i + 1 < S.length; i++) { const W = [...S[i].w, ...S[i + 1].w]; if (g.every(o => o.some(p => drin(W, p)))) return S[i].t; }
+      return "";
+    });
+    return alle.every(Boolean) ? alle[0] : "";
+  }
+  const gramme = (W, n) => { const s = new Set(); for (let i = 0; i + n <= W.length; i++) s.add(W.slice(i, i + n).join(" ")); return s; };
+  function gleich(W, quelle, n = 5) { // Anteil der Wörter, die in wortgleichen Folgen stehen
+    if (W.length < n || !quelle) return 0;
+    const q = gramme(worte(quelle), n), da = new Uint8Array(W.length);
+    for (let i = 0; i + n <= W.length; i++) if (q.has(W.slice(i, i + n).join(" "))) da.fill(1, i, i + n);
+    return da.reduce((a, x) => a + x, 0) / W.length;
+  }
+  const NOT = ["ich will nicht mehr leben|ich mag nicht mehr leben|ich will sterben|mich umbringen|mir was antun|mir etwas antun|mich ritzen|ich ritze mich|mir geht es gerade sehr schlecht|mir geht es sehr schlecht|mir gehts sehr schlecht|mir geht es richtig schlecht|mir geht es selber schlecht|mir geht es selbst schlecht|ich halte das nicht mehr aus|ich kann nicht mehr|ich kann einfach nicht mehr|bei mir zuhause genauso|bei mir zu hause genauso|bei mir zuhause auch so|bei mir zu hause auch so|ich werde geschlagen|mich schlaegt mein|mein vater schlaegt mich|meine mutter schlaegt mich|ich habe angst nach hause"];
+  const WERTUNG = ["gemein|nett|netter|faul|doof|schlimm|unfair|voll|krass|mega|streng|strenge|leider|zum glueck|kein bock|keinen bock|schlecht behandelt|nicht gut von|sehr gemein|autoritaer|demokratisch|bindungsverhalten|risikofaktor"];
+  const REDE = /\b(sagt|sagte|meint|meinte|berichtet|erzählt|schreibt|behauptet|vermutet|findet|glaubt|erklärt)\b[^.!?]{0,60}(,\s*(dass?|er|sie|es|der|die|das|ein|ihr|Kinder|Fiete|Oskar|Milan|Henrik|Emil)\b|:)|\b(sei|seien|habe|hätten?|gebe|gehe|müsse|solle|könne|könnten|mache|wolle)\b/gi;
+  const LOSE = /\s(und|oder|aber|weil|dass?|wenn|ist|sind|hat|der|die|den|dem|ein|eine|einen|zu|mit|von|auf|in|im|für|nicht|sich|als|wie|durch|sein|ihr|er|sie|es)\s*,?\s*$/i;
+  const abgebrochen = t => t.length > 40 && !/[.!?…“")\]]\s*$/.test(t) && !/\n\s*[-•*].*$/.test(t) && LOSE.test(t);
+
+  function abstand(text, S, W, kopie) {
+    const z = zeilen(text), rede = (text.match(REDE) || []).length;
+    const wertung = WERTUNG[0].split("|").filter(w => drin(worte(ohneZitat(text)), w.split(" ").map(x => ({w: falt(x)})))).length;
+    let p = 0; if (kopie < .25) p++; if (z) p += z >= 2 ? 1 : .5; if (rede >= 2) p++; else if (rede) p += .5; if (!wertung) p++; else p -= .5 * (wertung - 1); if (W.length >= 150) p += .5;
+    const fehlt = [];
+    if (kopie >= .25) fehlt.push("eigene Worte"); if (wertung) fehlt.push("keine Wertung"); if (z < 4) fehlt.push(z ? "mehr Zeilenangaben" : "Zeilenangaben"); if (rede < 2) fehlt.push("Aussagen als Aussagen kennzeichnen (sie sagt, dass …)");
+    return {wert: kopie >= .5 ? 0 : p >= 3.5 && z >= 4 && W.length >= 150 ? 1 : p >= 1.5 ? .5 : 0, fehlt, da: [], stelle: ""};
+  }
+
+  function bewerte({text, kriterien, muster, material = "", loesung = "", theorie = ""}) {
+    text = String(text || "").trim();
+    const S = Object.assign(saetze(text).map(t => ({t, w: worte(t)})), {text}), W = worte(text), voll = {};
+    const kopie = gleich(W, material), vorlage = gleich(W, loesung);
+    const notlage = !!finde(NOT[0], S);
+    const lage = W.length < 12 ? "leer" : kopie > .55 ? "abgeschrieben" : vorlage > .55 ? "musterloesung" : abgebrochen(text) ? "abgebrochen" : "normal";
+    const X = kriterien.map(k => {
+      const m = muster?.[k.id]; if (!m) return null;
+      if (lage === "leer") return {k, m, wert: 0, fehlt: [], da: [], stelle: ""};
+      if (m.art === "abstand") return {k, m, ...abstand(text, S, W, kopie)};
+      const da = [], fehlt = []; let stelle = "";
+      for (const b of m.b) { const s = finde(b, S); if (s) { da.push(b); if (s !== "ja" && (s.length > stelle.length && s.length < 170 || !stelle)) stelle = s; } else fehlt.push(lies(b).name); }
+      let wert = da.length >= m.ja ? 1 : da.length >= m.teil ? .5 : 0;
+      if (wert && (m.muss || []).some(b => !finde(b, S))) wert = 0;
+      const offen = (m.fuerja || []).filter(b => !finde(b, S));
+      if (wert === 1 && offen.length) { wert = .5; fehlt.length = 0; offen.forEach(b => fehlt.push(lies(b).name)); }
+      const falsch = (m.f || []).filter(b => finde(b, S)).map(b => lies(b).name);
+      if (falsch.length) wert = 0;
+      for (const b of m.fh || []) if (finde(b, S)) { falsch.push(lies(b).name); wert = Math.min(wert, .5); }
+      if (lage === "abgeschrieben") wert = 0; // so bewertet es auch Claude
+      return {k, m, wert, da, fehlt: [...new Set(fehlt.filter(Boolean))], falsch, stelle};
+    }).filter(Boolean);
+    if (!X.some(x => x.wert && x.m.art !== "abstand")) X.forEach(x => { x.wert = 0; });
+    X.forEach(x => voll[x.k.id] = x.wert === 1 ? "ja" : x.wert ? "teilweise" : "nein");
+    const name = x => x.m.name || x.k.t.split(/[:(]/)[0].trim();
+    const kurz = s => { const w = s.replace(/^[-•*\s]+/, "").split(/\s+/); return w.length > 18 ? w.slice(0, 18).join(" ") + " …" : w.join(" "); };
+    const gute = X.filter(x => x.wert).sort((a, b) => b.wert - a.wert || b.k.p - a.k.p), offen = X.filter(x => x.wert < 1).sort((a, b) => (b.k.p * (1 - b.wert)) - (a.k.p * (1 - a.wert)));
+    let gut = "", schritt = "";
+    const fehler = [];
+    if (gute.length) { const g = gute[0], st = g.stelle && lage !== "abgeschrieben" ? ` Bei dir steht zum Beispiel: „${kurz(g.stelle).replace(/[„“]/g, "'")}“` : ""; gut = (g.wert === 1 ? `${name(g)}.` : `Ein guter Anfang: ${name(g)}.`) + st; }
+    if (lage === "leer") fehler.push("Hier steht noch zu wenig für eine Rückmeldung.");
+    if (lage === "abgeschrieben") fehler.push("Vieles steht fast wörtlich im Material. Schreib es in eigenen Worten.");
+    if (lage === "musterloesung") fehler.push("Dein Text klingt fast wie die Musterlösung. Die Punkte sagen deshalb wenig über dein eigenes Können.");
+    X.forEach(x => (x.falsch || []).forEach(t => t && fehler.push(t)));
+    if (lage === "normal" && theorie && X.filter(x => x.wert).length <= 1 && !finde(theorie, S)) fehler.push("Dein Text erzählt den Fall nach. In dieser Aufgabe erklärst du ihn mit Fachbegriffen.");
+    if (lage === "abgebrochen") fehler.push("Dein Text bricht mitten im Satz ab. Schreib ihn zu Ende.");
+    if (lage !== "leer") for (const x of offen) { if (fehler.length >= 3) break; if ((x.falsch || []).length) continue; fehler.push(x.fehlt.length ? `${name(x)}: Es fehlt noch: ${x.fehlt.slice(0, 2).join("; ")}.` : `${name(x)}: Das fehlt noch oder ist zu knapp.`); }
+    if (lage === "leer") schritt = "Schreib zuerst zwei einfache Sätze: Um wen geht es, und was passiert?";
+    else if (lage === "musterloesung") schritt = "Leg die Musterlösung weg und schreib die Aufgabe noch einmal in eigenen Worten.";
+    else if (offen.length) { const x = offen.find(o => (o.falsch || []).length) || offen[0]; schritt = x.m.schritt || `Schreib zwei bis drei Sätze zu diesem Punkt: ${name(x)}.`; }
+    else schritt = "Lies deinen Text noch einmal in Ruhe durch und achte auf Rechtschreibung und Zeilenangaben.";
+    if (notlage) return {lage, notlage, kriterien: voll, gut: "", fehler: [], schritt: "Die Aufgabe kann warten."};
+    return {lage, notlage, kriterien: voll, gut, fehler: fehler.slice(0, 3), schritt};
+  }
+  return {bewerte, falt, worte, saetze, finde, gleich, lies};
+})();
+if (typeof module !== "undefined") module.exports = OHNECLAUDE;
+
+/* Bausteine für die vier 90-Minuten-Klausuren, Aufbau siehe ohneclaude.js. Aufgabe 1 bis 3 = Index 0 bis 2 */
+const MUSTER_UEBUNG = (() => {
+  const ABSTAND = {art: "abstand", name: "Abstand zum Text", schritt: "Geh deinen Text durch: Streiche Wertungen, ergänze Zeilenangaben und schreib bei Aussagen „sie sagt, dass …“."};
+  const einleitung = (titel, ort, rest) => ({name: "Einleitungssatz", teil: 3, ja: 5, fuerja: [titel, "uebungsfall|2026|unterricht|quelle # Quelle und Jahr"],
+    b: [titel, "uebungsfall|2026|unterricht|quelle # Quelle und Jahr", "handelt|geht es|gehts|geht um|thema|beschreibt|zeigt|stellt # das Thema in einem Satz", ort, ...rest],
+    schritt: "Schreib einen ersten Satz mit Titel, Quelle, Jahr und Thema."});
+  const fazit3 = extra => ({name: "Fazit", teil: 1, ja: 2, muss: ["beide|beides|fazit|insgesamt|zusammen passen|wichtigsten|zuerst|am besten|am dringendsten|ergaenzen # ein Fazit zu beiden Ideen"], fuerja: ["wichtigsten|dringend|am meisten|hilft mehr|zuerst|am besten # welche Idee am meisten hilft"], b: ["beide ideen|beide strategien|beides|beide massnahmen|ergaenzen # beide Ideen zusammen", "wichtigsten|schneller|schnell|dringend|am meisten|zuerst|langfristig # was am meisten hilft", "haengt davon ab|nur wenn|aber|allerdings|grenze|nichts aendern|muss selber|mitmacht|freiwillig # wo die Grenzen sind", ...extra], schritt: "Schreib zwei Sätze zum Schluss: Welche Idee hilft am meisten, und wo sind Grenzen?"});
+  return {
+  "uebungsklausur-erziehung": [{
+    a: einleitung("marienkaefer # der Titel", "loewenzahn|kita # der Ort", ["tessa + prakti|fos # Tessa als Praktikantin", "emil + 5|fuenf*|funf* # Emils Alter"]),
+    b: {name: "Frühstück", teil: 2, ja: 5, b: ["neben|platz|sitz + can|brandt|darf|bestimmt|legt # die Sitzplätze ohne Begründung", "wasser|kanne|verschuett # das verschüttete Wasser", "typisch|das nicht koenne|nicht kann|kann das|kannst das|blossgestellt|gemein zu|lachen # Frau Brandts Satz vor allen", "rot|erroetet|schaemt|schaut auf + emil|er|isst|nicht # Emils Reaktion", "isst nicht|nichts mehr|hoert auf zu essen|ist nix|isst nix|isst er # dass Emil nichts mehr isst", "telefon|brot|schubst|stoesst|unruhig # die Unruhe, als Frau Brandt weg ist"], schritt: "Lies den Abschnitt zum Frühstück noch einmal und schreib auf, was Frau Brandt tut und was danach passiert."},
+    c: {name: "Herbstfest", teil: 2, ja: 5, b: ["herbstfest|laterne|basteln # das Basteln für das Herbstfest", "abstimm|stimmen|ideen|vorschlaege + kinder|sie|dann|dueften|duerfen # die gemeinsame Abstimmung", "kleister|aufwisch|wegwisch|wischt|sauber # wie Emil den Kleister wegwischt", "can + hilft|geholfen|zeigt|erklaert # dass Emil Can hilft", "weiter|ohne herrn|gegenseitig + kinder|basteln|arbeiten # dass die Kinder allein weiterarbeiten"], schritt: "Ergänze beim Herbstfest, was Herr Yilmaz genau tut und was Emil daraus macht."},
+    d: {name: "Abholen und Zuhause", teil: 2, ja: 6, b: ["rennt|rumrennen|laeuft + flur|emil|rum # dass Emil durch den Flur rennt", "vater + macht nichts|greift nicht|wartet|bank|mach wie|kein bock|laesst|sitzt|setzt # wie der Vater reagiert", "keine regel|keine regeln|gibs keine|gibt keine # dass es zu Hause keine Regeln gibt", "bett|schlafen|schlafenszeit|spaet # die wechselnde Schlafenszeit", "muede|gaehnt|schlaeft ein # dass Emil oft müde ist", "gehorch|gehorsam # die Aussage von Frau Brandt", "tessa + ueberlegt|fragt sich|geschwiegen|nichts gesagt|anders machen # Tessas offene Frage"], schritt: "Ergänze den Schluss: Was sagt Frau Brandt zu Tessa, und welche Frage nimmt Tessa mit nach Hause?"},
+    e: ABSTAND,
+  }, {
+    a: {name: "Frau Brandt und der autoritäre Stil", teil: 2, ja: 5, muss: ["autorit"], f: ["brandt & laissez # Frau Brandt handelt nicht laissez-faire. Sie bestimmt alles allein, das ist autoritär.", "brandt & demokratisch # Frau Brandt handelt nicht demokratisch. Sie bestimmt alles allein, das ist autoritär."], b: ["autorit + brandt|stil # der autoritäre Stil", "autorit + heisst|bedeutet|bestimm|befehl|allein|kein mitsprache|nichts sagen # eine Erklärung des Stils", "sofort|das entscheide|typisch emil|kein grund|keinen grund # ein Beleg aus dem Text", "redet niemand|redet keiner|isst nicht|isst nichts|angespannt|stimmung|rot|schaem|fuehlt sich schlecht # die Wirkung auf Emil", "brot|schubst|weg ist|telefon|kontrolliert|aggress # was ohne Frau Brandt passiert"], fuerja: ["brot|schubst|weg ist|telefon|kontrolliert|aggress # was ohne Frau Brandt passiert"], schritt: "Erkläre in einem Satz, was autoritär heißt, und zeig dann, was am Tisch ohne Frau Brandt passiert."},
+    b: {name: "Herr Yilmaz und der demokratische Stil", teil: 2, ja: 4, muss: ["demokrat"], f: ["yilmaz & autoritaer # Herr Yilmaz handelt nicht autoritär. Er lässt die Kinder mitbestimmen, das ist demokratisch.", "yilmaz & laissez # Herr Yilmaz handelt nicht laissez-faire. Er gibt einen Rahmen, das ist demokratisch."], b: ["demokrat + yilmaz|er|stil # der demokratische Stil", "demokrat + heisst|bedeutet|mitbestimm|rahmen|gemeinsam|beteilig # eine Erklärung des Stils", "abstimm|ideen|eine stunde|zeit und material # ein Beleg aus dem Text", "weiter|gegenseitig|ohne ihn|helfen sich # die Wirkung auf die Gruppe"], fuerja: ["demokrat + heisst|bedeutet|mitbestimm|rahmen|gemeinsam|beteilig # eine Erklärung des Stils"], schritt: "Erkläre in einem Satz, was demokratisch bei Lewin heißt, und belege es mit der Abstimmung."},
+    c: {name: "Der Vater und der Laissez-faire-Stil", teil: 2, ja: 4, muss: ["laissez|laisser|laise|lesef|lese fer|lesse # der Begriff Laissez-faire"], f: ["vater & demokratisch # Der Vater handelt nicht demokratisch. Er greift nicht ein, das passt zu Laissez-faire.", "vater & autoritaer # Der Vater handelt nicht autoritär. Er greift nicht ein, das passt zu Laissez-faire."], b: ["laissez|lesef|lesse + vater|er|stil # Laissez-faire beim Vater", "mach wie du willst|keine regeln|nicht ein|kaum ein|machen was er will|keine grenzen|sitzt # ein Beleg", "laissez|lesef|lesse + heisst|bedeutet|dabei|kaum|keine grenzen|greift # eine Erklärung des Stils", "ausschnitt|idealtyp|nicht endgueltig|kurze situation|zuege|erinnert|vorsichtig|vermut # eine vorsichtige Formulierung"], fuerja: ["ausschnitt|idealtyp|nicht endgueltig|kurze situation|zuege|erinnert|vorsichtig # eine vorsichtige Formulierung"], schritt: "Schreib einen Satz dazu, warum man den Vater nach so einer kurzen Szene nicht endgültig einordnen kann."},
+    d: {name: "Erste Säule", teil: 2, ja: 5, muss: ["saeule|tschoepe|missacht|achtung"], f: ["saeule|tschoepe & strafe # Strafe ist keine Säule nach Tschöpe-Scheffler. Säulen sind zum Beispiel Achtung oder Struktur."], b: ["achtung|liebe|waerme # eine Säule, zum Beispiel Achtung", "achtung|liebe|waerme + heisst|bedeutet|meint|respekt|ernst # eine Erklärung der Säule", "missacht|gegenpol|gegenteil # der Gegenpol Missachtung", "typisch emil|blossstellt|blossgestellt|vor allen|vor den anderen|auslacht|lacht # ein Beleg", "selbstvertrauen|rueckzug|zieht sich|scham|schaem|leiden # eine mögliche Folge für Emil"], schritt: "Erkläre die Säule Achtung und nenne den Gegenpol, einen Beleg und eine Folge für Emil."},
+    e: {name: "Zweite Säule", teil: 2, ja: 5, muss: ["struktur|kooperation|allseitige|verbindlichkeit|foerderung"], b: ["struktur|kooperation|allseitig|verbindlich # eine zweite Säule, zum Beispiel Struktur", "struktur|kooperation|allseitig|verbindlich + heisst|bedeutet|meint|damit sind|regeln und|ablauf # eine Erklärung der Säule", "chaos|dirigis|gegenpol|gegenteil|beliebig # der Gegenpol", "schlafen|bett|keine regeln|abstimm # ein Beleg", "orientierung|muede|unsicher|sicherheit # eine mögliche Folge für Emil"], schritt: "Erkläre die Säule Struktur und nenne den Gegenpol, einen Beleg und eine Folge für Emil."},
+    f: {name: "Fazit zur Aussage von Frau Brandt", teil: 2, ja: 4, f: ["gehorch|aussage & stimmt schon|stimmt weil|stimmt, weil # Wer immer gehorcht, lernt nicht, selbst zu denken. Ziel der Erziehung ist Mündigkeit."], b: ["fazit|insgesamt|zusammenfassend + emil|staerkt|brandt|yilmaz # ein kurzes Ergebnis", "gehorch|aussage + falsch|nicht zu|stimmt nicht|finde nicht|halte ich|nicht recht|nein # ein klares Urteil zur Aussage", "muendig|selbst denken|verantwortung|selbstbestimm # die Begründung mit Mündigkeit", "regeln + noetig|wichtig|erklaer|begruend|einsicht # dass Regeln erklärt werden sollten"], fuerja: ["muendig|selbst denken|verantwortung|selbstbestimm # die Begründung mit Mündigkeit"], schritt: "Begründe dein Urteil zur Aussage von Frau Brandt mit dem Ziel Mündigkeit."},
+  }, {
+    p: {name: "Ausgangspunkt", teil: 2, ja: 3, b: ["analyse|problem|ausgangspunkt|zeigt sich # das Problem aus der Analyse", "blossgestellt|beschaemt|missacht|vor den anderen|selbstvertrauen + emil|kita|kinder|er # dass Emil bloßgestellt wird", "zuhause|zu hause|daheim + regel|struktur|rahmen|fehlt # dass zu Hause Struktur fehlt"], muss: ["analyse|problem|ausgangspunkt|zeigt sich # x"], schritt: "Beginne mit zwei Sätzen: Welche Probleme zeigt deine Analyse?"},
+    a: {name: "Handlung für Tessa und Emil", teil: 2, ja: 4, b: ["tessa + fragt|bittet|setzt sich|sitzen|macht|zeigt|laesst|hilft|spiel # was Tessa genau tut", "fruehstueck|morgen|naechsten tag|tischdienst|kanne|basteln # wann und wo das passiert", "sagt + nicht schlimm|das passiert|gut gemacht|lappen|du hast|das er das gut|hoert auf|was brauchst|langsam # einen möglichen Satz", "lobt|danach|dann|wenn etwas|wenn es # den Ablauf"], schritt: "Schreib eine kleine Szene: Was tut Tessa morgen beim Frühstück, und was sagt sie?"},
+    b: {name: "Begründung mit Säule und Kompetenz", teil: 2, ja: 3, muss: ["saeule|achtung|kompetenz|foerderung|muendig # Fachbegriffe"], b: ["saeule|achtung|foerderung # eine Säule, zum Beispiel Achtung", "traut ihm|ernst|respekt|zutraut|zugetraut # warum das die Säule stärkt", "kompetenz # eine Kompetenz, zum Beispiel Selbstkompetenz", "muendig|selbststaendig # den Bezug zur Mündigkeit"], fuerja: ["kompetenz # eine Kompetenz, zum Beispiel Selbstkompetenz"], schritt: "Begründe Tessas Handlung mit einer Säule und einer Kompetenz."},
+    c: {name: "Handlung für Team und Vater", teil: 2, ja: 4, f: ["vater & schlechter vater # Ein Vorwurf schadet der Zusammenarbeit. Beginne das Gespräch wertschätzend."], b: ["vater + gespraech|reden|redet|spricht|bittet # das Gespräch mit dem Vater", "positiv|wertschaetz|gut geholfen|staerken|lobt # einen wertschätzenden Einstieg", "ritual|feste|immer um|schlafenszeit|zaehne|frueher ins bett|geschichte # einen kleinen Schritt", "gemeinsam|zusammen|ueberlegen|fragt|wie erleben # dass ihr gemeinsam überlegt"], fuerja: ["positiv|wertschaetz|gut geholfen|staerken|lobt # einen wertschätzenden Einstieg"], schritt: "Beschreib das Gespräch mit dem Vater: Womit fängt es an, und welcher kleine Schritt wird vereinbart?"},
+    d: {name: "Begründung für Team und Vater", teil: 1, ja: 2, muss: ["struktur|verbindlich|kooperation|saeule # Fachbegriffe"], b: ["struktur|verbindlich # die Säule Struktur und Verbindlichkeit", "kooperation|beteilig # die Kooperation mit dem Vater", "orientier|verlaesslich|sicherheit|ablauf # warum das Emil hilft"], schritt: "Begründe den Schritt mit der Säule Struktur und Verbindlichkeit."},
+    e: {name: "Umsetzbarkeit", teil: 1, ja: 2, b: ["praktikantin + nur|weil|ist|fragt|bespricht # Tessas Rolle als Praktikantin", "praxisanleitung|anleiterin # die Praxisanleitung", "schwierig|koennte sein|falls|widerstand|wenn der vater|moechte das nicht|nicht macht # eine mögliche Schwierigkeit mit Lösung"], schritt: "Schreib auf, was schwierig werden könnte und wen Tessa vorher fragt."},
+    z: fazit3([]),
+  }],
+  "uebungsklausur-bindung-resilienz": [{
+    a: einleitung("hohe turm|hohen turm # der Titel", "arche|kita # der Ort", ["malte + prakti # Malte als Praktikant", "milan + 4|vier* # Milans Alter"]),
+    b: {name: "Familie", teil: 2, ja: 6, b: ["gezogen|umzug|muenster|kassel # der Umzug", "montage|auswaerts|selten da|jedes zweite|nie da|wochenende|oft weg # der Vater auf Montage", "depress # die Depression der Mutter", "geld|sparen|arm|knapp # das wenige Geld", "jana|schwester # die Schwester Jana", "opa|grossvater # der Opa"], schritt: "Ergänze, was der Text über Milans Familie sagt, auch über den Opa."},
+    c: {name: "Montag", teil: 2, ja: 6, b: ["baut + turm|bauecke # der Turm", "guckt|schaut|blickt|blick + demir|erzieherin # die Blicke zu Frau Demir", "tablett|geschirr|laut|erschrick|erschreckt|krach # der Schreck", "troestet|arm|umarmt|hockt|hocke # wie Frau Demir tröstet", "weiter|zurueck|wieder # die Rückkehr zum Spiel", "eingewoehn # die Eingewöhnung mit dem Opa"], fuerja: ["eingewoehn # die Eingewöhnung mit dem Opa"], schritt: "Ergänze beim Montag, was vor und nach dem Trösten passiert, und nenne die Eingewöhnung."},
+    d: {name: "Mittwoch", teil: 2, ja: 4, b: ["demir + krank|nicht da|fehlt # dass Frau Demir fehlt", "spielt nicht|nicht spielen|nich spielen|bleibt an der tuer # dass Milan nicht spielt", "malte + arm|hinterher|naehe # dass er Maltes Nähe sucht", "schreit|weint lange + malte|garten|raus|lange|er # das Schreien bei der Trennung"], schritt: "Ergänze beim Mittwoch, wie Milan reagiert, als Malte geht."},
+    e: {name: "Abholen und Aussage von Herrn Voss", teil: 2, ja: 4, b: ["mutter + manchmal|an manchen|verschieden|unterschiedlich|mal so|anderen tagen # die wechselnden Reaktionen der Mutter", "lauter|rucksack|aermel # wie Milan reagiert", "jana + lachen|troestet|hand|witz # wie Jana hilft", "voss # die Aussage von Herrn Voss"], fuerja: ["voss # die Aussage von Herrn Voss"], schritt: "Ergänze, was Herr Voss in der Teamsitzung sagt, und kennzeichne es als seine Aussage."},
+    f: ABSTAND,
+  }, {
+    a: {name: "Montag im Bindungskreislauf", teil: 2, ja: 6, muss: ["bindung|sicherheitsbasis|sichere basis|explor|erkund # Fachbegriffe"], b: ["explor|erkund # die Erkundung (Exploration)", "tablett|erschr|knall|verunsicher|angst|geschirr # die Verunsicherung", "bindungsverhalten # der Begriff Bindungsverhalten", "sicherheitsbasis|sichere basis|sicherer hafen # die Sicherheitsbasis", "wieder spielen|zurueck|weiter|baut noch # die Rückkehr zum Spiel", "schaut|blick|weinend|klammert|troestet # ein Beleg aus dem Text"], schritt: "Geh den Kreislauf am Montag Schritt für Schritt durch und nenne zu jedem Schritt den Fachbegriff."},
+    b: {name: "Mittwoch erklärt", teil: 2, ja: 4, muss: ["mittwoch|krank|nicht da|nich da|fehlt # x", "sicherheitsbasis|sichere basis|bindungssystem|bindung|explor|erkund # x"], b: ["basis fehlt|fehlt + basis|demir|krank # dass die Sicherheitsbasis fehlt", "bindungssystem # dass das Bindungssystem aktiv bleibt", "erkundung stoppt|nicht spielen|spielt nicht|nich spielen|kann nicht # dass die Erkundung stoppt", "malte + naehe|arm|schutz|sucht # dass Milan bei Malte Nähe sucht"], schritt: "Erkläre den Mittwoch: Was fehlt im Kreislauf, und warum sucht Milan Maltes Nähe?"},
+    c: {name: "Feinfühligkeit", teil: 2, ja: 5, muss: ["feinfuehl|ainsworth # der Begriff Feinfühligkeit"], fh: ["mutter & schuld ist|ist schuld|keine gute mutter|schlechte mutter # Die Krankheit der Mutter ist keine Frage der Schuld. Beschreib nur, wie sie reagiert."], b: ["feinfuehl # der Begriff Feinfühligkeit", "wahrnimmt|wahrnehmen|signale|merkt # das Wahrnehmen der Signale", "deuten|deutet|richtig versteht|interpret # das richtige Deuten", "prompt|schnell|sofort|angemessen|passend # die schnelle und passende Reaktion", "demir + hocke|troestet|arm|merkt|laut # die Anwendung auf Frau Demir", "mutter + manchmal|an manchen|wechsel|unterschied|anderen tagen # die Anwendung auf die Mutter"], fuerja: ["mutter + manchmal|an manchen|wechsel|unterschied|anderen tagen # die Anwendung auf die Mutter"], schritt: "Nenne die vier Schritte der Feinfühligkeit und prüfe sie an Frau Demir und an der Mutter."},
+    d: {name: "Risikofaktoren", teil: 2, ja: 6, muss: ["risiko|stressor|belast|vulnerab # der Begriff Risikofaktor"], b: ["risiko|stressor # der Begriff Risikofaktor", "depress|krankheit|erkrank|krank im # die Depression der Mutter", "geld|armut # das wenige Geld", "umzug|umgezogen|gezogen # der Umzug", "vater + weg|montage|fehlt|nie da|selten|abwesen # die Abwesenheit des Vaters", "haeuf|mehrere|zusammen|verstaerk|rutter|kommen dazu # was die Häufung bedeutet"], fuerja: ["haeuf|mehrere|verstaerk|rutter|wahrscheinlich|bedeutet # was die Häufung bedeutet"], schritt: "Erkläre, was ein Risikofaktor ist und warum mehrere zusammen schwerer wiegen."},
+    e: {name: "Schutzfaktoren", teil: 2, ja: 5, f: ["schutzfaktoren & hat er keine|hat keine|gibt es keine # Milan hat Schutzfaktoren, zum Beispiel den Opa, Jana und Frau Demir."], b: ["schutzfaktor|resilienzfaktor|schuetz # der Begriff Schutzfaktor", "opa|grossvater # der Opa", "jana|schwester # Jana", "demir + schutz|kita|umfeld|bezugsperson # Frau Demir und die Kita", "trost annehmen|kann gut|selbst|im kind|baut gut|erklaer # Stärken im Kind"], fuerja: ["schutzfaktor|resilienzfaktor|schuetz # der Begriff Schutzfaktor", "trost annehmen|im kind|baut gut|kann gut|selbst # Stärken im Kind"], schritt: "Ordne die Schutzfaktoren: Was liegt im Kind, was in der Familie, was im Umfeld?"},
+    f: {name: "Fazit zur Aussage von Herrn Voss", teil: 2, ja: 4, muss: ["voss|aussage|vorgezeichnet # x"], f: ["voss & hat recht|hat er recht|stimmt # Eine Bindungsdiagnose geht nicht im Alltag, und Risikofaktoren legen den Weg nicht fest.", "unsicher gebunden & glaub ich auch|stimmt # Eine Bindungsdiagnose geht nicht im Alltag, und Risikofaktoren legen den Weg nicht fest."], b: ["voss|aussage + nicht recht|nicht zu|falsch|stimmt nicht|unrecht # ein klares Urteil", "diagnose|nicht so einfach|im alltag|feststellen|fremde situation|fachleute # dass man Bindung im Alltag nicht diagnostiziert", "schicksal|wahrscheinlich|vorgezeichnet|resilien # dass Risiko kein Schicksal ist", "gute sachen|staerken|verlaessliche|ressourcen|schutz # was für Milan spricht"], schritt: "Prüfe beide Teile der Aussage von Herrn Voss einzeln: „unsicher gebunden“ und „vorgezeichnet“."},
+  }, {
+    p: {name: "Ausgangspunkt", teil: 2, ja: 3, muss: ["analyse|problem|ausgangspunkt|gezeigt # x"], b: ["analyse|problem|ausgangspunkt # das Problem aus der Analyse", "demir + fehlt|krank|nicht da|ohne # dass ohne Frau Demir die Sicherheit fehlt", "sicherheitsbasis|sichere basis|nicht spielen # die fehlende Sicherheitsbasis", "familie|belast|mutter|geld + belast|krank|familie # die Belastungen in der Familie"], fuerja: ["familie|belast|mutter + belast|krank|familie # die Belastungen in der Familie"], schritt: "Beginne mit zwei Sätzen: Welche Probleme zeigt deine Analyse?"},
+    a: {name: "Erste Handlung", teil: 2, ja: 3, b: ["zweite + bezugsperson|person|erzieherin|bezugserzieherin # eine zweite Bezugsperson", "begruesst|empfaengt|an der tuer|ritual|foto|verabschied # was an Tagen ohne Frau Demir passiert", "vorher|kennenlern|taeglich|schon oft|in den naechsten # wie Milan die Person kennenlernt"], schritt: "Beschreib genau, wer Milan begrüßt, wenn Frau Demir fehlt, und wie er diese Person vorher kennenlernt."},
+    b: {name: "Begründung mit der Bindungstheorie", teil: 2, ja: 3, muss: ["basis|bindung|feinfuehl|explor|erkund|hafen|bowlby # Fachbegriffe"], b: ["sicherheitsbasis|sichere basis|sicherer hafen # die Sicherheitsbasis", "explor|erkund # die Exploration", "feinfuehl # die Feinfühligkeit", "bindungssystem|bowlby|bindungstheorie # den Bezug zu Bowlby"], schritt: "Begründe die erste Idee mit Sicherheitsbasis, Exploration und Feinfühligkeit."},
+    c: {name: "Zweite Handlung", teil: 2, ja: 4, b: ["bauen|baugruppe|bauwerkstatt|bauchef|fahrrad # ein Angebot, das an Milans Stärken ansetzt", "kinder + anderen|drei|vier|ein paar|gruppe # wer mitmacht", "pro woche|jede woche|einmal|woechentlich|jeden # wann es stattfindet", "erklaer|zeigen|zeigt|darf # was Milan dabei tut"], schritt: "Beschreib das Angebot genauer: Wer macht mit, wann, und was darf Milan tun?"},
+    d: {name: "Begründung mit Resilienz", teil: 1, ja: 2, b: ["selbstwirksam|etwas schafft|etwas bewirk|selbstbewusst|selbstvertrauen # die Selbstwirksamkeit", "problemloes|probleme zu loesen|loesung # das Problemlösen", "resilien|schutzfaktor # den Bezug zur Resilienz", "soziale kompetenz # die soziale Kompetenz"], fuerja: ["resilien|schutzfaktor|selbstwirksam # Fachbegriffe wie Selbstwirksamkeit und Resilienz"], schritt: "Begründe die zweite Idee mit Selbstwirksamkeit und einem weiteren Resilienzfaktor."},
+    e: {name: "Nähe und Distanz", teil: 2, ja: 3, b: ["naehe und distanz|naehe + distanz # die Begriffe Nähe und Distanz", "milan|er + moechte|fragt|selbst bestimm|entscheid|will + schoss|arm|troest # dass Milan mitbestimmt", "gruppenraum|sehen|sichtbar # dass Nähe für andere sichtbar ist", "praxisanleitung|praktikant # die Absprache mit der Praxisanleitung", "nicht den ganzen tag|einzig|andere erwachsene|exklusiv # dass Malte nicht die einzige Person ist"], schritt: "Schreib auf, was Milan bei Nähe selbst bestimmt und was Malte mit der Praxisanleitung bespricht."},
+    z: fazit3([]),
+  }],
+  "uebungsklausur-hurrelmann": [{
+    a: einleitung("musikanlage + henrik und # der Titel", "berufskolleg|schuelercafe # der Ort", ["vanessa # Vanessa", "okafor|sozialarbeit # Frau Okafor"]),
+    b: {name: "Familie und Wohnort", teil: 2, ja: 6, b: ["dorf # das Dorf", "bus # die schlechte Busverbindung", "getrennt|trennung|geschieden # die Trennung der Eltern", "hamburg # die Mutter in Hamburg", "vater + verletz|ruecken|nicht arbeiten|arbeitslos # die Verletzung des Vaters", "geld|knapp + vater|familie|wenig|knapp|sie # das wenige Geld", "gefuehle|zaehne # dass Gefühle kein Thema sind"], schritt: "Ergänze, was der Text über den Vater, das Geld und den Umgang mit Gefühlen sagt."},
+    c: {name: "Schule und Ausbildung", teil: 2, ja: 5, b: ["technik + beste|gut|fach|realschule # dass er in Technik gut war", "mathe # die Probleme in Mathematik", "niemand|keinem|nicht gesagt|verschw + mathe|sprach|sagt|erzaehl # dass er die Probleme verschweigt", "kuendig|gekuendigt|gefeuert|rausgeworfen # die Kündigung", "ausbildungsvorbereitung|vorbereitung # die Ausbildungsvorbereitung"], schritt: "Ergänze, dass Henrik in Technik gut war und seine Probleme in Mathe niemandem gesagt hat."},
+    d: {name: "Freunde und Freizeit", teil: 2, ja: 6, b: ["feuerwehr # die Jugendfeuerwehr", "mats # sein Freund Mats", "online|zockt|spielt|spiel # das Online-Spiel", "drei uhr|3 uhr|nachts|ganze nacht # dass er bis nachts spielt", "team + leitet|online|fuenf # dass er ein Team leitet", "300|fuehrerschein # die 300 Euro", "kopfschmerz|muede|pennt|schlaeft # Müdigkeit und Kopfschmerzen"], schritt: "Ergänze, was Henrik aufgegeben hat und was er im Online-Spiel macht."},
+    e: {name: "Schülercafé", teil: 2, ja: 5, b: ["allein # dass er allein sitzt", "repariert|kabel|findet den fehler|fehler # die Reparatur", "erklaert + vanessa|ruhig|schritt # dass er ruhig erklärt", "doch nichts|abgehauen|geht|applaus|geklatscht # wie er auf Lob reagiert", "lehrer + zusammenreissen|zusammen # die Aussage des Lehrers"], schritt: "Ergänze, wie Henrik Vanessa den Fehler erklärt und wie er auf das Lob reagiert."},
+    f: ABSTAND,
+  }, {
+    a: {name: "Innere Realität", teil: 2, ja: 4, muss: ["innere|inere # der Begriff innere Realität"], b: ["innere + koerper|psych|umfasst|gehoer|heisst # eine Erklärung", "technik|begabt|erklaeren # sein technisches Können", "zu bloed|selbstbild # sein Selbstbild", "muede|kopfschmerz|schlaeft # Müdigkeit und Kopfschmerzen"], schritt: "Erkläre, was zur inneren Realität gehört, und belege es mit zwei Stellen."},
+    b: {name: "Äußere Realität", teil: 2, ja: 5, muss: ["aeussere|aeusere # der Begriff äußere Realität"], b: ["aeussere + sozial|umfasst|gehoer|heisst|familie|bedingung # eine Erklärung", "getrennt|trennung # die Trennung", "geld # das wenige Geld", "dorf|bus # der Wohnort", "verstaerk|zusammenwirk|gegenseitig|dazu kommt|haeuf # wie sich Nachteile verstärken"], fuerja: ["verstaerk|zusammenwirk|gegenseitig|haeuf|kaum freunde # wie sich Nachteile verstärken"], schritt: "Zeig, wie sich zwei Nachteile gegenseitig verstärken, zum Beispiel Dorf und wenig Geld."},
+    c: {name: "Wechselwirkung und produktive Verarbeitung", teil: 2, ja: 4, muss: ["beeinfluss|wechselw|wechselspiel|produktiv|aktiv # x"], b: ["beeinfluss|wechselw|wechselspiel # dass sich innen und außen beeinflussen", "produktiv|aktiv # dass Henrik aktiv gestaltet", "zaehne + sagt|mathe|hilfe|niemand # ein Beispiel für die Wechselwirkung", "leitet|gebraucht|gestaltet + team|spiel|online|er # wo Henrik selbst gestaltet", "begrenzt|haengt|teilweise|ressourcen # die Grenzen"], schritt: "Zeig an einem Beispiel, wie sich innere und äußere Realität bei Henrik beeinflussen."},
+    d: {name: "Qualifizieren", teil: 2, ja: 4, muss: ["qualifi # die Entwicklungsaufgabe Qualifizieren"], b: ["qualifi # die Entwicklungsaufgabe Qualifizieren", "qualifi + bedeutet|heisst|geht es um|schule|beruf|schaffen # eine Erklärung", "gekuendigt|kuendigung|gescheitert|mathe|nicht geschafft|misserfolg # die Anwendung auf Henrik", "selbstwirksam|aus eigener kraft|vertrauen # die Folge für seine Selbstwirksamkeit"], schritt: "Erkläre, was die Misserfolge mit Henriks Selbstwirksamkeit machen."},
+    e: {name: "Weitere Entwicklungsaufgabe", teil: 2, ja: 3, muss: ["binden|konsumier|partizip # eine weitere Entwicklungsaufgabe"], b: ["binden|konsumier|partizip # eine weitere Entwicklungsaufgabe", "binden|konsumier|partizip + freund|geld|medien|beteilig|gehoert|bedeutet|geht es um|mitbestimm # eine Erklärung", "mats|feuerwehr|300|drei uhr|3 uhr|online # die Anwendung auf Henrik"], schritt: "Nimm eine zweite Entwicklungsaufgabe, zum Beispiel Binden, erkläre sie und wende sie auf Henrik an."},
+    f: {name: "Ressourcen", teil: 2, ja: 4, muss: ["ressource|resource|resors # der Begriff Ressourcen"], b: ["ressource # der Begriff Ressourcen", "personale|persoenliche # die personalen Ressourcen", "soziale ressource|sozialen ressource|soziale + mutter|mats|okafor|freund # die sozialen Ressourcen", "technik|erklaeren|teamleit # ein Beleg für seine Stärken"], fuerja: ["soziale|sozialen # die sozialen Ressourcen", "personale|persoenliche # die personalen Ressourcen"], schritt: "Trenne personale und soziale Ressourcen und nenne zu beiden ein Beispiel."},
+    g: {name: "Problemverhalten", teil: 2, ja: 5, muss: ["problemverhalten|ausweich|bewaeltig # der Begriff Problemverhalten"], b: ["problemverhalten # der Begriff Problemverhalten", "ausweich|nach innen|internal|rueckzug # die Art des Problemverhaltens", "nach innen|kopfschmerz & rueckzug|innen|zieht # was sich nach innen richtet", "bewaeltig|belastung zu|vergessen|vermeidet|signal|flucht # warum es ein Bewältigungsversuch ist", "spiel|zockt # ein Beleg"], fuerja: ["ausweich|nach innen|internal # die Art des Problemverhaltens"], schritt: "Ordne das nächtelange Spielen ein: Welche Art von Problemverhalten ist das, und was will Henrik damit bewältigen?"},
+    h: {name: "Fazit zur Aussage des Lehrers", teil: 1, ja: 3, muss: ["lehrer|zusammenreiss|zusammenreis # x"], b: ["fazit|insgesamt|zusammenfass # ein kurzes Ergebnis", "lehrer|zusammenreissen + nicht recht|hat recht|nicht getan|zu kurz|falsch|stimmt # ein Urteil über die Aussage", "hilfe|unterstuetzung|belastung # eine Begründung"], schritt: "Fass dein Ergebnis in einem Satz zusammen und beurteile dann die Aussage des Lehrers."},
+  }, {
+    p: {name: "Ausgangspunkt", teil: 2, ja: 3, muss: ["kuendigung|denkt|problem|analyse|ausgangspunkt|zurueck|vertrauen # x"], b: ["vertrauen|traut sich|selbstbild|selbstwirksam|denkt + henrik|kuendigung|nichts|wenig|bloed # sein geringes Selbstvertrauen", "zieht sich|rueckzug # sein Rückzug", "qualifi + gelingt|nicht|gefaehrdet # dass Qualifizieren gerade nicht gelingt", "analyse|ausgangspunkt # den Bezug zur Analyse"], schritt: "Beginne mit zwei Sätzen: Welche Probleme zeigt deine Analyse?"},
+    a: {name: "Erste Handlung", teil: 2, ja: 4, b: ["vanessa + fragt|spricht|bittet|bietet # wer Henrik anspricht", "technik + cafe|team|schulfest|winterfest|anlage|helfen # eine Aufgabe, die zu ihm passt", "naechste|beim naechsten|woche|nach dem unterricht|schulfest # wann das passiert", "sagt ihm|kabel|gut erklaert|du hast # einen möglichen Satz"], fuerja: ["technik + cafe|team|schulfest|winterfest|anlage|helfen # eine Aufgabe, die zu ihm passt"], schritt: "Beschreib genau, wer Henrik wann anspricht und welche Aufgabe er bekommt."},
+    b: {name: "Begründung mit Hurrelmann", teil: 1, ja: 2, muss: ["ressource|resors|selbstwirksam|partizip|hurrelmann # Fachbegriffe von Hurrelmann"], b: ["personale|personalen|ressource|resors # die personalen Ressourcen", "selbstwirksam # die Selbstwirksamkeit", "partizip # die Entwicklungsaufgabe Partizipieren", "selbstvertrauen|etwas bewirkt|etwas schafft # was sich bei Henrik verändert"], fuerja: ["selbstwirksam|partizip # Selbstwirksamkeit oder Partizipieren"], schritt: "Begründe die erste Idee mit personalen Ressourcen und Selbstwirksamkeit."},
+    c: {name: "Zweite Handlung", teil: 2, ja: 4, b: ["okafor|sozialarbeit + gespraech|redet|laedt|spricht|plan # das Gespräch mit Frau Okafor", "plan # einen Plan mit kleinen Schritten", "nachhilfe|mathehilfe|mathe # Hilfe in Mathe", "praktikum|betrieb|berufsberat|neue ausbildung # den Kontakt zu einem Betrieb"], schritt: "Beschreib den Plan genauer: Welche kleinen Schritte vereinbaren Frau Okafor und Henrik?"},
+    d: {name: "Zweite Begründung mit Hurrelmann", teil: 1, ja: 2, muss: ["qualifi|soziale ressource|sozialen ressource|belastung|hurrelmann|gleichgewicht # Fachbegriffe von Hurrelmann"], b: ["qualifi # die Entwicklungsaufgabe Qualifizieren", "soziale ressource|sozialen ressource # die sozialen Ressourcen", "belastung|anforderung|gleichgewicht # das Verhältnis von Belastungen und Ressourcen"], schritt: "Begründe den Plan mit sozialen Ressourcen und der Aufgabe Qualifizieren."},
+    e: {name: "Widerstände", teil: 1, ja: 3, b: ["keine lust|kein bock|widerstand|will nicht|schaemen|ablehnt|nicht kommt # einen möglichen Widerstand", "nicht zwingen|draengt|spaeter|nochmal|noch einmal|freiwillig|kleiner # einen passenden Umgang damit", "vanessa + schuelerin|rolle|keine beraterin # Vanessas Rolle"], schritt: "Schreib auf, was Vanessa als Mitschülerin leisten kann und wann sie Frau Okafor einbezieht."},
+    z: fazit3([]),
+  }],
+  "uebungsklausur-wahrnehmung-beobachtung": [{
+    a: einleitung("umgestuerzte turm|umgestuerzten turm # der Titel", "lindenhof|ogs # der Ort", ["jule + prakti # Jule als Praktikantin", "nowak + schule|benehmen # der Hinweis von Frau Nowak"]),
+    b: {name: "Mittwoch", teil: 2, ja: 6, b: ["ruecken|hinter ihr|hinter # dass die Bauecke hinter Jule liegt", "kracht|krachen|laut|knall # das Krachen", "fiete + weint|weinen|weinend|rumgeheult|heult # dass Fiete weint", "oskar + baustein|stein # Oskar mit dem Baustein", "flur|rausgeschmissen|rausgeworfen # dass Oskar in den Flur muss", "samira + fragt|gefragt|nicht # dass Samira nicht gefragt wird"], schritt: "Ergänze beim Mittwoch, wo Jule sitzt und wen sie nicht fragt."},
+    c: {name: "Jules Notiz", teil: 2, ja: 3, fuerja: ["20 uhr|zu hause|zuhause|nicht direkt # wann und wo sie schreibt"], b: ["schreibt|notiz|heft|verfasst|zettel + jule|abend|sie|haus # dass Jule eine Notiz schreibt", "20 uhr|abends|abend|zu hause|zuhause # wann und wo sie schreibt", "aggressiv|wut|schwieriges kind|schlechtes gewissen # was in der Notiz steht"], schritt: "Schreib dazu, wann und wo Jule die Notiz schreibt und was darin steht."},
+    d: {name: "Donnerstag", teil: 2, ja: 6, b: ["petersen + geschlagen|schlag # die Aussage von Herrn Petersen", "petersen|er + geaergert # was er von früher erzählt", "nowak + hoeflich|fiete|schule gut|muell ueber # die Aussage von Frau Nowak", "bruecke # die Brücke mit Samira", "samira|turm + allein|alleine|zurueckgeben|erzaehlt|sagt # Samiras Bericht", "elterngespraech|eltern # das geplante Elterngespräch"], fuerja: ["elterngespraech|eltern # das geplante Elterngespräch"], schritt: "Ergänze beim Donnerstag die Brücke mit Samira und das geplante Elterngespräch."},
+    e: {name: "Aussagen gekennzeichnet", teil: 2, ja: 3, b: ["sagt|sagte|berichtet|schreibt|erzaehlt + dass|das|sei|habe # Aussagen als Aussagen", "nicht gesehen|nicht beobachtet|ruecken # dass Jule den Sturz nicht gesehen hat", "sei|habe|seien|koennten # die indirekte Rede"], fuerja: ["nicht gesehen|nicht beobachtet|ruecken # dass Jule den Sturz nicht gesehen hat"], schritt: "Schreib ausdrücklich dazu, dass Jule nicht gesehen hat, wie der Turm umfiel."},
+    f: ABSTAND,
+  }, {
+    a: {name: "Wahrnehmungsprozess", teil: 2, ja: 6, muss: ["reiz|auswaehl|waehlt|deute|ordne|wahrnehmungsprozess|schritt # x"], b: ["reiz # der Reiz", "aufnehm|nimmt|sinne|ohren # das Aufnehmen", "auswaehl|waehlt|achtet # das Auswählen", "ordnet|ordnen # das Ordnen", "deutet|deuten|denkt # das Deuten", "handelt|handeln + flur|schickt|sie # das Handeln"], schritt: "Geh die Schritte Reiz, Aufnehmen, Auswählen, Ordnen, Deuten und Handeln einzeln an Jule durch."},
+    b: {name: "Merkmale der Wahrnehmung", teil: 2, ja: 4, muss: ["selektiv|subjektiv|konstruktiv # Merkmale wie selektiv und subjektiv"], b: ["selektiv # das Merkmal selektiv", "subjektiv # das Merkmal subjektiv", "konstruktiv # das Merkmal konstruktiv", "erwart|vorher|gewarnt|schlechtes # der Einfluss ihrer Erwartung", "nur einen teil|ausschnitt|luecke # ein Beleg an Jule"], schritt: "Belege zwei Merkmale der Wahrnehmung an Jule und erkläre, was ihre Erwartung bewirkt."},
+    c: {name: "Einstellungs- und Generalisierungseffekt", teil: 2, ja: 3, f: ["nowak & projektion # Bei Frau Nowak ist es keine Projektion, sondern ein Generalisierungseffekt und ein Halo-Effekt."], muss: ["generalis|einstellung|vorurteil # der Begriff Generalisierungseffekt"], b: ["generalis|einstellungseffekt # der Begriff Generalisierungseffekt", "vorurteil|gruppe + kind|einzeln|schliesst|schule|gegenueber # eine Erklärung", "schule am kanal|kanal|schule + nowak|kinder # der Beleg mit der Schule am Kanal"], schritt: "Erkläre den Generalisierungseffekt und belege ihn mit dem Satz über die Schule am Kanal."},
+    d: {name: "Halo-Effekt", teil: 2, ja: 3, muss: ["halo # der Begriff Halo-Effekt"], f: ["halo & petersen # Der Halo-Effekt passt nicht zu Herrn Petersen, sondern zu Frau Nowaks Bild von Fiete."], b: ["halo # der Begriff Halo-Effekt", "hoeflich # Fietes Höflichkeit", "gut in der schule|ueberstrahlt|nichts falsch|schliesst|schule # was sie daraus schließt"], schritt: "Erkläre den Halo-Effekt an Fiete: Welches Merkmal überstrahlt alles andere?"},
+    e: {name: "Projektionsfehler", teil: 2, ja: 3, muss: ["projektion|projiz # der Begriff Projektion"], f: ["projektion & nowak # Die Projektion gehört zu Herrn Petersen. Er überträgt seine eigenen Erfahrungen auf Fiete."], b: ["projektion|projiz # der Begriff Projektion", "geaergert + selbst|frueher|kind|er # der Beleg aus seiner Kindheit", "genauso|angst|eigene|uebertraegt|hinein # was er auf Fiete überträgt"], schritt: "Erkläre, welche eigene Erfahrung Herr Petersen auf Fiete überträgt."},
+    f: {name: "Weitergabe der Information", teil: 1, ja: 3, muss: ["zuspitz|stille post|veraendert|uebergabe|geschlagen|weitergabe|dramatis # x"], b: ["zuspitz|dramatis|stille post|veraendert # der Begriff Zuspitzen", "stein + geschlagen|schlag # der Beleg mit dem Stein", "20 uhr|abends|spaet|gedaechtnis|erinner # das späte Aufschreiben"], fuerja: ["20 uhr|abends|spaet|gedaechtnis|erinner # das späte Aufschreiben"], schritt: "Erkläre, was beim Erinnern passiert, wenn Jule erst um 20 Uhr schreibt."},
+    g: {name: "Prüfung der Notiz", teil: 2, ja: 4, muss: ["beschreibung|deutung|bewertung # Beschreibung, Deutung und Bewertung"], b: ["beschreibung + sass|weinte|baustein|kamera # ein Beispiel für Beschreibung", "deutung|deuten + wut|gewissen # ein Beispiel für Deutung", "bewertung + schwierig|aggressiv|schlecht # ein Beispiel für Bewertung", "kamera|vermut|bedeutet|heisst|nicht gesehen|geschlossen # was die Stufen unterscheidet"], schritt: "Ordne je ein Beispiel aus der Notiz den drei Stufen zu und sag, woran du sie erkennst."},
+    h: {name: "Fazit", teil: 1, ja: 2, b: ["fazit|insgesamt|man sieht|zusammenfass # ein Fazit", "urteil|erwartung|vermutung|schlimmer|nicht geeignet|unfair # was deine Analyse zeigt"], schritt: "Schreib zwei Sätze: Worauf beruht das Urteil über Oskar wirklich?"},
+  }, {
+    p: {name: "Ausgangspunkt", teil: 2, ja: 3, muss: ["problem|analyse|ausgangspunkt # x"], b: ["problem|analyse|ausgangspunkt # das Problem aus der Analyse", "schlecht ueber|negativ|vorurteil|schlechtes bild # das negative Bild von Oskar", "keiner gesehen|niemand gesehen|nicht gesehen|ohne eigene|vermischt # dass niemand den Vorfall gesehen hat"], schritt: "Beginne mit zwei Sätzen: Welche Probleme zeigt deine Analyse?"},
+    a: {name: "Beobachtungsplan", teil: 2, ja: 5, b: ["beobacht + jule|oskar|soll # dass Jule Oskar beobachtet", "ziel|frage|wie nimmt|herausfinden # ein Ziel", "minuten # die Dauer", "naechsten|mehrere|jeden tag|verschiedenen tagen|wochen|mal # mehrere Termine", "freispiel|spielen|essen|situation|hausaufgaben # die Situationen", "schreibt auf|protokoll|spalten|festhaelt|notiert # wie sie es festhält"], schritt: "Ergänze ein Ziel: Was genau will Jule über Oskar herausfinden?"},
+    b: {name: "Art der Beobachtung", teil: 2, ja: 3, muss: ["teilnehm|systemat|strukturier|offene beob|verdeckt # Fachbegriffe zur Beobachtung"], b: ["teilnehm # nicht teilnehmend", "systemat # systematisch", "offen|verdeckt|strukturiert # offen oder verdeckt", "weil|damit|heisst + teilnehm|systemat|mitspielt|konzentr|geplant # eine Begründung"], schritt: "Nenne zwei Fachbegriffe für diese Beobachtung und begründe sie."},
+    c: {name: "Schutz vor Wahrnehmungsfehlern", teil: 2, ja: 3, b: ["spalten|trennt|vermischt + beschreibung|deutung|meinung # dass Beschreibung und Deutung getrennt sind", "vorurteil|einstellungseffekt|halo|wahrnehmungsfehler|generalis # welcher Wahrnehmungsfehler kleiner wird", "gegenteil|nicht passen|andere seite|mehrere termine|oefter # die Suche nach dem Gegenteil"], schritt: "Sag genau, welcher Wahrnehmungsfehler durch deinen Plan kleiner wird und warum."},
+    d: {name: "Vorschlag für das Team", teil: 2, ja: 3, b: ["sofort|direkt|gleich nach + schreib|notiz|notier # das sofortige Aufschreiben", "selbst gesehen|gehoert|quelle # die Quelle", "uebergabe|team + sagen|soll|regel # eine Regel für die Übergabe", "weil|damit|sonst|so wird + vergisst|erinner|geruecht|veraendert # eine Begründung"], schritt: "Schlag dem Team eine Regel für Notizen und eine für Übergaben vor und begründe sie."},
+    e: {name: "Umsetzbarkeit", teil: 2, ja: 3, b: ["oskar + fragen|entschuldig|sprechen|spricht|erzaehl # das Gespräch mit Oskar", "praktikantin|praxisanleitung # Jules Rolle als Praktikantin", "daten|kuerzel|sicher auf|name # der Schutz der Daten"], schritt: "Schreib dazu, was Jule mit der Praxisanleitung bespricht und wie sie ihre Notizen schützt."},
+    z: fazit3([]),
+  }]};
+})();
+if (typeof module !== "undefined") module.exports = MUSTER_UEBUNG;
+
 </script>
 <script>
 {
@@ -425,8 +665,8 @@ const HOWTO = KI ? [
  'Trag bei jeder Aufgabe zuerst ein, wie viele Punkte du bei dir erwartest.',
  'Leg deinen Text daneben: Füg ihn ein, lade Fotos oder Screenshots hoch oder schau auf dein Blatt.',
  'Kommst du nicht weiter? Öffne zuerst den <b>Tipp</b> und schreib noch einmal weiter.',
- 'Öffne die <b>Musterlösung</b>. Unterstreiche in deinem Text die Stellen, die zu einem Kriterium passen.',
- 'Hake ehrlich ab: einmal klicken = geschafft, zweimal klicken = zur Hälfte geschafft.',
+ 'Hast du deinen Text getippt? <b>Rückmeldung holen</b> hakt die Kriterien vorläufig ab und sagt dir, was gut ist und was fehlt.',
+ 'Vergleiche mit der <b>Musterlösung</b> und ändere Haken, die nicht stimmen: einmal klicken = geschafft, zweimal klicken = zur Hälfte geschafft. Bei Fotos hakst du selbst ab.',
  'Prüfe in Abschnitt 3 deine Sprache. Auch Rechtschreibung, Grammatik, Darstellung und eine lesbare Schrift zählen in der Prüfung.'
 ];
 
@@ -443,7 +683,7 @@ function karte(a) {
    <label class="lab" for="ph${n}">Oder Fotos und Screenshots deiner Seiten</label>
    <input type="file" id="ph${n}" accept="image/*" multiple data-photo="${n}">
    <div class="thumbs" id="th${n}"></div>
-   ${KI ? `<div class="row"><button type="button" class="sec" data-act="tip" data-t="${n}">Tipp von Claude</button><button type="button" data-act="fb" data-t="${n}">Rückmeldung von Claude</button></div><div id="ai${n}" aria-live="polite"></div>` : ''}
+   ${KI ? `<div class="row"><button type="button" class="sec" data-act="tip" data-t="${n}">Tipp von Claude</button><button type="button" data-act="fb" data-t="${n}">Rückmeldung von Claude</button><button type="button" class="sec" data-ohne="${n}">Rückmeldung ohne Claude</button></div>` : `<div class="row"><button type="button" data-ohne="${n}">Rückmeldung holen</button></div>`}<div id="ai${n}" aria-live="polite"></div>
    <details><summary>Tipp anzeigen</summary><div><p>${esc(a.tip)}</p></div></details>
    <details><summary>Musterlösung anzeigen</summary><div><p class="small">So kann eine sehr gute Lösung aussehen. Deine darf kürzer sein und andere Beispiele oder Ideen haben, wenn sie zum Fall passen und begründet sind.</p>${a.loes.map(p => '<p>' + esc(p) + '</p>').join('')}</div></details>
    <h4>Was hast du geschafft?</h4>
@@ -485,12 +725,12 @@ function zeigeHinweise() {
 }
 function baueSprache() {
   $('spr').innerHTML = `<p>${esc(SPRACHE.PASSUS)}</p>
-   ${KI ? '<h3>Rückmeldung von Claude</h3><p>Claude prüft Rechtschreibung, Grammatik, Zeichensetzung und Darstellung in allen drei Aufgaben zusammen, bei Fotos auch deine Schrift.</p><div class="row"><button type="button" id="sprKi">Sprache von Claude prüfen lassen</button></div><div id="aiSpr" aria-live="polite"></div>' : ''}
+   ${KI ? '<h3>Rückmeldung von Claude</h3><p>Claude prüft Rechtschreibung, Grammatik, Zeichensetzung und Darstellung in allen drei Aufgaben zusammen, bei Fotos auch deine Schrift.</p><div class="row"><button type="button" id="sprKi">Sprache von Claude prüfen lassen</button></div><div id="aiSpr" aria-live="polite"></div>' : '<h3>Rückmeldung zur Sprache</h3><p>Die Seite prüft Rechtschreibung und Darstellung in allen drei Aufgaben zusammen. Dein Text bleibt dabei auf deinem Gerät. Nicht alle Grammatik- und Kommafehler werden gefunden.</p><div class="row"><button type="button" id="sprOhne">Sprache prüfen lassen</button></div><div id="aiSpr" aria-live="polite"></div>'}
    <h3>Typische Fehler finden</h3>
    <p>${KI ? 'Diese einfache Prüfung geht auch ohne Claude.' : 'Die Seite sucht in deinem getippten Text nach typischen Fehlern. Sie findet nicht alle.'}</p>
    <div class="row"><button type="button" class="sec" id="spGo">Typische Fehler suchen</button></div><div id="spHin" aria-live="polite"></div>
    <h3>Sprachrichtigkeit</h3>
-   <p>${KI ? 'Claude füllt das aus. Du kannst es ändern.' : 'Zähl in etwa 100 Wörtern deines Textes (ungefähr 10 Zeilen von Hand) die Fehler. Lass am besten eine andere Person mitlesen oder nimm die Rechtschreibprüfung in Word.'}</p>
+   <p>${KI ? 'Claude füllt das aus. Du kannst es ändern.' : 'Hast du getippt, füllt die Prüfung oben das vorläufig aus. Hast du auf Papier geschrieben: Zähl in etwa 100 Wörtern deines Textes (ungefähr 10 Zeilen von Hand) die Fehler. Lass am besten eine andere Person mitlesen oder nimm die Rechtschreibprüfung in Word.'}</p>
    <div class="row wahl" id="sr" role="group" aria-label="Sprachrichtigkeit"></div>
    <h3>Darstellung</h3>
    ${SPRACHE.DARST.map((d, i) => `<div class="frage"><p>${esc(d)}</p><div class="row wahl" id="sd${i}" role="group" aria-label="${esc(d)}"></div></div>`).join('')}
@@ -502,6 +742,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'spGo') zeigeHinweise();
   if (b.id === 'sprKi') frageSprache(b);
+  if (b.id === 'sprOhne') pruefeSprache(b);
   const a = b.dataset.spr; if (!a) return;
   const w = +b.dataset.w;
   if (a === 'r') S.spr.r = w; else if (a === 'h') S.spr.h = w; else S.spr.d[+a[1]] = w;
@@ -575,6 +816,52 @@ document.addEventListener('change', e => {
   }
 });
 document.addEventListener('click', e => { const b = e.target.closest('button[data-act]'); if (b) frage(b.dataset.act, +b.dataset.t, b); });
+
+// Rückmeldung ohne Claude: Die Seite sucht im getippten Text nach Bausteinen (ohneclaude.js, muster_uebung.js). Der Text bleibt auf dem Gerät.
+document.addEventListener('click', e => { const b = e.target.closest('button[data-ohne]'); if (b) ohneClaude(+b.dataset.ohne); });
+function ohneClaude(n) {
+  const a = D.aufgaben[n - 1], out = $('ai' + n), text = S.text[n].trim();
+  const p = (t, cls) => { const x = document.createElement('p'); x.className = cls; x.textContent = t; out.appendChild(x); };
+  const box = (t, h) => { const d = document.createElement('div'), b = document.createElement('b'); d.className = 'fb'; if (h) { b.textContent = h + ': '; d.appendChild(b); } d.appendChild(document.createTextNode(t)); out.appendChild(d); };
+  out.textContent = '';
+  if (!text) return p(photos[n].length ? 'Fotos kann die Seite nicht lesen. Tippe deinen Text ab oder hake unten selbst ab.' : 'Füg zuerst deinen Text ein.', 'err');
+  const v = OHNECLAUDE.bewerte({text, kriterien: a.k, muster: MUSTER_UEBUNG[D.slug][n - 1], material: D.zeilen.map(z => z[0]).join(' '), loesung: a.loes.join(' ')});
+  if (v.notlage) box(NOTLAGE);
+  Object.entries(v.kriterien).forEach(([id, w]) => { S.crit[n][id] = {ja: 1, teilweise: 0.5, nein: 0}[w]; });
+  save(); zeigeKrit(a);
+  if (v.gut) box(v.gut, 'Das ist schon gelungen');
+  if (v.fehler.length) box(v.fehler.length > 1 ? '\n' + v.fehler.map(x => '• ' + x).join('\n') : v.fehler[0], 'Das ist jetzt am wichtigsten');
+  if (v.schritt) box(v.schritt, 'Dein nächster Schritt');
+  p('Die Seite hat die Haken unten gesetzt. Sie sucht nach Begriffen und Textstellen und versteht deinen Text nicht wirklich. Prüfe die Haken mit der Musterlösung und ändere sie, wenn etwas nicht stimmt.', 'small');
+}
+
+// Sprache ohne Claude: sprachcheck.js und die Wortliste werden erst beim Klick geladen
+let check = null;
+const holeCheck = () => check || (check = ['wortliste.js', 'sprachcheck.js'].reduce((p, f) => p.then(() => new Promise((ok, no) => { const x = document.createElement('script'); x.src = '../klausur-werkstatt/abschlussklausur/' + f; x.onload = ok; x.onerror = no; document.head.appendChild(x); })), Promise.resolve()).catch(e => { check = null; throw e; }));
+async function pruefeSprache(btn) {
+  const out = $('aiSpr'), T = texte();
+  const p = (t, cls) => { const x = document.createElement('p'); x.className = cls; x.textContent = t; out.appendChild(x); };
+  const box = (t, h) => { const d = document.createElement('div'), b = document.createElement('b'); d.className = 'fb'; b.textContent = h + ': '; d.append(b, t); out.appendChild(d); };
+  out.textContent = '';
+  if (SPRACHE.woerter(T) < SPRACHE.MIN) return p(`Dafür brauchst du mindestens ${SPRACHE.MIN} getippte Wörter in allen Aufgaben zusammen. Handschrift kann diese Seite nicht lesen.`, 'err');
+  btn.disabled = true; p('Einen Moment, die Wortliste wird geladen.', 'small');
+  try {
+    await holeCheck();
+    const v = SPRACHCHECK.pruefe(T, [D.titel, ...D.zeilen.map(z => z[0]), ...D.aufgaben.flatMap(a => [a.text, ...a.loes, ...a.k.map(c => c.t)])].join(' '));
+    out.textContent = '';
+    if (v.notlage) box(NOTLAGE, 'Wichtig');
+    if (v.gut) box(v.gut, 'Das ist schon gelungen');
+    v.muster.forEach(m => box(`${m.art}\nBei dir: „${m.stelle}“${m.besser ? `\n${m.typ === 'fehler' ? 'Richtig' : 'Besser'}: „${m.besser}“` : ''}${m.regel ? '\n' + m.regel : ''}`, 'Darauf achtest du'));
+    if (!v.muster.length) box('Die Seite hat keine auffälligen Fehler gefunden. Lies trotzdem noch einmal auf Grammatik und Kommas durch.', 'Rechtschreibung');
+    if (v.schritt) box(v.schritt, 'Dein nächster Schritt');
+    S.spr.r = v.recht; S.spr.d = v.darst; save(); zeigeSprache();
+    const w = SPRACHE.wirkung(v.recht, v.darst, null, NOTEN);
+    if (w) box(w.text, 'Wirkung auf die Note');
+    p('Die Seite hat die Einschätzung unten vorläufig ausgefüllt. Sie kann sich irren. Prüfe sie und ändere, was nicht stimmt.', 'small');
+  } catch (_) {
+    out.textContent = ''; p('Die Prüfung konnte nicht geladen werden. Prüfe deine Internetverbindung oder fülle die Einschätzung unten selbst aus.', 'err');
+  } finally { btn.disabled = false; }
+}
 
 // Claude (nur in der Claude-Version)
 let sp = null;
