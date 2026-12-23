@@ -21,7 +21,7 @@ const SPRACHCHECK = (() => {
     return true;
   };
   /* Wörter, die in der Wortliste fehlen, und häufige Fehler mit fester Verbesserung */
-  const DAZU = /^(Jungs|Ess\p{Ll}+|Sklerose|hyperventilier\p{Ll}+|Jugendamts?|Jugendamtes|Stadtteil\p{Ll}*|Geburtstags\p{Ll}+|Dirigismus|Stressor(en|s)?|Lewins?|Tausch|Fünfen|Sechsen|[Rr]essourcenorientiert\p{Ll}*|Elektrobetriebs?|leidtu[nt]|leidtat|SGB|OGS|FOS|AG|Laptops?|Playstation|Handys?|Smartphones?|Instagram|TikTok|WhatsApp|Resilienz\p{Ll}*|Ainsworth|Bowlby|Baumrind|Hurrelmann|Schindler|Tuckman|Bartlett|Wustmann|Werner|Tausch|Coping\p{Ll}*|Peergroups?|Peers?|Mobbing\p{Ll}*|Teams?|Chats?|Videos?)$/u;
+  const DAZU = /^(Jungs|Vorhersehbarkeit|Ess\p{Ll}+|Sklerose|hyperventilier\p{Ll}+|Jugendamts?|Jugendamtes|Stadtteil\p{Ll}*|Geburtstags\p{Ll}+|Dirigismus|Stressor(en|s)?|Lewins?|Tausch|Fünfen|Sechsen|[Rr]essourcenorientiert\p{Ll}*|Elektrobetriebs?|leidtu[nt]|leidtat|SGB|OGS|FOS|AG|Laptops?|Playstation|Handys?|Smartphones?|Instagram|TikTok|WhatsApp|Resilienz\p{Ll}*|Ainsworth|Bowlby|Baumrind|Hurrelmann|Schindler|Tuckman|Bartlett|Wustmann|Werner|Tausch|Coping\p{Ll}*|Peergroups?|Peers?|Mobbing\p{Ll}*|Teams?|Chats?|Videos?)$/u;
   const HAEUFIG = {anstadt: "anstatt", verwönt: "verwöhnt", trift: "trifft", kan: "kann", vileicht: "vielleicht", villeicht: "vielleicht", vieleicht: "vielleicht", vilmeicht: "vielleicht", entlasstet: "entlastet", überlasstet: "überlastet", belasstet: "belastet", auserdem: "außerdem", ausserdem: "außerdem", feinfülig: "feinfühlig", muttersönchen: "Muttersöhnchen", wier: "wir", ier: "ihr", imer: "immer", past: "passt", mus: "muss", muß: "muss", daß: "dass", ferhalten: "Verhalten", fertrauen: "Vertrauen", erziehrin: "Erzieherin", erzieherinn: "Erzieherin"};
   const gross = w => w[0].toUpperCase() + w.slice(1), klein = w => w[0].toLowerCase() + w.slice(1), istGross = w => /^\p{Lu}/u.test(w);
   /* Zusammengesetzte Wörter: jeder Teil muss ein Wort sein, der letzte bestimmt Groß- und Kleinschreibung */
@@ -158,7 +158,8 @@ const SPRACHCHECK = (() => {
   };
   function musterAus(liste) {
     const g = new Map();
-    liste.forEach(({f, text}) => { const k = f.art.startsWith("Komma") ? "Komma" : f.art; if (!g.has(k)) g.set(k, []); g.get(k).push({f, text}); });
+    // Kleinschreibung zählt mit, wird aber nicht gezeigt: Ob ein Wort hier als Nomen gebraucht ist, erkennt die Seite nicht sicher
+    liste.filter(x => x.f.art !== "Groß- und Kleinschreibung").forEach(({f, text}) => { const k = f.art.startsWith("Komma") ? "Komma" : f.art; if (!g.has(k)) g.set(k, []); g.get(k).push({f, text}); });
     return [...g].sort((a, b) => b[1].length - a[1].length).slice(0, 4).map(([k, l]) => {
       const {f, text} = l.find(x => x.f.besser) || l[0], links = text.slice(0, f.i).match(/(?:[^\s]+\s+){0,2}[^\s]*$/)[0].replace(/^.*[.!?\n]\s*/s, ""), rest = text.slice(f.i + f.wort.length), rechts = rest.match(/^[^\s]*(?:\s+[^\s]+){0,2}/)[0].replace(/([.!?]).*$/s, "$1");
       const R = k === "Komma" ? ["Komma vor dem Nebensatz fehlt", "Vor Wörtern wie „weil“, „dass“, „wenn“ und „obwohl“ steht ein Komma."] : REGEL[k];
