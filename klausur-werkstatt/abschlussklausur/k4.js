@@ -45,28 +45,28 @@ loes: [[
 "Insgesamt hat Oles Schutz Vorrang, weil er verletzt wurde und sich nicht allein wehren kann. Auf Dauer hilft ihm und Levi aber nur eine Gruppe, in der man widersprechen darf. Schwierige Gespräche mit Eltern und Schule führt Frau Yildirim. Meine Aufgabe ist es, für Levi und Ole ansprechbar zu bleiben und die Gruppe aufmerksam zu beobachten. Den Film abzubrechen, halte ich für falsch, denn das gemeinsame Ziel ist die beste Gelegenheit, einen anderen Umgang zu üben."
 ]],
 k: [[
-["Einleitungssatz mit Titel, Quelle, Jahr und Thema",4,"G10","g","Klausur-Werkstatt, Schritt „Aufgabe 1“"],
-["Rahmen: Praktikum in der Filmwerkstatt, Leitung, Stadtteilfest",3,"G10","g","Fall, Absatz 1"],
-["Levis Lebenssituation: Trennung, Umzug, Mutter im Schichtdienst, neue Schule, Bildergeschichten",5,"S17","s","Fall, Absatz 2 und 3"],
-["Die Gruppe: gemeinsame Geschichte, Dario, Mika, Ole und die Übrigen",4,"G10","g","Fall, Absatz 4"],
-["Levis Sprung und seine Aufnahme in die Gruppe",3,"G10","g","Fall, Absatz 5"],
-["Das Video von Ole, die Reaktionen im Chat und die Folgen",3,"G10","g","Fall, Absatz 6"],
-["Aussagen von Sven, Dario und Levi, Fehlstunden, Auftrag von Frau Yildirim",3,"S17","s","Fall, Absatz 7 und 8"],
-["Sachlich, gegliedert, in eigenen Worten, mit Zeilenangaben und ohne Deutung",5,"B8","w","Text 14: Beobachtung (Grundlagentext), Beschreibung und Deutung trennen"]
+["Einleitungssatz mit Titel, Quelle, Jahr und Thema",4,"G10","g","Klausur-Werkstatt, Schritt „Aufgabe 1“","k-aufgabe1"],
+["Rahmen: Praktikum in der Filmwerkstatt, Leitung, Stadtteilfest",3,"G10","g","Fall, Absatz 1","k-aufgabe1"],
+["Levis Lebenssituation: Trennung, Umzug, Mutter im Schichtdienst, neue Schule, Bildergeschichten",5,"S17","s","Fall, Absatz 2 und 3","k-aufgabe1"],
+["Die Gruppe: gemeinsame Geschichte, Dario, Mika, Ole und die Übrigen",4,"G10","g","Fall, Absatz 4","k-aufgabe1"],
+["Levis Sprung und seine Aufnahme in die Gruppe",3,"G10","g","Fall, Absatz 5","k-aufgabe1"],
+["Das Video von Ole, die Reaktionen im Chat und die Folgen",3,"G10","g","Fall, Absatz 6","k-aufgabe1"],
+["Aussagen von Sven, Dario und Levi, Fehlstunden, Auftrag von Frau Yildirim",3,"S17","s","Fall, Absatz 7 und 8","k-aufgabe1"],
+["Sachlich, gegliedert, in eigenen Worten, mit Zeilenangaben und ohne Deutung",5,"B8","w","Text 14: Beobachtung (Grundlagentext), Beschreibung und Deutung trennen","k-aufgabe1"]
 ],[
-["Gruppenphasen erklärt und die Vertrautheitsphase mit Belegen begründet",5,"G2","g","Text 1: Gruppe und Gruppenphasen"],
-["Rangdynamik nach Schindler: Positionen zugeordnet und begründet, Ole als Omega",6,"G7","g","Text 3: Gruppendruck und Rangdynamik"],
-["Gruppendruck mit dem Experiment von Asch erklärt und auf Sprung oder Chat angewendet",6,"G9","g","Text 3: Gruppendruck und Rangdynamik"],
-["Innere und äußere Realität erklärt und Levis veränderte Lage samt Ressourcen belegt",6,"S1, S16","s","Station P1 und Station K mit Fachtexten"],
-["Entwicklungsaufgabe Binden und mindestens eine weitere erklärt und angewendet",6,"S11, S12, S13, S14","s","Station E1 bis E4 mit Fachtexten"],
-["Individuation und Integration erklärt und auf Levi bezogen",5,"S4","s","Station P4 mit Fachtext"],
-["Aussage „Nur ein Spaß“ geprüft und Fazit, das beide Themen verbindet",6,"G8, S15","g","Klausur-Werkstatt, Schritt „Analyse“"]
+["Gruppenphasen erklärt und die Vertrautheitsphase mit Belegen begründet",5,"G2","g","Text 1: Gruppe und Gruppenphasen","g-phasen"],
+["Rangdynamik nach Schindler: Positionen zugeordnet und begründet, Ole als Omega",6,"G7","g","Text 3: Gruppendruck und Rangdynamik","g-rang"],
+["Gruppendruck mit dem Experiment von Asch erklärt und auf Sprung oder Chat angewendet",6,"G9","g","Text 3: Gruppendruck und Rangdynamik","g-druck"],
+["Innere und äußere Realität erklärt und Levis veränderte Lage samt Ressourcen belegt",6,"S1, S16","s","Station P1 und Station K mit Fachtexten","s-realitaet"],
+["Entwicklungsaufgabe Binden und mindestens eine weitere erklärt und angewendet",6,"S11, S12, S13, S14","s","Station E1 bis E4 mit Fachtexten","s-aufgaben"],
+["Individuation und Integration erklärt und auf Levi bezogen",5,"S4","s","Station P4 mit Fachtext","s-indiv"],
+["Aussage „Nur ein Spaß“ geprüft und Fazit, das beide Themen verbindet",6,"G8, S15","g","Klausur-Werkstatt, Schritt „Analyse“","k-analyse"]
 ],[
-["Schutz und Wiedergutmachung für Ole konkret geplant und mit der Rangdynamik begründet",7,"G8","g","Text 3: Gruppendruck und Rangdynamik"],
-["Strategie für die ganze Gruppe konkret geplant und begründet, zum Beispiel mit Gruppendruck",7,"G3, G9","g","Text 1: Gruppe und Gruppenphasen; Text 3: Gruppendruck und Rangdynamik"],
-["Strategie für Levi an einer Stärke angesetzt und mit Hurrelmann begründet",6,"S12, S16","s","Station E1 bis E4 und Station K mit Fachtexten"],
-["Beteiligte einbezogen, zum Beispiel Mutter, Schule oder Sven",3,"S17","s","KV G: Transfer Fall Sally, Aufgabe 3"],
-["Widerstände, Schwierigkeiten und Grenzen der eigenen Rolle bedacht",4,"S17","s","KV G: Übung zur eigenen Lücke, Übung 6"],
-["Abschließendes Urteil: Was ist am wichtigsten und warum?",3,"G8","g","Klausur-Werkstatt, Schritt „Handeln“"]
+["Schutz und Wiedergutmachung für Ole konkret geplant und mit der Rangdynamik begründet",7,"G8","g","Text 3: Gruppendruck und Rangdynamik","g-rang"],
+["Strategie für die ganze Gruppe konkret geplant und begründet, zum Beispiel mit Gruppendruck",7,"G3, G9","g","Text 1: Gruppe und Gruppenphasen; Text 3: Gruppendruck und Rangdynamik","g-druck"],
+["Strategie für Levi an einer Stärke angesetzt und mit Hurrelmann begründet",6,"S12, S16","s","Station E1 bis E4 und Station K mit Fachtexten","s-aufgaben"],
+["Beteiligte einbezogen, zum Beispiel Mutter, Schule oder Sven",3,"S17","s","KV G: Transfer Fall Sally, Aufgabe 3","k-handeln"],
+["Widerstände, Schwierigkeiten und Grenzen der eigenen Rolle bedacht",4,"S17","s","KV G: Übung zur eigenen Lücke, Übung 6","k-handeln"],
+["Abschließendes Urteil: Was ist am wichtigsten und warum?",3,"G8","g","Klausur-Werkstatt, Schritt „Handeln“","k-handeln"]
 ]]
 });

@@ -64,7 +64,7 @@ label.feld{display:block;font-weight:600;margin:16px 0 5px}
 .rm{border-left:3px solid var(--blau);padding:2px 0 2px 12px;margin:10px 0;white-space:pre-wrap}
 .rm.f{border-color:var(--rot);color:var(--rot)}
 .bilder{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bilder img{max-height:180px;max-width:100%;border:1px solid var(--rand)}
-.spr{list-style:none;padding:0}.spr li{border-top:1px solid #e5eaee;padding:10px 0;margin:0}.spr q{font-weight:600}
+.lern>li{margin-bottom:14px}.spr{list-style:none;padding:0}.spr li{border-top:1px solid #e5eaee;padding:10px 0;margin:0}.spr q{font-weight:600}
 .punkte{font-size:clamp(34px,6vw,48px);font-weight:700;color:var(--tinte);line-height:1.1;margin:0 0 6px}
 .alter{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;max-width:68ch}.alter input{width:22px;height:22px;flex:none;margin-top:3px}
 #druck{display:none}
@@ -81,6 +81,8 @@ label.feld{display:block;font-weight:600;margin:16px 0 5px}
 <script src="k3.js"></script>
 <script src="k4.js"></script>
 <script src="sprache.js"></script>
+<script src="lernorte.js"></script>
+<script src="lernschritte.js"></script>
 <script src="rueckmeldung.js"></script>
 <script>
 "use strict";
@@ -91,7 +93,6 @@ const CLAUDE_URL = "https://claude.ai/artifact/XJR8y6cxNX5v45gXYPHiYX";
 const PLAN = [["Lesen und planen", 25], ["Aufgabe 1", 35], ["Aufgabe 2", 65], ["Aufgabe 3", 40], ["Prüfen", 15]];
 const GESAMT = 180 * 60;
 const NOTEN = [[87, "sehr gut"], [73, "gut"], [59, "befriedigend"], [45, "ausreichend"], [24, "mangelhaft"], [0, "ungenügend"]];
-const LB = {w: "Wahrnehmung und Beobachtung", b: "Bindung", r: "Resilienz", s: "Sozialisation", g: "Gruppe", e: "Erziehung"};
 const KEY = "abschlussklausur-ew-1";
 
 const app = document.getElementById("app");
@@ -192,7 +193,7 @@ function auswerten(K, s) {
    <p class="rm f" id="estFehlt" hidden>Trag bei allen drei Aufgaben eine Zahl ein.</p>
    <div class="reihe" style="margin-top:20px"><button type="button" class="haupt" data-est>Musterlösung und Kriterien zeigen</button></div></section>`;
   return `<section class="bogen"><h2>So gehst du vor</h2>
-   <ol><li>Lies deinen Text zu Aufgabe 1 und danach die Musterlösung.</li><li>Entscheide bei jedem Kriterium ehrlich: Kommt es in deinem Text vor? Such die Stelle.</li>${KI ? "<li>Du kannst Claude um einen Tipp oder eine Rückmeldung bitten. Claude setzt dann einen Vorschlag bei den Kriterien. Prüfe ihn, denn auch Claude macht Fehler.</li>" : "<li>Noch besser: Tausche deinen Text mit jemandem aus deiner Klasse.</li>"}<li>Unten siehst du dein Ergebnis und was du als Erstes wiederholst.</li></ol>
+   <ol><li>Lies deinen Text zu Aufgabe 1 und danach die Musterlösung.</li><li>Entscheide bei jedem Kriterium ehrlich: Kommt es in deinem Text vor? Such die Stelle.</li>${KI ? "<li>Du kannst Claude um einen Tipp oder eine Rückmeldung bitten. Claude setzt dann einen Vorschlag bei den Kriterien. Prüfe ihn, denn auch Claude macht Fehler.</li>" : "<li>Noch besser: Tausche deinen Text mit jemandem aus deiner Klasse.</li>"}<li>Unten siehst du dein Ergebnis und was du als Nächstes lernst und wo du es findest.</li></ol>
    <details><summary>Situationsbeschreibung noch einmal lesen</summary>${fallHtml(K)}</details></section>
    ${AUFG.map((a, i) => `<section class="bogen"><h2>Aufgabe ${i + 1}: ${a.kurz}</h2>${aufgText(a, i)}
     <details${s.txt[i] ? " open" : ""}><summary>Mein Text</summary>${s.txt[i] ? `<div class="text">${esc(s.txt[i])}</div>` : `<p class="leise">Du hast hier nichts getippt. Leg dein Blatt oder deine OneNote-Seite daneben${KI ? " oder lade unten Fotos hoch" : ""}.</p>`}</details>
@@ -246,22 +247,22 @@ function ergebnis(K) {
   const s = stand(K.id), box = document.getElementById("erg"); if (!box) return;
   AUFG.forEach((a, i) => document.getElementById("s" + i).textContent = `Aufgabe ${i + 1}: ${zahl(summe(K, i))} von ${a.pts} Punkten`);
   const o = offen(K);
-  if (o) { box.innerHTML = `<h2>Dein Ergebnis</h2><p>Noch ${o} ${o === 1 ? "Kriterium" : "Kriterien"} offen. Danach siehst du hier deine Punkte und deine Liste zum Wiederholen.</p>${sprachWirkung(s, null)}`; return; }
+  if (o) { box.innerHTML = `<h2>Dein Ergebnis</h2><p>Noch ${o} ${o === 1 ? "Kriterium" : "Kriterien"} offen. Danach siehst du hier deine Punkte und deine zwei wichtigsten Lernschritte.</p>${sprachWirkung(s, null)}`; return; }
   const p = AUFG.map((_, i) => summe(K, i)), ges = p[0] + p[1] + p[2], note = NOTEN.find(x => Math.round(ges) >= x[0])[1], sch = s.est.reduce((a, x) => a + +x, 0), df = ges - sch;
   const fehlt = AUFG.map((a, i) => ({a, i, quote: p[i] / a.pts, l: K.k[i].map((c, j) => ({c, weg: c[1] * (1 - s.ew[i + "-" + j])})).filter(x => x.weg > 0).sort((x, y) => y.weg - x.weg)})).filter(x => x.l.length).sort((x, y) => x.quote - y.quote);
-  const themen = {}; fehlt.forEach(f => f.l.forEach(x => themen[x.c[3]] = (themen[x.c[3]] || 0) + x.weg));
-  const top = Object.entries(themen).sort((x, y) => y[1] - x[1]).map(x => LB[x[0]]);
+  const sw = SPRACHE.wirkung(s.spr.r, s.spr.d, ges, NOTEN);
+  const schritte = LERNSCHRITTE.waehle(fehlt.flatMap(f => f.l.map(x => ({id: x.c[5], fehlt: x.weg, grund: x.c[0]}))), {recht: s.spr.r, stufeD: sw?.stufeDZahl, schrift: s.spr.h});
   box.innerHTML = `<h2>Dein Ergebnis</h2><p class="punkte">${zahl(ges)} von 100 Punkten</p>
    <p>Das wäre ungefähr „${note}“. Es ist deine eigene Einschätzung und keine Note.</p>
    ${sprachWirkung(s, ges)}
    <h3 style="margin-top:22px">Deine Schätzung</h3><p>${Math.abs(df) <= 8 ? `Deine Schätzung (${sch}) lag nah am Ergebnis. Du kannst deine Leistung gut einschätzen.` : df > 0 ? `Du hattest nur ${sch} Punkte geschätzt. Du kannst mehr, als du dachtest.` : `Du hattest ${sch} Punkte geschätzt. Schau genau hin, welche Kriterien du übersehen hast.`}</p>
    ${s.ziel ? `<p>Du wolltest besonders darauf achten: „${esc(s.ziel)}“. Hat das geklappt?</p>` : ""}
-   ${fehlt.length ? `<h3 style="margin-top:22px">Das wiederholst du zuerst</h3><p>Die meisten Punkte fehlen beim Thema ${esc(top[0])}. ${KI ? "" : `Üben kannst du es Schritt für Schritt in der <a href="../">Klausur-Werkstatt</a>.`}</p>
-   <ol>${fehlt.map(f => `<li style="margin-bottom:14px"><b>Aufgabe ${f.i + 1}: ${f.a.kurz}</b><ul>${f.l.map(x => `<li>${esc(x.c[0])} (${zahl(x.weg)} P. fehlen)<br><span class="leise">Nummer ${esc(x.c[2])}. Nachlesen: ${esc(x.c[4])}</span></li>`).join("")}</ul></li>`).join("")}</ol>
-   <p>Nimm dir nur den ersten Punkt vor und überarbeite dazu einen Absatz deines Textes. Trag den nächsten in deinen Lernplan ein.</p>` : `<p>Du hast alle Kriterien erfüllt. Such dir als Nächstes eine Klausur mit anderen Themen aus.</p>`}
+   ${schritte.length ? `<h3 style="margin-top:22px">${schritte.length > 1 ? "Das lernst du als Nächstes: deine zwei wichtigsten Schritte" : "Das lernst du als Nächstes"}</h3>
+   <ol class="lern">${schritte.map(x => `<li><b>${esc(x.name)}</b><br>Hier fehlt dir am meisten: ${esc(x.grund)}<ul>${x.orte.map(o => `<li>${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.text)}</a>` : esc(o.text)}</li>`).join("")}</ul></li>`).join("")}</ol>
+   <p>Trag beide in deinen Lernplan ein. Überarbeite danach einen Absatz deines Textes dazu.</p>` : ""}
+   ${fehlt.length ? `<details><summary>Alle fehlenden Punkte anzeigen</summary><ol>${fehlt.map(f => `<li style="margin-bottom:14px"><b>Aufgabe ${f.i + 1}: ${f.a.kurz}</b><ul>${f.l.map(x => `<li>${esc(x.c[0])} (${zahl(x.weg)} P. fehlen)<br><span class="leise">Nummer ${esc(x.c[2])}. Nachlesen: ${esc(x.c[4])}</span></li>`).join("")}</ul></li>`).join("")}</ol></details>` : `<p>Du hast alle Kriterien erfüllt. Such dir als Nächstes eine Klausur mit anderen Themen aus.</p>`}
    <div class="reihe"><button type="button" data-kopieren>Ergebnis kopieren</button><span class="leise" id="kopiert" aria-live="polite"></span></div>`;
-  const sw = SPRACHE.wirkung(s.spr.r, s.spr.d, ges, NOTEN);
-  kopierText = `Probe-Abschlussklausur „${K.titel}“: ${zahl(ges)} von 100 Punkten (geschätzt: ${sch})\n` + (sw ? `Sprachrichtigkeit: ${sw.stufeR}. Darstellung: ${sw.stufeD}. ${sw.text}\n` : "") + fehlt.map(f => `Aufgabe ${f.i + 1}: ${f.a.kurz}\n` + f.l.map(x => `- ${x.c[0]} (Nummer ${x.c[2]}; ${x.c[4]})`).join("\n")).join("\n");
+  kopierText = `Probe-Abschlussklausur „${K.titel}“: ${zahl(ges)} von 100 Punkten (geschätzt: ${sch})\n` + (sw ? `Sprachrichtigkeit: ${sw.stufeR}. Darstellung: ${sw.stufeD}. ${sw.text}\n` : "") + (schritte.length ? "Als Nächstes lerne ich:\n" + schritte.map((x, n) => `${n + 1}. ${x.name}: ${x.orte.map(o => o.text).join("; ")}`).join("\n") + "\n" : "") + fehlt.map(f => `Aufgabe ${f.i + 1}: ${f.a.kurz}\n` + f.l.map(x => `- ${x.c[0]} (Nummer ${x.c[2]}; ${x.c[4]})`).join("\n")).join("\n");
 }
 
 /* ---------- Claude (nur in der Claude-Version) ---------- */
