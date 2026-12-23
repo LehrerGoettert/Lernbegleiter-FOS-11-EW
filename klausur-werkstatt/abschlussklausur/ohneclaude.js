@@ -71,7 +71,8 @@ const OHNECLAUDE = (() => {
   const NOT = ["ich will nicht mehr leben|ich mag nicht mehr leben|ich will sterben|mich umbringen|mir was antun|mir etwas antun|mich ritzen|ich ritze mich|mir geht es gerade sehr schlecht|mir geht es sehr schlecht|mir gehts sehr schlecht|mir geht es richtig schlecht|mir geht es selber schlecht|mir geht es selbst schlecht|ich halte das nicht mehr aus|ich kann nicht mehr"];
   const WERTUNG = ["gemein|nett|netter|faul|doof|schlimm|unfair|voll|krass|mega|streng|strenge|leider|zum glueck|kein bock|keinen bock|schlecht behandelt|nicht gut von|sehr gemein|autoritaer|demokratisch|bindungsverhalten|risikofaktor"];
   const REDE = /\b(sagt|sagte|meint|meinte|berichtet|erzählt|schreibt|behauptet|vermutet|findet|glaubt|erklärt)\b[^.!?]{0,60}(,\s*(dass?|er|sie|es|der|die|das|ein|ihr|Kinder|Fiete|Oskar|Milan|Henrik|Emil)\b|:)|\b(sei|seien|habe|hätten?|gebe|gehe|müsse|solle|könne|könnten|mache|wolle)\b/gi;
-  const abgebrochen = t => t.length > 40 && !/[.!?…“")\]]\s*$/.test(t) && !/\n\s*[-•*].*$/.test(t) && /[.!?]/.test(t);
+  const LOSE = /\s(und|oder|aber|weil|dass?|wenn|ist|sind|hat|der|die|den|dem|ein|eine|einen|zu|mit|von|auf|in|im|für|nicht|sich|als|wie|durch|sein|ihr|er|sie|es)\s*,?\s*$/i;
+  const abgebrochen = t => t.length > 40 && !/[.!?…“")\]]\s*$/.test(t) && !/\n\s*[-•*].*$/.test(t) && (LOSE.test(t) || worte(t).length / ((t.match(/[.!?](\s|$)/g) || []).length || 1) < 25 && /[.!?]\s/.test(t));
 
   function abstand(text, S, W, kopie) {
     const z = zeilen(text), rede = (text.match(REDE) || []).length;
@@ -97,7 +98,7 @@ const OHNECLAUDE = (() => {
       let wert = da.length >= m.ja ? 1 : da.length >= m.teil ? .5 : 0;
       if (wert && (m.muss || []).some(b => !finde(b, S))) wert = 0;
       const offen = (m.fuerja || []).filter(b => !finde(b, S));
-      if (wert === 1 && offen.length) { wert = .5; offen.forEach(b => fehlt.unshift(lies(b).name)); }
+      if (wert === 1 && offen.length) { wert = .5; fehlt.length = 0; offen.forEach(b => fehlt.push(lies(b).name)); }
       const falsch = (m.f || []).filter(b => finde(b, S)).map(b => lies(b).name);
       if (falsch.length) wert = 0;
       if (lage === "abgeschrieben" && wert === 1) wert = .5;
@@ -109,14 +110,14 @@ const OHNECLAUDE = (() => {
     const gute = X.filter(x => x.wert).sort((a, b) => b.wert - a.wert || b.k.p - a.k.p), offen = X.filter(x => x.wert < 1).sort((a, b) => (b.k.p * (1 - b.wert)) - (a.k.p * (1 - a.wert)));
     let gut = "", schritt = "";
     const fehler = [];
-    if (gute.length) { const g = gute[0], st = g.stelle && lage !== "abgeschrieben" ? ` Bei dir steht zum Beispiel: „${kurz(g.stelle).replace(/[„“]/g, "'")}“` : ""; gut = (g.wert === 1 ? `Gelungen ist: ${name(g)}.` : `Ein guter Anfang ist: ${name(g)}.`) + st; }
+    if (gute.length) { const g = gute[0], st = g.stelle && lage !== "abgeschrieben" ? ` Bei dir steht zum Beispiel: „${kurz(g.stelle).replace(/[„“]/g, "'")}“` : ""; gut = (g.wert === 1 ? `${name(g)}.` : `Ein guter Anfang: ${name(g)}.`) + st; }
     if (lage === "leer") fehler.push("Hier steht noch zu wenig für eine Rückmeldung.");
     if (lage === "abgeschrieben") fehler.push("Vieles steht fast wörtlich im Material. Schreib es in eigenen Worten.");
     if (lage === "musterloesung") fehler.push("Dein Text klingt fast wie die Musterlösung. Die Punkte sagen deshalb wenig über dein eigenes Können.");
     X.forEach(x => (x.falsch || []).forEach(t => t && fehler.push(t)));
     if (lage === "normal" && theorie && X.filter(x => x.wert).length <= 1 && !finde(theorie, S)) fehler.push("Dein Text erzählt den Fall nach. In dieser Aufgabe erklärst du ihn mit Fachbegriffen.");
     if (lage === "abgebrochen") fehler.push("Dein Text bricht mitten im Satz ab. Schreib ihn zu Ende.");
-    if (lage !== "leer") for (const x of offen) { if (fehler.length >= 3) break; if ((x.falsch || []).length) continue; fehler.push(x.fehlt.length ? `${name(x)}: Es fehlt noch ${x.fehlt.slice(0, 2).join(" und ")}.` : `${name(x)}: Das fehlt noch oder ist zu knapp.`); }
+    if (lage !== "leer") for (const x of offen) { if (fehler.length >= 3) break; if ((x.falsch || []).length) continue; fehler.push(x.fehlt.length ? `${name(x)}: Es fehlt noch: ${x.fehlt.slice(0, 2).join("; ")}.` : `${name(x)}: Das fehlt noch oder ist zu knapp.`); }
     if (lage === "leer") schritt = "Schreib zuerst zwei einfache Sätze: Um wen geht es, und was passiert?";
     else if (lage === "musterloesung") schritt = "Leg die Musterlösung weg und schreib die Aufgabe noch einmal in eigenen Worten.";
     else if (offen.length) { const x = offen.find(o => (o.falsch || []).length) || offen[0]; schritt = x.m.schritt || `Schreib zwei bis drei Sätze zu diesem Punkt: ${name(x)}.`; }
