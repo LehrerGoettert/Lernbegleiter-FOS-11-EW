@@ -186,5 +186,5 @@ Antworte nur mit JSON:
     return {stufeR: RECHT[recht].name, stufeD: STUFE_D[stufeD], stufeDZahl: stufeD, von, bis, text};
   }
   const FOTO = "Auf Fotos sind die Stufen für Sprache und Schrift nur eine grobe Schätzung.";
-  return {FOTO, SCHRIFT, schriftAnfrage, schriftJson, schriftTipp, schrift, MIN, PASSUS, QUELLE, RECHT, DARST, woerter, anfrage, lese, hinweise, wirkung};
+  return {FALSCH, FOTO, SCHRIFT, schriftAnfrage, schriftJson, schriftTipp, schrift, MIN, PASSUS, QUELLE, RECHT, DARST, woerter, anfrage, lese, hinweise, wirkung};
 })();

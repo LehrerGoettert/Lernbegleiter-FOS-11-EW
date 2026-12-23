@@ -193,12 +193,12 @@ function auswerten(K, s) {
    <p class="rm f" id="estFehlt" hidden>Trag bei allen drei Aufgaben eine Zahl ein.</p>
    <div class="reihe" style="margin-top:20px"><button type="button" class="haupt" data-est>Musterlösung und Kriterien zeigen</button></div></section>`;
   return `<section class="bogen"><h2>So gehst du vor</h2>
-   <ol><li>Lies deinen Text zu Aufgabe 1 und danach die Musterlösung.</li><li>Entscheide bei jedem Kriterium ehrlich: Kommt es in deinem Text vor? Such die Stelle.</li>${KI ? "<li>Du kannst Claude um einen Tipp oder eine Rückmeldung bitten. Claude setzt dann einen Vorschlag bei den Kriterien. Prüfe ihn, denn auch Claude macht Fehler.</li>" : "<li>Noch besser: Tausche deinen Text mit jemandem aus deiner Klasse.</li>"}<li>Unten siehst du dein Ergebnis und was du als Nächstes lernst und wo du es findest.</li></ol>
+   <ol><li>Lies deinen Text zu Aufgabe 1 und danach die Musterlösung.</li><li>Entscheide bei jedem Kriterium ehrlich: Kommt es in deinem Text vor? Such die Stelle.</li>${KI ? "<li>Du kannst Claude um einen Tipp oder eine Rückmeldung bitten. Claude setzt dann einen Vorschlag bei den Kriterien. Prüfe ihn, denn auch Claude macht Fehler.</li>" : "<li>Getippten Text kann die Seite automatisch einschätzen. Sie sucht nach typischen Wörtern und versteht den Text nicht wirklich. Prüfe jeden Vorschlag. Dein Text bleibt auf deinem Gerät.</li><li>Noch besser: Tausche deinen Text mit jemandem aus deiner Klasse.</li>"}<li>Unten siehst du dein Ergebnis und was du als Nächstes lernst und wo du es findest.</li></ol>
    <details><summary>Situationsbeschreibung noch einmal lesen</summary>${fallHtml(K)}</details></section>
    ${AUFG.map((a, i) => `<section class="bogen"><h2>Aufgabe ${i + 1}: ${a.kurz}</h2>${aufgText(a, i)}
     <details${s.txt[i] ? " open" : ""}><summary>Mein Text</summary>${s.txt[i] ? `<div class="text">${esc(s.txt[i])}</div>` : `<p class="leise">Du hast hier nichts getippt. Leg dein Blatt oder deine OneNote-Seite daneben${KI ? " oder lade unten Fotos hoch" : ""}.</p>`}</details>
     ${KI ? `<label class="feld" for="f${i}">Fotos oder Screenshots deiner Seiten</label><input type="file" id="f${i}" accept="image/*" multiple data-foto="${i}"><div class="bilder" id="b${i}"></div>
-    <div class="reihe"><button type="button" data-ki="tipp" data-i="${i}">Tipp von Claude</button><button type="button" class="haupt" data-ki="rueck" data-i="${i}">Rückmeldung von Claude</button></div><div id="ki${i}" aria-live="polite"></div>` : ""}
+    <div class="reihe"><button type="button" data-ki="tipp" data-i="${i}">Tipp von Claude</button><button type="button" class="haupt" data-ki="rueck" data-i="${i}">Rückmeldung von Claude</button></div><div id="ki${i}" aria-live="polite"></div>` : `<div class="reihe"><button type="button" class="haupt" data-auto="${i}">Text automatisch einschätzen</button></div><div id="ki${i}" aria-live="polite"></div>`}
     <details><summary>Tipp zum Überarbeiten</summary><p>${esc(K.tips[i])}</p></details>
     <details><summary>Musterlösung</summary><div class="muster"><p class="leise">So kann eine sehr gute Lösung aussehen. Deine darf kürzer sein und andere Theorien oder Ideen nutzen, wenn sie zum Fall passen und begründet sind.${i === 1 ? " " + esc(K.auch) : ""}</p>${K.loes[i].map(p => `<p>${esc(verweise(K, p))}</p>`).join("")}</div></details>
     <h3 style="margin-top:18px">Was kommt in deinem Text vor?</h3>${i === 1 ? `<p class="leise">Hast du ein anderes passendes Thema gewählt, dann zähle die Punkte dafür entsprechend: Theorie erklärt, belegt und begründet.</p>` : ""}
@@ -206,10 +206,9 @@ function auswerten(K, s) {
     <p style="margin-top:14px"><b id="s${i}"></b></p></section>`).join("")}
    <section class="bogen" id="spr"><h2>Sprache und Darstellung</h2>
     <p>${SPRACHE.PASSUS}</p>
-    ${KI ? `<p>Claude prüft Rechtschreibung, Grammatik, Zeichensetzung und Darstellung in allen drei Aufgaben zusammen.</p><div class="reihe"><button type="button" class="haupt" data-ki="sprache">Sprache von Claude prüfen lassen</button></div><div id="kis" aria-live="polite"></div>` : ""}
-    ${sprachHinweise(s)}
+    ${KI ? `<p>Claude prüft Rechtschreibung, Grammatik, Zeichensetzung und Darstellung in allen drei Aufgaben zusammen.</p><div class="reihe"><button type="button" class="haupt" data-ki="sprache">Sprache von Claude prüfen lassen</button></div><div id="kis" aria-live="polite"></div>` : `<p>Die Seite prüft getippten Text aus allen drei Aufgaben zusammen. Sie findet viele Rechtschreibfehler, aber nicht alle Fehler bei Grammatik und Zeichensetzung.</p><div class="reihe"><button type="button" class="haupt" data-auto="s">Sprache automatisch prüfen</button></div><div id="kis" aria-live="polite"></div>`}
     <h3 style="margin-top:18px">Sprachrichtigkeit</h3>
-    <p>${KI ? "Claude setzt hier einen Vorschlag. Du kannst auch selbst prüfen: " : ""}Nimm einen Absatz mit ungefähr 100 Wörtern. Lies ihn Satz für Satz von hinten nach vorn und zähle alle Fehler. ${KI ? "" : "Noch besser zählt jemand aus deiner Klasse. Auch die Rechtschreibprüfung in Word hilft."}</p>
+    <p>${KI ? "Claude setzt hier einen Vorschlag. Du kannst auch selbst prüfen: " : "Die automatische Prüfung setzt hier einen Vorschlag. Du kannst auch selbst prüfen: "}Nimm einen Absatz mit ungefähr 100 Wörtern. Lies ihn Satz für Satz von hinten nach vorn und zähle alle Fehler. ${KI ? "" : "Noch besser zählt jemand aus deiner Klasse. Auch die Rechtschreibprüfung in Word hilft."}</p>
     <div class="reihe" id="sr" role="group" aria-label="Sprachrichtigkeit">${rechtKnoepfe(s)}</div>
     <h3 style="margin-top:18px">Darstellung</h3>
     ${SPRACHE.DARST.map((d, j) => `<div class="krit" role="group" aria-label="${esc(d)}"><p>${esc(d)}</p><div class="reihe" id="sd${j}">${darstKnoepfe(s, j)}</div></div>`).join("")}
@@ -229,11 +228,6 @@ function schriftZeigen(s) {
   const t = SPRACHE.SCHRIFT[s.spr.h]?.text || "";
   document.getElementById("sh").innerHTML = SPRACHE.SCHRIFT.map((x, w) => knopf("h", w, s.spr.h === w, x.name)).join("");
   p.textContent = t; p.hidden = !t;
-}
-function sprachHinweise(s) {
-  if (KI || !s.txt.some(t => t.trim())) return "";
-  const l = s.txt.flatMap((t, i) => SPRACHE.hinweise(t).map(h => ({...h, i})));
-  return `<h3 style="margin-top:18px">Das ist der Seite aufgefallen</h3><p class="leise">Die Seite erkennt nur einige typische Fehler. Die meisten musst du selbst finden.</p>${l.length ? `<ul class="spr">${l.map(h => `<li>Aufgabe ${h.i + 1}: ${h.stelle ? `<q>${esc(h.stelle)}</q><br>` : ""}${esc(h.text)}</li>`).join("")}</ul>` : `<p>Keiner dieser typischen Fehler kommt in deinem Text vor.</p>`}`;
 }
 /* Wirkung auf die Note, erst wenn der Selbstcheck vollständig ist */
 function sprachWirkung(s, punkte) {
@@ -351,6 +345,45 @@ async function frageSprache(K, btn) {
   } finally { btn.disabled = false; }
 }
 
+/* ---------- Automatische Einschätzung ohne Claude (nur auf der freien Seite) ---------- */
+let auto; const holeAuto = () => auto || (auto = ["muster_abschluss.js", "ohneclaude.js", "wortliste.js", "sprachcheck.js"].reduce((p, f) => p.then(() => new Promise((ok, no) => { const x = document.createElement("script"); x.src = f; x.onload = ok; x.onerror = no; document.head.append(x); })), Promise.resolve()).catch(e => { auto = null; throw e; }));
+const THEORIE = "theorie|bowlby|hurrelmann|lewin|schindler|resilienz|risikofaktor|bindung|autorit|laissez|omega|alpha|effekt|entwicklungsaufgabe|realität|phase|säule|asch";
+async function schaetze(K, was, btn) {
+  const s = stand(K.id), i = +was, out = document.getElementById("ki" + was), texte = AUFG.map((a, n) => ({name: `Aufgabe ${n + 1}: ${a.kurz}`, text: s.txt[n]}));
+  const sag = (t, f) => { const p = document.createElement("p"); p.className = "rm" + (f ? " f" : ""); p.textContent = t; out.append(p); };
+  out.textContent = "";
+  if (was === "s" ? SPRACHE.woerter(texte) < SPRACHE.MIN : !s.txt[i].trim()) return sag(was === "s" ? `Für die Prüfung brauchst du mindestens ${SPRACHE.MIN} getippte Wörter in allen Aufgaben zusammen. Handschrift kann diese Seite nicht lesen.` : "Die Seite kann nur getippten Text einschätzen. Hast du auf Papier geschrieben, geh die Kriterien unten selbst durch.", 1);
+  btn.disabled = true;
+  try {
+    await holeAuto();
+    if (was === "s") {
+      const v = SPRACHCHECK.pruefe(texte, [K.titel, ...K.fall, ...K.loes.flat()].join(" ").replace(/\[\[.*?\]\]/g, ""));
+      if (v.muster.length) {
+        const h = document.createElement("h3"), ul = document.createElement("ul"); h.textContent = "Darauf achtest du beim Überarbeiten"; ul.className = "spr";
+        v.muster.forEach(m => { const li = document.createElement("li"), b = document.createElement("b"); b.textContent = m.art; li.append(b, document.createElement("br"), `Du schreibst: „${m.stelle}“`, document.createElement("br"), ...(m.besser ? [`Richtig: „${m.besser}“`, document.createElement("br")] : []), m.regel); ul.append(li); });
+        out.append(h, ul);
+      } else sag("Die Seite hat keine Rechtschreibfehler gefunden. Lies trotzdem noch einmal auf Grammatik und Kommas durch.");
+      s.spr = {r: v.recht, d: v.darst, h: s.spr.h}; sichern();
+      document.getElementById("sr").innerHTML = rechtKnoepfe(s); v.darst.forEach((_, j) => document.getElementById("sd" + j).innerHTML = darstKnoepfe(s, j)); ergebnis(K);
+      return sag("Die Seite hat die Einschätzung unten vorläufig ausgefüllt. Sie kann sich irren. Prüfe sie und ändere, was nicht stimmt.");
+    }
+    const v = OHNECLAUDE.bewerte({text: s.txt[i], kriterien: K.k[i].map((c, j) => ({id: "k" + j, t: c[0], p: c[1]})), muster: Object.fromEntries(MUSTER[K.id][i].map((m, j) => ["k" + j, m])), material: K.fall.join(" "), loesung: musterText(K, i), theorie: i === 1 ? THEORIE : ""});
+    if (v.notlage) return sag(LAGE.notlage);
+    if (v.lage === "leer") return sag(LAGE.kein_versuch);
+    if (v.lage === "musterloesung") return v.fehler.concat(v.schritt).forEach(t => sag(t, 1));
+    if (v.gut) sag("Das ist gelungen: " + v.gut);
+    const offen = K.k[i].map((c, j) => ({c, w: v.kriterien["k" + j]})).filter(x => x.w !== "ja").sort((a, b) => b.c[1] * (b.w === "nein" ? 2 : 1) - a.c[1] * (a.w === "nein" ? 2 : 1)).slice(0, 2);
+    const irrtum = v.fehler.filter(t => !/oder ist zu knapp\.$/.test(t)); // nur Aussagen über Irrtümer und die Lage des Textes
+    if (irrtum.length) sag(irrtum.join(" "), 1);
+    offen.forEach(x => sag((x.w === "nein" ? "Das fehlt noch: " : "Das ist erst teilweise da: ") + x.c[0].replace(/([^?.!])$/, "$1.")));
+    if (offen.length) sag("Dein nächster Schritt: Nimm dir einen dieser Punkte vor und schreib dazu zwei bis drei Sätze mit einer Textstelle.");
+    const map = {ja: 1, teilweise: .5, nein: 0};
+    K.k[i].forEach((_, j) => { const id = i + "-" + j; s.ew[id] = map[v.kriterien["k" + j]] ?? 0; if (s.stelle) delete s.stelle[id]; document.getElementById("k" + id).innerHTML = kritKnoepfe(s, i, j); document.getElementById("q" + id).textContent = ""; });
+    sichern(); ergebnis(K);
+    sag("Die Seite hat die Kriterien unten vorläufig eingeschätzt. Sie sucht nur nach typischen Wörtern. Prüfe jedes Kriterium mit der Musterlösung und ändere, was nicht stimmt.");
+  } catch (e) { out.textContent = ""; sag("Das hat nicht geklappt. Lade die Seite neu oder geh die Kriterien selbst durch.", 1); } finally { btn.disabled = false; }
+}
+
 /* ---------- Bedienung ---------- */
 const aktuell = () => KLAUSUREN.find(K => "#" + K.id === location.hash);
 function male() { clearInterval(takt); const K = aktuell(); K ? klausur(K) : uebersicht(); }
@@ -372,6 +405,7 @@ app.addEventListener("click", e => {
   else if (d.krit) { s.ew[d.krit] = +d.w; sichern(); const [i, j] = d.krit.split("-"), box = document.getElementById("k" + d.krit); box.innerHTML = kritKnoepfe(s, i, j); box.querySelector(`[data-w="${d.w}"]`).focus(); ergebnis(K); }
   else if (d.spr === "h") { s.spr.h = +d.w; sichern(); schriftZeigen(s); document.querySelector(`#sh [data-w="${d.w}"]`).focus(); }
   else if (d.spr) { const w = +d.w, r = d.spr === "r", box = document.getElementById(r ? "sr" : "sd" + d.spr); if (r) s.spr.r = w; else s.spr.d[d.spr] = w; sichern(); box.innerHTML = r ? rechtKnoepfe(s) : darstKnoepfe(s, +d.spr); box.querySelector(`[data-w="${w}"]`).focus(); ergebnis(K); }
+  else if (d.auto) schaetze(K, d.auto, b);
   else if (d.ki === "sprache") frageSprache(K, b);
   else if (d.ki) frage(K, d.ki, +d.i, b);
   else if ("kopieren" in d) navigator.clipboard.writeText(kopierText).then(() => "Kopiert. Füg die Liste in OneNote ein.", () => "Kopieren ging nicht. Mach einen Screenshot.").then(t => document.getElementById("kopiert").textContent = t);
