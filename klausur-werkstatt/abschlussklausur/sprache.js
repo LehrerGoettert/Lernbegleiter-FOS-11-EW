@@ -10,7 +10,7 @@
    SPRACHE.schrift(antwort)            Hinweis als Text aus antwort.schrift, "" wenn gut lesbar
    SPRACHE.schriftTipp                 Zusatzregel für die Anfrage „Tipp“, nur mit Bildern
    SPRACHE.hinweise(text)              typische Fehler, die sich ohne Claude finden lassen: [{stelle, text}]
-   SPRACHE.wirkung(recht, darst, punkte, noten)  {stufeR, stufeD, von, bis, text}. noten = [[87, "sehr gut"], …], punkte = null, wenn noch offen */
+   SPRACHE.wirkung(recht, darst, punkte, noten)  {stufeR, stufeD, stufeDZahl: 0–3, von, bis, text}. noten = [[87, "sehr gut"], …], punkte = null, wenn noch offen */
 "use strict";
 const SPRACHE = (() => {
   const MIN = 80; // darunter kein Urteil
@@ -135,7 +135,7 @@ Antworte nur mit JSON:
           : ` Aus „${n}“ wäre dann wahrscheinlich „${a}“ oder „${b}“ geworden.`;
       }
     }
-    return {stufeR: RECHT[recht].name, stufeD: STUFE_D[stufeD], von, bis, text};
+    return {stufeR: RECHT[recht].name, stufeD: STUFE_D[stufeD], stufeDZahl: stufeD, von, bis, text};
   }
   return {SCHRIFT, schriftAnfrage, schriftJson, schriftTipp, schrift, MIN, PASSUS, QUELLE, RECHT, DARST, woerter, anfrage, lese, hinweise, wirkung};
 })();
