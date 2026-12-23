@@ -380,7 +380,7 @@ async function schaetze(K, was, btn) {
     const map = {ja: 1, teilweise: .5, nein: 0};
     K.k[i].forEach((_, j) => { const id = i + "-" + j; s.ew[id] = map[v.kriterien["k" + j]] ?? 0; if (s.stelle) delete s.stelle[id]; document.getElementById("k" + id).innerHTML = kritKnoepfe(s, i, j); document.getElementById("q" + id).textContent = ""; });
     sichern(); ergebnis(K);
-    sag("Die Seite hat die Kriterien unten vorläufig eingeschätzt. Sie sucht nur nach typischen Wörtern. Prüfe jedes Kriterium mit der Musterlösung und ändere, was nicht stimmt.");
+    sag(`Die Seite hat die Kriterien unten vorläufig eingeschätzt. Sie sucht nur nach typischen Wörtern und kann um ${Math.round(AUFG[i].pts / 5)} Punkte danebenliegen, selten auch um mehr. Prüfe jedes Kriterium mit der Musterlösung und ändere, was nicht stimmt.`);
   } catch (e) { out.textContent = ""; sag("Das hat nicht geklappt. Lade die Seite neu oder geh die Kriterien selbst durch.", 1); } finally { btn.disabled = false; }
 }
 
