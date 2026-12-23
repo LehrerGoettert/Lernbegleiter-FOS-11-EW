@@ -15,7 +15,7 @@
 "use strict";
 const SPRACHE = (() => {
   const MIN = 80; // darunter kein Urteil
-  const PASSUS = "Für Darstellung und Sprachrichtigkeit gibt es in der Abschlussprüfung keine extra Punkte. Es wird erwartet, dass du beides kannst. Machst du viele Fehler oder ist dein Text schwer zu verstehen, werden Punkte abgezogen.";
+  const PASSUS = "Für Darstellung und Sprachrichtigkeit gibt es in der Abschlussprüfung keine extra Punkte. Es wird erwartet, dass du beides kannst. Ein paar kleine Fehler sind unter Zeitdruck normal und kosten nichts. Machst du viele Fehler oder ist dein Text schwer zu verstehen, werden Punkte abgezogen.";
   /* Beleg: § 8 Abs. 3 APO-BK (Häufige Verstöße gegen die sprachliche Richtigkeit sind bei der Note angemessen zu berücksichtigen, ohne feste Zahl).
      Obergrenze 30 von 100 Punkten, nur als Abzug: Vorgabe der Fachlehrkraft vom 23.12.2026.
      Die Abstufung darunter ist eine eigene Orientierung. Der volle Abzug gilt nur, wenn Sprache und Darstellung beide auf der schlechtesten Stufe sind. */
@@ -55,7 +55,8 @@ const SPRACHE = (() => {
     const foto = x.ursache === "foto" ? "Dein Foto ist schwer zu lesen. Das liegt wahrscheinlich nicht an deiner Schrift. Mach ein neues Foto bei gutem Licht, gerade von oben und scharf, und hol dir dann die Rückmeldung noch einmal." : "";
     return [foto || SCHRIFT[n].text, t(x.grund), st.length ? "Nicht sicher lesbar: " + st.join("; ") + "." : "", foto ? "" : t(x.tipp)].filter(Boolean).join(" ");
   }
-  const ABZUG = [[0, 0], [0, 4], [2, 9], [6, 15], [12, 21], [18, 26], [24, 30]]; // Summe der beiden Stufen → Abzug von … bis. Nachbarstufen überlappen sich, weil die Einschätzung um eine Stufe schwanken kann
+  /* Abzug von … bis je Stufe, beides wird addiert (höchstens 30). Ein paar kleine Fehler (Stufe 1) kosten nichts: Vorgabe der Fachlehrkraft vom 23.12.2026. */
+  const ABZUG_R = [[0, 0], [0, 0], [3, 12], [12, 18]], ABZUG_D = [[0, 0], [0, 3], [3, 8], [8, 12]];
 
   const woerter = texte => texte.reduce((n, t) => n + (t.text.match(/[\p{L}\d]+/gu) || []).length, 0);
 
@@ -168,9 +169,9 @@ Antworte nur mit JSON:
   function wirkung(recht, darst, punkte, noten) {
     if (![0, 1, 2, 3].includes(recht) || !Array.isArray(darst) || DARST.some((_, i) => ![0, 1, 2].includes(darst[i]))) return null;
     const sum = darst.slice(0, DARST.length).reduce((a, x) => a + x, 0), stufeD = sum <= 1 ? 0 : sum <= 4 ? 1 : sum <= 7 ? 2 : 3;
-    const [von, bis] = ABZUG[recht + stufeD], note = p => noten.find(x => Math.round(p) >= x[0])[1];
+    const [von, bis] = [0, 1].map(i => ABZUG_R[recht][i] + ABZUG_D[stufeD][i]), note = p => noten.find(x => Math.round(p) >= x[0])[1];
     let text;
-    if (!bis) text = "Sprache und Darstellung hätten deine Note wahrscheinlich nicht verschlechtert.";
+    if (!bis) text = recht ? "Ein paar kleine Fehler sind unter Zeitdruck normal. Sie hätten dich wahrscheinlich keine Punkte gekostet." : "Sprache und Darstellung hätten deine Note wahrscheinlich nicht verschlechtert.";
     else {
       text = `Sprache und Darstellung hätten dich wahrscheinlich ${von ? `etwa ${von} bis ${bis}` : `höchstens ${bis}`} von 100 Punkten gekostet.`;
       if (punkte != null) {
