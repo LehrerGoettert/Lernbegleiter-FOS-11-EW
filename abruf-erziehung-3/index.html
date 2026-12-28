@@ -158,7 +158,7 @@ const Q=[
   return r}},
 {n:3,nr:'E10, E8',q:'Text 4, Abschnitt 3 und Text 3, Abschnitt 5',max:2,typ:'text',warum:["Ohne Gegenpol erkennst du nicht, was bei Chris zu viel ist.", "Ohne Stil fehlt die Verbindung zu Text 3."],
  sit:'Chris’ Mutter zieht ihm mit fünf Jahren noch die Schuhe an, trägt ihn die Treppe hoch und lässt ihn nie allein etwas ausprobieren.',
- frage:'Bearbeite beide Teile.\nWelcher Gegenpol zeigt sich hier?\nWelcher Erziehungsstil aus Text 3 passt?',felder:['Gegenpol','Erziehungsstil'],
+ frage:'Bearbeite beide Teile.\nWelcher Gegenpol zeigt sich hier?\nWelcher Stil oder welches Muster aus Text 3 passt?',felder:['Gegenpol','Erziehungsstil'],
  loesung:'Emotionale Überhitzung (klammernde, überbehütende Liebe); auch Achtung ist geschwächt, weil ihm nichts zugetraut wird. Stil: überbehütend.',
  grade(a){const g=norm(a[0]),s=norm(a[1]);const r=new R(this);
   r.t(hit(g,['ueberhitz','missacht','=zutrau','nichts zutrau','klammer']),hitP(g,['zu viel','viel liebe','=ueber','behuet','verwoehn','zu sehr']),1,'Passender Gegenpol.','Nenne noch den Fachbegriff: emotionale Überhitzung.',hit(g,['kaelte','kalt'])?'Nicht Kälte: Chris bekommt eher zu viel. Der Gegenpol ist emotionale Überhitzung.':'Der Gegenpol ist emotionale Überhitzung: klammernde, überbehütende Liebe.');
@@ -167,7 +167,7 @@ const Q=[
 {n:4,nr:'E8',q:'Text 3, Abschnitte 4 und 5',max:2,typ:'text',satz:[5],warum:["Ohne die Grenze erkennst du nicht, warum Lewin hier nicht reicht.", "Ohne anderes Modell bleibt es bei Kritik ohne Lösung."],
  sit:'Jemand versucht, Chris’ Mutter einem der drei Stile nach Lewin zuzuordnen, und kommt nicht weiter.',
  frage:'Bearbeite beide Teile.\nWarum passt sie schlecht in Lewins Modell?\nWelches Modell hilft weiter?',felder:['Deine Antwort'],
- loesung:'Lewin unterscheidet nur nach Lenkung, die Wärme fehlt als Dimension. Chris’ Mutter zeigt viel Wärme, lenkt aber auf eine Art, die keinem Typ entspricht. Weiter helfen die Stile nach Baumrind. Maccoby und Martin haben sie nach zwei Dimensionen geordnet: Lenkung/Anforderung und Wärme/Zuwendung. Text 3 nennt dazu als weiteres Muster „überbehütend“. Er passt zu Chris’ Mutter, stammt aber nicht von Baumrind selbst.',
+ loesung:'Lewin unterscheidet nur nach Lenkung, die Wärme fehlt als Dimension. Chris’ Mutter zeigt viel Wärme, lenkt aber auf eine Art, die keinem Typ entspricht. Weiter helfen die Stile nach Baumrind. Maccoby und Martin haben sie nach zwei Dimensionen geordnet: Lenkung/Anforderung und Wärme/Zuwendung. Text 3 nennt dazu als weiteres Muster „überbehütend“. Es passt zu Chris’ Mutter, stammt aber nicht von Baumrind selbst.',
  grade(a){const t=norm(a.join(' '));const r=new R(this);
   r.c(hit(t,['waerme','zuwendung','dimension','nur lenkung','nur fuehrung','idealtyp','zu einfach','nur drei','keine waerme','ohne waerme','liebevoll','=liebe','herzlich','zuneigung','emotional','weder']),1,'Du nennst die Grenze des Lewin-Modells.','Nenne die Grenze: Bei Lewin fehlt die Wärme als Dimension.');
   r.c(hit(t,['baumrind','maccoby','zwei dimension','=zwei','ueberbehuet','autoritativ','permissiv']),1,'Du nennst das Modell, das weiterhilft.','Nenne die Stile nach Baumrind mit den zwei Dimensionen (Lenkung und Wärme).');
