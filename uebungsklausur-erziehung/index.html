@@ -70,6 +70,14 @@ nav a{color:var(--pe);font-weight:700;padding:8px 0}
 @media(max-width:760px){.mat li,.mat li>b,.mat li>span{display:inline}.mat li>b:not(:empty){font-size:12px;font-weight:700;vertical-align:super;padding-right:3px}.mat li.p::before{content:'\A\A';white-space:pre}}
 @media(max-width:600px){.plan{flex-direction:column}.plan div{flex:none!important;text-align:left;padding:6px 10px}}
 </style>
+<style id="stift-css">
+.stift{border:1px solid var(--line,var(--rand));border-radius:12px;background:var(--card,var(--papier));margin:0 0 14px;padding:0}
+.stift>summary{cursor:pointer;font-weight:700;padding:12px 16px;min-height:44px}
+.stift>div{padding:0 16px 14px}.stift p,.stift li{max-width:70ch}.stift ul{margin:8px 0;padding-left:20px}.stift li{margin:0 0 8px}
+.stift textarea{display:block;width:100%;min-height:130px;margin:6px 0 10px}
+body.frag .stift{display:none}
+@media print{.stift{display:none}}
+</style>
 </head>
 <body>
 <header><div>
@@ -95,6 +103,20 @@ nav a{color:var(--pe);font-weight:700;padding:8px 0}
 
 <section id="work" hidden>
   <nav aria-label="Abschnitte"><a href="#klausur">1. Klausur schreiben</a><a href="#rueck">2. Rückmeldung holen</a><a href="#sprache">3. Sprache prüfen</a><a href="#ausw">4. Auswertung ansehen</a></nav>
+
+<details class="stift" id="stift"><summary>Stift, Tastatur oder Sprache: So füllst du die Felder aus</summary><div>
+<p>Alle Wege zählen gleich. Nimm den, der bei dir klappt.</p>
+<label for="stiftTest"><b>Teste deinen Stift:</b> Schreib „Hallo“ mit dem Stift in dieses Feld.</label>
+<textarea id="stiftTest" placeholder="Probefeld, wird nicht gespeichert"></textarea>
+<p>Wird deine Schrift zu getipptem Text? Dann klappt dein Stift in allen Feldern. Wenn nicht, hilft dir diese Liste:</p>
+<ul>
+<li><b>iPad mit Apple Pencil oder Logitech Crayon:</b> Schalte „Kritzeln“ ein (Einstellungen, dann Apple Pencil). Schreib danach direkt ins Feld. Ein Wort löschst du, indem du es durchkritzelst.</li>
+<li><b>iPad mit einem anderen Stift (Nachbau):</b> Ob es klappt, hängt vom Stift ab. Klappt der Test nicht, schreib in der App „Notizen“, markiere deine Schrift, tippe auf „Als Text kopieren“ und füge den Text hier ein. In OneNote auf dem iPad geht das nicht.</li>
+<li><b>Windows-Tablet:</b> Öffne die Seite am besten in Edge und schreib direkt ins Feld. Klappt es nicht, schalte die Handschrift ein (Einstellungen, Bluetooth und Geräte, Stift und Windows Ink). Oder öffne die Bildschirmtastatur und wähle dort den Schreibbereich.</li>
+<li><b>Ohne passenden Stift:</b> Tippe oder diktiere. Zum Diktieren tippst du ins Feld und dann auf das Mikrofon der Tastatur.</li>
+</ul>
+<p style="margin-bottom:0"><b>Zum Schluss:</b> Lies den getippten Text noch einmal durch. Die Erkennung macht manchmal Fehler.</p>
+</div></details>
 
   <h2 id="klausur">1. Klausur schreiben</h2>
   <div class="card">

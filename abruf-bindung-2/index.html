@@ -85,6 +85,15 @@ input:disabled,textarea:disabled{opacity:.75}
 @media(max-width:640px){.res table,.res tbody,.res tr,.res td{display:block;width:auto!important}.res thead{display:none}.res tr{border:1px solid var(--line);border-radius:8px;margin:0 0 10px;padding:4px}.res td{border:0;padding:4px 6px}.res td:first-child,.res th:first-child{white-space:nowrap}.res td.n{text-align:left}.ml{display:inline}.res td[data-l]::before{content:attr(data-l);display:block;font-weight:700;font-size:13px;color:var(--mut)}}
 .timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:20px}
 </style>
+<style id="stift-css">
+.stift{border:1px solid var(--line,var(--rand));border-radius:12px;background:var(--card,var(--papier));margin:0 0 14px;padding:0}
+.stift>summary{cursor:pointer;font-weight:700;padding:12px 16px;min-height:44px}
+.stift>div{padding:0 16px 14px}.stift p,.stift li{max-width:70ch}.stift ul{margin:8px 0;padding-left:20px}.stift li{margin:0 0 8px}
+.stift textarea{display:block;width:100%;min-height:130px;margin:6px 0 10px}
+body.frag .stift{display:none}
+@media print{.stift{display:none}}
+textarea,textarea.hand{min-height:130px;line-height:1.6}input[type=text]{min-height:52px}
+</style>
 </head>
 <body>
 <header>
@@ -99,13 +108,26 @@ input:disabled,textarea:disabled{opacity:.75}
 <p><b>Warum?</b> Wer sich erinnern muss, behält mehr als beim Wiederlesen. Deine Rückmeldung zeigt dir, was du schon kannst und was du noch lernen musst. <b>Es gibt keine Note.</b> Fehler gehören hier dazu.</p>
 <ol style="margin:0;padding-left:22px">
 <li>Leg Heft und Text weg. Beantworte die 7 Fragen aus dem Kopf. Wenn du unsicher bist, rate.</li>
-<li>Du kannst tippen oder auf dem iPad mit dem Stift direkt ins Feld schreiben. Deine Schrift wird dann in Text umgewandelt.</li>
+<li>Du kannst tippen, mit dem Stift schreiben oder diktieren. Wie das geht, steht unter „Stift, Tastatur oder Sprache“.</li>
 <li>Drück am Ende auf „Fertig: Rückmeldung ansehen“. Du siehst, was schon sitzt und was noch fehlt.</li>
 <li>Lies die Rückmeldung. Danach kommen die offenen Fragen noch einmal, bis sie sitzen.</li>
 <li>Kopiere am Ende deinen Abgabelink und gib ihn ab.</li>
 </ol>
 <p class="mut" style="margin-bottom:0">Deine Antworten bleiben nur auf diesem Gerät gespeichert, bis du sie selbst abgibst.</p>
 </section>
+<details class="stift" id="stift"><summary>Stift, Tastatur oder Sprache: So füllst du die Felder aus</summary><div>
+<p>Alle Wege zählen gleich. Nimm den, der bei dir klappt.</p>
+<label for="stiftTest"><b>Teste deinen Stift:</b> Schreib „Hallo“ mit dem Stift in dieses Feld.</label>
+<textarea id="stiftTest" placeholder="Probefeld, wird nicht gespeichert"></textarea>
+<p>Wird deine Schrift zu getipptem Text? Dann klappt dein Stift in allen Feldern. Wenn nicht, hilft dir diese Liste:</p>
+<ul>
+<li><b>iPad mit Apple Pencil oder Logitech Crayon:</b> Schalte „Kritzeln“ ein (Einstellungen, dann Apple Pencil). Schreib danach direkt ins Feld. Ein Wort löschst du, indem du es durchkritzelst.</li>
+<li><b>iPad mit einem anderen Stift (Nachbau):</b> Ob es klappt, hängt vom Stift ab. Klappt der Test nicht, schreib in der App „Notizen“, markiere deine Schrift, tippe auf „Als Text kopieren“ und füge den Text hier ein. In OneNote auf dem iPad geht das nicht.</li>
+<li><b>Windows-Tablet:</b> Öffne die Seite am besten in Edge und schreib direkt ins Feld. Klappt es nicht, schalte die Handschrift ein (Einstellungen, Bluetooth und Geräte, Stift und Windows Ink). Oder öffne die Bildschirmtastatur und wähle dort den Schreibbereich.</li>
+<li><b>Ohne passenden Stift:</b> Tippe oder diktiere. Zum Diktieren tippst du ins Feld und dann auf das Mikrofon der Tastatur.</li>
+</ul>
+<p style="margin-bottom:0"><b>Zum Schluss:</b> Lies den getippten Text noch einmal durch. Die Erkennung macht manchmal Fehler.</p>
+</div></details>
 <section class="card"><label><b>Dein Vor- und Nachname</b><input type="text" id="name" autocomplete="name"></label></section>
 <div id="qs"></div>
 <section class="card" id="go"></section>
@@ -301,7 +323,7 @@ const sicht=id=>{const e=document.getElementById(id);if(e)e.scrollIntoView({beha
 
 function qHtml(q,a,perm){let h=`<section class="q" data-q="${q.n}"><h3>Frage ${q.n} <span class="tag">Nr. ${esc(q.nr)}</span></h3>${q.sit?`<div class="sit">${esc(q.sit)}</div>`:''}${fr(q.frage)}`;
  const ord=perm||(q.items||[]).map((_,i)=>i);
- if(q.typ==='text')q.felder.forEach((f,i)=>{h+=`<label><b>${esc(f)}</b><textarea class="hand" data-i="${i}"${q.hoch?` style="min-height:${q.hoch}px"`:''} spellcheck="true">${esc(a[i])}</textarea></label>`});
+ if(q.typ==='text')q.felder.forEach((f,i)=>{h+=`<label><b>${esc(f)}</b><textarea class="hand" data-i="${i}"${q.hoch?` style="min-height:${Math.max(110,q.hoch)}px"`:''} spellcheck="true">${esc(a[i])}</textarea></label>`});
  if(q.typ==='wahl'){h+=`<ol class="items${perm?' ohnenr':''}">`;ord.forEach(i=>{const s=q.items[i][0];h+=`<li role="group" aria-label="${esc(s)}"><span class="st">${esc(s)}</span><span class="bt">${q.opts.map(o=>`<button class="ghost chip" data-i="${i}" data-v="${o}" aria-pressed="${a[i]===o}">${esc((q.lab||{})[o]||o)}</button>`).join('')}</span></li>`});h+='</ol>'}
  if(q.typ==='paar')ord.forEach(i=>{const p=q.items[i];h+=`<div class="paar" role="group" aria-label="Paar ${i+1}">${p.map(o=>`<button class="ghost chip" data-i="${i}" data-v="${esc(o)}" aria-pressed="${a[i]===o}">${esc(o)}</button>`).join('<span class="mut">oder</span>')}</div>`});
  return h+'</section>'}

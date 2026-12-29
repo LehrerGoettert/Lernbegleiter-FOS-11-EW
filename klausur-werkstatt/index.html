@@ -96,8 +96,31 @@ label.ck{display:flex;gap:10px;align-items:flex-start;padding:7px 0;max-width:68
 .druck{display:none}
 @media print{body{background:#fff}.wrap{display:none}.druck{display:block;white-space:pre-wrap;font-size:12pt;line-height:1.6}}
 </style>
+<style id="stift-css">
+.stift{border:1px solid var(--line,var(--rand));border-radius:12px;background:var(--card,var(--papier));margin:0 0 14px;padding:0}
+.stift>summary{cursor:pointer;font-weight:700;padding:12px 16px;min-height:44px}
+.stift>div{padding:0 16px 14px}.stift p,.stift li{max-width:70ch}.stift ul{margin:8px 0;padding-left:20px}.stift li{margin:0 0 8px}
+.stift textarea{display:block;width:100%;min-height:130px;margin:6px 0 10px}
+body.frag .stift{display:none}
+@media print{.stift{display:none}}
+</style>
 </head>
 <body>
+<div class="wrap" style="padding-top:12px;padding-bottom:0;min-height:0">
+<details class="stift" id="stift"><summary>Stift, Tastatur oder Sprache: So füllst du die Felder aus</summary><div>
+<p>Alle Wege zählen gleich. Nimm den, der bei dir klappt.</p>
+<label for="stiftTest"><b>Teste deinen Stift:</b> Schreib „Hallo“ mit dem Stift in dieses Feld.</label>
+<textarea id="stiftTest" placeholder="Probefeld, wird nicht gespeichert"></textarea>
+<p>Wird deine Schrift zu getipptem Text? Dann klappt dein Stift in allen Feldern. Wenn nicht, hilft dir diese Liste:</p>
+<ul>
+<li><b>iPad mit Apple Pencil oder Logitech Crayon:</b> Schalte „Kritzeln“ ein (Einstellungen, dann Apple Pencil). Schreib danach direkt ins Feld. Ein Wort löschst du, indem du es durchkritzelst.</li>
+<li><b>iPad mit einem anderen Stift (Nachbau):</b> Ob es klappt, hängt vom Stift ab. Klappt der Test nicht, schreib in der App „Notizen“, markiere deine Schrift, tippe auf „Als Text kopieren“ und füge den Text hier ein. In OneNote auf dem iPad geht das nicht.</li>
+<li><b>Windows-Tablet:</b> Öffne die Seite am besten in Edge und schreib direkt ins Feld. Klappt es nicht, schalte die Handschrift ein (Einstellungen, Bluetooth und Geräte, Stift und Windows Ink). Oder öffne die Bildschirmtastatur und wähle dort den Schreibbereich.</li>
+<li><b>Ohne passenden Stift:</b> Tippe oder diktiere. Zum Diktieren tippst du ins Feld und dann auf das Mikrofon der Tastatur.</li>
+</ul>
+<p style="margin-bottom:0"><b>Zum Schluss:</b> Lies den getippten Text noch einmal durch. Die Erkennung macht manchmal Fehler.</p>
+</div></details>
+</div>
 <div class="wrap" id="app"></div>
 <div class="druck" id="druck"></div>
 <noscript>Diese Seite braucht JavaScript.</noscript>
