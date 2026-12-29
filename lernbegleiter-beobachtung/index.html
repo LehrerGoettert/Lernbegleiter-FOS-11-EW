@@ -62,6 +62,10 @@ td.pick{cursor:pointer}td.pick.sel{outline:3px solid var(--pe);outline-offset:-3
 @media(max-width:600px){.it{grid-template-columns:2.8em minmax(0,1fr)}.it .amps{grid-column:1/-1}.stamps{grid-template-columns:1fr}table{font-size:13px}}
 @media(prefers-reduced-motion:no-preference){.stamp{animation:pop .25s ease-out}@keyframes pop{from{transform:scale(1.4) rotate(-8deg);opacity:0}}}
 a.btn{display:inline-block;background:var(--pe);color:var(--card);text-decoration:none;font-weight:700;padding:10px 16px;border-radius:10px}
+#wahl{display:none}body.frag #wahl{display:block}body.frag #nav,body.frag .who,body.frag main>section{display:none!important}
+.wahl2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.ok18{display:flex;gap:10px;align-items:flex-start;margin:12px 0;min-height:44px}.ok18 input{width:24px;height:24px;flex:none;margin:2px 0 0}
+a.btn.aus{opacity:.45;pointer-events:none}
 </style>
 </head>
 <body>
@@ -74,6 +78,14 @@ a.btn{display:inline-block;background:var(--pe);color:var(--card);text-decoratio
 </nav>
 </header>
 <main>
+<div id="wahl">
+<h2>Wie willst du arbeiten?</h2>
+<div class="wahl2">
+<div class="card"><h3 style="margin-top:0">Ohne Claude, für alle</h3><p>Du nutzt alle Teile des Lernbegleiters. Beim Erklären prüfst du dich mit Selbstcheck und Musterantwort. Alles bleibt auf deinem Gerät.</p><button id="wOhne">Ohne Claude starten</button></div>
+<div class="card"><h3 style="margin-top:0">Mit Claude, ab 18, freiwillig</h3><p>Beim Erklären kann zusätzlich die KI Claude deine Erklärung lesen und dir eine Rückmeldung geben. Alles andere ist gleich.</p><label class="ok18"><input type="checkbox" id="w18"><span>Ich bin mindestens 18 Jahre alt, habe ein eigenes Konto bei claude.ai und bin einverstanden, dass Claude meine Erklärungen liest.</span></label><a class="btn aus" id="wMit" aria-disabled="true" tabindex="-1" href="https://claude.ai/artifact/6nMzG1eeka98V2JsDgB3fT" rel="noopener">Mit Claude öffnen</a></div>
+</div>
+<p class="mut">Bleib am besten bei einer Fassung. Deine Einträge wandern nicht von der einen in die andere.</p>
+</div>
 <section id="v-pass">
 <h2>Strategie-Pass</h2>
 <div class="card" style="border-left:4px solid #7FA7C9"><b>Worum geht es?</b> In dieser Reihe lernst du nicht nur Stoff, sondern auch, dein Lernen selbst zu steuern: <b>planen</b> (Was will ich können, wie gehe ich vor?), <b>überwachen</b> (Klappt meine Technik gerade?) und <b>bewerten</b> (Was hat geklappt, was mache ich nächstes Mal anders?). Hier schätzt du ein, wie gut du eine Lerntechnik schon kannst. Die Hilfen werden über die Reihen weniger, bis du die Techniken allein nutzt.</div>
@@ -138,6 +150,7 @@ a.btn{display:inline-block;background:var(--pe);color:var(--card);text-decoratio
 <div class="card"><label>Abgabe-Codes einfügen (einer pro Zeile)<textarea id="lk"></textarea></label><div class="row" style="margin-top:10px"><button id="lkGo">Auswerten</button></div></div>
 <div id="lkOut"></div>
 </section>
+<p class="mut" id="wZeile" style="text-align:center;margin-top:24px" hidden>Du arbeitest ohne Claude. <button class="ghost" id="wNeu">Auswahl ändern</button></p>
 <p class="mut" style="text-align:center;margin-top:24px">Andere Reihen: <a href="https://lehrergoettert.github.io/Lernbegleiter-FOS-11-EW/lernbegleiter-gruppe/">Gruppe</a> · <a href="https://lehrergoettert.github.io/Lernbegleiter-FOS-11-EW/lernbegleiter-erziehung/">Erziehung</a></p>
 </main>
 <script>
@@ -159,6 +172,13 @@ function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'amp
  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
  if(v==='pass')drawPass();if(v==='abruf')drawQ();}
 window.addEventListener('hashchange',route);
+// Auswahl am Anfang: ohne oder mit Claude (nicht auf claude.ai und nicht in der Lehrkraft-Ansicht)
+{const W='lernbegleiter-wahl',aufClaude=!!window.claude||/claude/.test(location.hostname);let w=null;try{w=localStorage.getItem(W)}catch(e){}
+const zeig=()=>{const f=!aufClaude&&w!=='ohne'&&location.hash!=='#lehrkraft';document.body.classList.toggle('frag',f);$('wZeile').hidden=aufClaude||f};
+const setz=v=>{w=v;try{v?localStorage.setItem(W,v):localStorage.removeItem(W)}catch(e){}zeig();scrollTo(0,0)};
+$('wOhne').onclick=()=>setz('ohne');$('wNeu').onclick=()=>setz(null);
+$('w18').onchange=e=>{const l=$('wMit'),an=e.target.checked;l.classList.toggle('aus',!an);l.setAttribute('aria-disabled',String(!an));an?l.removeAttribute('tabindex'):l.setAttribute('tabindex','-1')};
+window.addEventListener('hashchange',zeig);zeig()}
 // Lernbegleiter
 let sec=RH;
 function allItems(){return D.items[RH].concat(S.own.map((t,i)=>['X'+(i+1),t]))}

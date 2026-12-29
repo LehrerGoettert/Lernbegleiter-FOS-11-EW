@@ -118,6 +118,21 @@ const aufgText = (a, i) => `<p><b>Aufgabe ${i + 1}:</b> ${esc(a.text)} <b>(${a.p
 const summe = (K, i) => K.k[i].reduce((s, c, j) => s + c[1] * (stand(K.id).ew[i + "-" + j] || 0), 0);
 const offen = K => K.k.flatMap((a, i) => a.filter((_, j) => stand(K.id).ew[i + "-" + j] == null)).length;
 
+/* ---------- Auswahl am Anfang: ohne oder mit Claude (nur auf der freien Seite) ---------- */
+let wahl = null; try { wahl = localStorage.getItem(KEY + "-wahl"); } catch (e) {}
+const setzWahl = v => { wahl = v; try { v ? localStorage.setItem(KEY + "-wahl", v) : localStorage.removeItem(KEY + "-wahl"); } catch (e) {} };
+function auswahl() {
+  app.innerHTML = `<main style="padding:clamp(14px,4vw,44px) 0 30px"><h1>Abschlussklausur üben</h1><h2 style="margin-top:20px">Wie willst du arbeiten?</h2>
+   <section class="bogen"><h3>Ohne Claude, für alle</h3><p>Die Seite schätzt deinen getippten Text automatisch ein. Danach vergleichst du ihn selbst mit der Musterlösung. Alles bleibt auf deinem Gerät.</p><div class="reihe"><button type="button" class="haupt" id="wOhne">Ohne Claude starten</button></div></section>
+   <section class="bogen"><h3>Mit Claude, ab 18, freiwillig</h3><p>Die KI Claude (Anbieter: Anthropic) kann deinen Text oder Fotos davon lesen und dir Tipps und Punkte geben.</p>
+    <label class="alter"><input type="checkbox" id="alter"><span>Ich bin mindestens 18 Jahre alt, habe ein eigenes Konto bei claude.ai und bin einverstanden, dass Claude meinen Text und meine Fotos liest.</span></label>
+    <div class="reihe"><a class="knopf aus" id="zuClaude" aria-disabled="true" tabindex="-1" href="${CLAUDE_URL + location.hash}" rel="noopener">Mit Claude öffnen</a></div></section>
+   <p class="leise">Bleib am besten bei einer Fassung. Deine Texte wandern nicht von der einen in die andere.</p></main>`;
+  document.getElementById("wOhne").addEventListener("click", () => { setzWahl("ohne"); male(); scrollTo(0, 0); });
+  const al = document.getElementById("alter");
+  al.addEventListener("change", () => { const l = document.getElementById("zuClaude"), an = al.checked; l.classList.toggle("aus", !an); l.setAttribute("aria-disabled", String(!an)); an ? l.removeAttribute("tabindex") : l.setAttribute("tabindex", "-1"); });
+}
+
 /* ---------- Übersicht ---------- */
 function uebersicht() {
   app.innerHTML = `<main class="start"><div>
@@ -126,18 +141,14 @@ function uebersicht() {
    <p>In der Prüfung steht nicht dabei, welche Theorie du brauchst. Das findest du selbst heraus. In jedem Fall stecken mindestens zwei Themen.</p>
    <p>Du brauchst Hilfe bei den einzelnen Aufgaben? Dann übe zuerst Schritt für Schritt in der <a ${KI ? 'href="https://lehrergoettert.github.io/Lernbegleiter-FOS-11-EW/klausur-werkstatt/" target="_blank" rel="noopener"' : 'href="../"'}>Klausur-Werkstatt</a>.</p>
    <p class="leise">${KI ? "Dein Text und deine Fotos gehen erst an Claude, wenn du auf „Tipp von Claude“ oder „Rückmeldung von Claude“ klickst. Schreib keine echten Namen hinein. Auf Fotos dürfen kein Name und kein Gesicht zu sehen sein." : "Deine Texte bleiben auf diesem Gerät und in diesem Browser. Nichts wird verschickt."}</p>
-   ${!KI && CLAUDE_URL ? `<details><summary>Rückmeldung mit Claude, nur ab 18 Jahren</summary>
-    <p>In dieser Version kann die KI Claude (Anbieter: Anthropic) deinen Text oder Fotos davon lesen und dir Tipps und Punkte geben.</p>
-    <label class="alter"><input type="checkbox" id="alter"><span>Ich bin mindestens 18 Jahre alt und habe ein eigenes Konto bei claude.ai.</span></label>
-    <a class="knopf aus" id="zuClaude" aria-disabled="true" tabindex="-1" href="${CLAUDE_URL}" target="_blank" rel="noopener">Claude-Version öffnen</a></details>` : ""}
+   ${KI ? "" : `<p class="leise">Du arbeitest ohne Claude.</p><button type="button" id="wNeu">Auswahl ändern</button>`}
   </div><div class="liste">${KLAUSUREN.map((K, n) => {
     const s = stand(K.id), fertig = s.phase === 2 && !offen(K);
     return `<div><h3>Klausur ${n + 1}: ${esc(K.titel)}</h3><p>${esc(K.rahmen)}</p>
      <details><summary>Welche Themen stecken darin?</summary><p>${K.themen.map(esc).join(" + ")}</p><p class="leise">Noch besser: Finde es beim Lesen selbst heraus.</p></details>
      <div class="reihe" style="margin-bottom:0"><a class="knopf haupt" href="#${K.id}">${s.phase ? "Weiterarbeiten" : "Klausur öffnen"}</a>${fertig ? `<span class="leise">${zahl([0, 1, 2].reduce((a, i) => a + summe(K, i), 0))} von 100 Punkten</span>` : ""}</div></div>`;
   }).join("")}</div></main>`;
-  const al = document.getElementById("alter");
-  if (al) al.addEventListener("change", () => { const l = document.getElementById("zuClaude"), an = al.checked; l.classList.toggle("aus", !an); l.setAttribute("aria-disabled", String(!an)); an ? l.removeAttribute("tabindex") : l.setAttribute("tabindex", "-1"); });
+  document.getElementById("wNeu")?.addEventListener("click", () => { setzWahl(null); male(); scrollTo(0, 0); });
 }
 
 /* ---------- Klausur ---------- */
@@ -386,7 +397,7 @@ async function schaetze(K, was, btn) {
 
 /* ---------- Bedienung ---------- */
 const aktuell = () => KLAUSUREN.find(K => "#" + K.id === location.hash);
-function male() { clearInterval(takt); const K = aktuell(); K ? klausur(K) : uebersicht(); }
+function male() { clearInterval(takt); if (!KI && wahl !== "ohne") return auswahl(); const K = aktuell(); K ? klausur(K) : uebersicht(); }
 function phase(K, p) { const s = stand(K.id); if (s.phase === 1 && p !== 1 && s.ende) anhalten(s); s.phase = p; sichern(); male(); scrollTo(0, 0); }
 app.addEventListener("click", e => {
   const b = e.target.closest("button"), K = aktuell(); if (!b || !K) return;
