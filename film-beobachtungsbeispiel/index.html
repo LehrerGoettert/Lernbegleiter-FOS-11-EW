@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Film: Beobachtungsbeispiel</title>
 <!-- Zieht der Film um: nur unten im Skript FILM ändern. Die Adresse dieser Seite bleibt gleich. -->
@@ -17,11 +18,25 @@ iframe{width:100%;height:100%;border:0;display:block}
 button{font:inherit;font-weight:600;cursor:pointer;background:#0a5cff;color:#fff;border:0;border-radius:10px;min-height:52px;padding:10px 24px}
 button:focus-visible,a:focus-visible{outline:3px solid var(--act);outline-offset:3px}
 a{color:var(--act)}.mut{color:var(--mut);font-size:16px}
+h2{font-size:23px;line-height:1.25;margin:28px 0 10px}h2:first-child{margin-top:0}
+label{display:block;margin-bottom:6px}.z2{display:flex;flex-wrap:wrap;gap:10px}
+input{font:inherit;flex:1 1 300px;min-height:52px;padding:8px 14px;border:2px solid var(--mut);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:focus-visible{outline:3px solid var(--act);outline-offset:1px}button:disabled{opacity:.6;cursor:default}
+#msg{margin:8px 0 0}#msg.f{color:light-dark(#b3150f,#ff9d97);font-weight:600}
+video{display:block;width:100%;aspect-ratio:4/3;max-height:80vh;background:#000;border-radius:12px}[hidden]{display:none!important}
 #film p{margin:10px 0 0}
 </style></head><body>
 <header><div class="w"><h1>Beobachtungsbeispiel</h1><p>Ausschnitt aus dem Film „Kinder sich bewegen lassen“, Minute <span class="z"></span></p></div></header>
 <main class="w">
-<div id="film"><div><button id="start" type="button">Ausschnitt abspielen</button><p class="mut">Der Ausschnitt läuft ohne Ton. Beim Abspielen wird eine Verbindung zu YouTube (Google) aufgebaut.</p></div></div>
+<h2>Ausschnitt mit dem Ton der Szene</h2>
+<form id="pf">
+<label for="pw">Passwort (steht in OneNote neben dem Link)</label>
+<div class="z2"><input id="pw" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go"><button id="auf" type="submit">Film öffnen</button></div>
+<p id="msg" role="status" class="mut">Am einfachsten: das Passwort in OneNote kopieren und hier einfügen.</p>
+</form>
+<div id="eigen" hidden><video id="v" controls playsinline></video></div>
+<h2>Ohne Passwort: Ausschnitt ohne Ton</h2>
+<div id="film"><div><button id="start" type="button">Stummen Ausschnitt abspielen</button><p class="mut">Beim Abspielen wird eine Verbindung zu YouTube (Google) aufgebaut.</p></div></div>
 <p>Der Film startet nicht? <a id="link" target="_blank" rel="noopener">Bei YouTube öffnen</a> und Minute <span class="z"></span> ohne Ton ansehen.</p>
 <p class="mut">Seminarfilm zur Sicherheits- und Gesundheitsförderung in Kindertageseinrichtungen für Kinder unter drei Jahren. Veröffentlicht auf YouTube vom Kanal KUVB, 2013.</p>
 </main>
@@ -37,5 +52,28 @@ document.getElementById("start").addEventListener("click",()=>{
   f.referrerPolicy="strict-origin-when-cross-origin";
   f.src="https://www.youtube-nocookie.com/embed/"+FILM.id+"?start="+FILM.von+"&end="+FILM.bis+"&autoplay=1&mute=1&rel=0&playsinline=1";
   const b=document.getElementById("film");b.className="an";b.replaceChildren(f);
+});
+
+// Der Ausschnitt liegt nur verschlüsselt auf der Seite (AES-256-GCM, Schlüssel per PBKDF2 aus dem Passwort).
+// Aufbau von ausschnitt.bin: 16 Byte Salz, 12 Byte Nonce, danach die verschlüsselte Datei.
+const $=i=>document.getElementById(i);let daten=null;
+const sag=(t,f)=>{$("msg").textContent=t;$("msg").className=f?"f":"mut"};
+$("pf").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const pw=$("pw").value.trim().toLowerCase().replace(/[^a-z]+/g,"-").replace(/^-|-$/g,"");
+  if(!pw){sag("Gib zuerst das Passwort ein.",1);$("pw").focus();return}
+  if(!window.crypto||!crypto.subtle){sag("Dieser Browser ist zu alt dafür. Nimm unten den Ausschnitt ohne Ton.",1);return}
+  $("auf").disabled=true;sag("Der Film wird geladen. Das dauert ein paar Sekunden.");
+  try{
+    if(!daten){const r=await fetch("ausschnitt.bin");if(!r.ok)throw 0;daten=await r.arrayBuffer()}
+  }catch(_){sag("Der Film konnte nicht geladen werden. Prüfe die Internetverbindung und versuche es noch einmal.",1);$("auf").disabled=false;return}
+  try{
+    const roh=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+    const k=await crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:daten.slice(0,16),iterations:1000000},roh,{name:"AES-GCM",length:256},false,["decrypt"]);
+    const film=await crypto.subtle.decrypt({name:"AES-GCM",iv:daten.slice(16,28)},k,daten.slice(28));
+    $("v").src=URL.createObjectURL(new Blob([film],{type:"video/mp4"}));
+    $("pf").hidden=true;$("eigen").hidden=false;$("pw").value="";daten=null;
+    $("v").play().catch(()=>{});
+  }catch(_){sag("Das Passwort stimmt nicht. Vergleiche es mit dem in OneNote: sechs Wörter, dazwischen Bindestriche.",1);$("auf").disabled=false;$("pw").focus()}
 });
 </script></body></html>
