@@ -51,19 +51,19 @@ k: [[
 ["Kinder untereinander: Rieke, Marlon, Yusuf und die Übrigen",4,"G10","g","Fall, Absatz 5","k-aufgabe1"],
 ["Nils: Beschuldigung, Rückzug, Wissen über die Hühner",3,"G10","g","Fall, Absatz 6","k-aufgabe1"],
 ["Besuch von Frau Arslan und Meinungen in der Teamsitzung",3,"E11","e","Fall, Absatz 7 und 8","k-aufgabe1"],
-["Sachlich, gegliedert, in eigenen Worten, mit Zeilenangaben und ohne Deutung",5,"B8","w","Text 14: Beobachtung (Grundlagentext), Beschreibung und Deutung trennen","k-aufgabe1"]
+["Sachlich, gegliedert, in eigenen Worten, mit Zeilenangaben und ohne Deutung",5,"B8","w","05 Text 14: Beobachtung (Grundlagentext), Beschreibung und Deutung trennen","k-aufgabe1"]
 ],[
-["Erziehungsstile erklärt und auf alle drei Erwachsenen angewendet, mit Belegen",8,"E7","e","Text 3: Erziehungsstile, Abschnitt 3","e-stile"],
-["Wirkung der Stile auf die Gruppe gezeigt, zum Beispiel Arbeit nur unter Aufsicht",4,"E6, E7","e","Text 3: Erziehungsstile, Abschnitt 3","e-stile"],
+["Erziehungsstile erklärt und auf alle drei Erwachsenen angewendet, mit Belegen",8,"E7","e","23 Text 3: Erziehungsstile, Abschnitt 3","e-stile"],
+["Wirkung der Stile auf die Gruppe gezeigt, zum Beispiel Arbeit nur unter Aufsicht",4,"E6, E7","e","23 Text 3: Erziehungsstile, Abschnitt 3","e-stile"],
 ["Mindestens zwei Säulen oder Gegenpole nach Tschöpe-Scheffler erklärt und belegt",6,"E9, E10","e","Parcours: Was brauchen Kinder? Laufzettel (Abschnitt Erziehung)","e-saeulen"],
-["Gruppenphasen erklärt: Orientierungsphase und Machtkampfphase mit Belegen",6,"G2","g","Text 1: Gruppe und Gruppenphasen","g-phasen"],
-["Rangdynamik nach Schindler: mindestens vier Positionen zugeordnet und begründet",7,"G7","g","Text 3: Gruppendruck und Rangdynamik","g-rang"],
-["Zusammenhang gezeigt: Das Verhalten der Erwachsenen beeinflusst die Gruppe und Nils’ Position",4,"E10, G8","g","Text 3: Gruppendruck und Rangdynamik","g-rang"],
+["Gruppenphasen erklärt: Orientierungsphase und Machtkampfphase mit Belegen",6,"G2","g","03 Text 1: Gruppe und Gruppenphasen","g-phasen"],
+["Rangdynamik nach Schindler: mindestens vier Positionen zugeordnet und begründet",7,"G7","g","17 Text 3: Gruppendruck und Rangdynamik","g-rang"],
+["Zusammenhang gezeigt: Das Verhalten der Erwachsenen beeinflusst die Gruppe und Nils’ Position",4,"E10, G8","g","17 Text 3: Gruppendruck und Rangdynamik","g-rang"],
 ["Fördernde Bedingungen genannt und Fazit mit Blick auf die Meinungen im Team",5,"E12, G3","e","Klausur-Werkstatt, Schritt „Analyse“","k-analyse"]
 ],[
-["Strategie zum Schutz von Nils: Problem benannt und konkret geplant (wer, was, wann)",6,"G8","g","Text 3: Gruppendruck und Rangdynamik","g-rang"],
-["Mit Rangdynamik begründet und an seinen Stärken angesetzt",5,"G8, E9","g","Text 3: Gruppendruck und Rangdynamik","g-rang"],
-["Strategie für die Gruppe konkret geplant und begründet, zum Beispiel Baubesprechung mit gemeinsamen Regeln",7,"G3, E7","g","Text 1: Gruppe und Gruppenphasen","g-phasen"],
+["Strategie zum Schutz von Nils: Problem benannt und konkret geplant (wer, was, wann)",6,"G8","g","17 Text 3: Gruppendruck und Rangdynamik","g-rang"],
+["Mit Rangdynamik begründet und an seinen Stärken angesetzt",5,"G8, E9","g","17 Text 3: Gruppendruck und Rangdynamik","g-rang"],
+["Strategie für die Gruppe konkret geplant und begründet, zum Beispiel Baubesprechung mit gemeinsamen Regeln",7,"G3, E7","g","03 Text 1: Gruppe und Gruppenphasen","g-phasen"],
 ["Team einbezogen: gemeinsame Linie der Erwachsenen, begründet mit Stil oder Säule",5,"E9, E12","e","Parcours: Was brauchen Kinder? Laufzettel (Abschnitt Erziehung)","e-saeulen"],
 ["Widerstände, Schwierigkeiten und Grenzen der eigenen Rolle bedacht",4,"E13","e","Klausur-Werkstatt, Schritt „Handeln“","k-handeln"],
 ["Abschließendes Urteil: Was ist am wichtigsten und warum?",3,"E14","e","Klausur-Werkstatt, Schritt „Handeln“","k-handeln"]

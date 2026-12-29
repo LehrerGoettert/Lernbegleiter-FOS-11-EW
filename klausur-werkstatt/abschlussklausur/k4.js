@@ -52,21 +52,21 @@ k: [[
 ["Levis Sprung und seine Aufnahme in die Gruppe",3,"G10","g","Fall, Absatz 5","k-aufgabe1"],
 ["Das Video von Ole, die Reaktionen im Chat und die Folgen",3,"G10","g","Fall, Absatz 6","k-aufgabe1"],
 ["Aussagen von Sven, Dario und Levi, Fehlstunden, Auftrag von Frau Yildirim",3,"S17","s","Fall, Absatz 7 und 8","k-aufgabe1"],
-["Sachlich, gegliedert, in eigenen Worten, mit Zeilenangaben und ohne Deutung",5,"B8","w","Text 14: Beobachtung (Grundlagentext), Beschreibung und Deutung trennen","k-aufgabe1"]
+["Sachlich, gegliedert, in eigenen Worten, mit Zeilenangaben und ohne Deutung",5,"B8","w","05 Text 14: Beobachtung (Grundlagentext), Beschreibung und Deutung trennen","k-aufgabe1"]
 ],[
-["Gruppenphasen erklärt und die Vertrautheitsphase mit Belegen begründet",5,"G2","g","Text 1: Gruppe und Gruppenphasen","g-phasen"],
-["Rangdynamik nach Schindler: Positionen zugeordnet und begründet, Ole als Omega",6,"G7","g","Text 3: Gruppendruck und Rangdynamik","g-rang"],
-["Gruppendruck mit dem Experiment von Asch erklärt und auf Sprung oder Chat angewendet",6,"G9","g","Text 3: Gruppendruck und Rangdynamik","g-druck"],
+["Gruppenphasen erklärt und die Vertrautheitsphase mit Belegen begründet",5,"G2","g","03 Text 1: Gruppe und Gruppenphasen","g-phasen"],
+["Rangdynamik nach Schindler: Positionen zugeordnet und begründet, Ole als Omega",6,"G7","g","17 Text 3: Gruppendruck und Rangdynamik","g-rang"],
+["Gruppendruck mit dem Experiment von Asch erklärt und auf Sprung oder Chat angewendet",6,"G9","g","17 Text 3: Gruppendruck und Rangdynamik","g-druck"],
 ["Innere und äußere Realität erklärt und Levis veränderte Lage samt Ressourcen belegt",6,"S1, S16","s","Station P1 und Station K mit Fachtexten","s-realitaet"],
 ["Entwicklungsaufgabe Binden und mindestens eine weitere erklärt und angewendet",6,"S11, S12, S13, S14","s","Station E1 bis E4 mit Fachtexten","s-aufgaben"],
 ["Individuation und Integration erklärt und auf Levi bezogen",5,"S4","s","Station P4 mit Fachtext","s-indiv"],
 ["Aussage „Nur ein Spaß“ geprüft und Fazit, das beide Themen verbindet",6,"G8, S15","g","Klausur-Werkstatt, Schritt „Analyse“","k-analyse"]
 ],[
-["Schutz und Wiedergutmachung für Ole konkret geplant und mit der Rangdynamik begründet",7,"G8","g","Text 3: Gruppendruck und Rangdynamik","g-rang"],
-["Strategie für die ganze Gruppe konkret geplant und begründet, zum Beispiel mit Gruppendruck",7,"G3, G9","g","Text 1: Gruppe und Gruppenphasen; Text 3: Gruppendruck und Rangdynamik","g-druck"],
+["Schutz und Wiedergutmachung für Ole konkret geplant und mit der Rangdynamik begründet",7,"G8","g","17 Text 3: Gruppendruck und Rangdynamik","g-rang"],
+["Strategie für die ganze Gruppe konkret geplant und begründet, zum Beispiel mit Gruppendruck",7,"G3, G9","g","03 Text 1: Gruppe und Gruppenphasen; 17 Text 3: Gruppendruck und Rangdynamik","g-druck"],
 ["Strategie für Levi an einer Stärke angesetzt und mit Hurrelmann begründet",6,"S12, S16","s","Station E1 bis E4 und Station K mit Fachtexten","s-aufgaben"],
-["Beteiligte einbezogen, zum Beispiel Mutter, Schule oder Sven",3,"S17","s","KV G: Transfer Fall Sally, Aufgabe 3","k-handeln"],
-["Widerstände, Schwierigkeiten und Grenzen der eigenen Rolle bedacht",4,"S17","s","KV G: Übung zur eigenen Lücke, Übung 6","k-handeln"],
+["Beteiligte einbezogen, zum Beispiel Mutter, Schule oder Sven",3,"S17","s","26 KV G: Transfer Fall Sally, Aufgabe 3","k-handeln"],
+["Widerstände, Schwierigkeiten und Grenzen der eigenen Rolle bedacht",4,"S17","s","26 KV G: Übung zur eigenen Lücke, Übung 6","k-handeln"],
 ["Abschließendes Urteil: Was ist am wichtigsten und warum?",3,"G8","g","Klausur-Werkstatt, Schritt „Handeln“","k-handeln"]
 ]]
 });

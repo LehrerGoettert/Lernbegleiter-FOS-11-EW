@@ -52,22 +52,22 @@ k: [[
 ["Schule: Noten, Fehltage, Berufswunsch, Bewerbung, Meinung von Herrn Volkmer",3,"S17","s","Fall, Absatz 5","k-aufgabe1"],
 ["Nächtliches Bestellen, Schulden, Energydrinks, Angst vor dem Jugendamt",3,"S17","s","Fall, Absatz 6","k-aufgabe1"],
 ["Vorschläge in der Schülervertretung und Auftrag von Frau Petrovic",3,"S17","s","Fall, Absatz 7 und 8","k-aufgabe1"],
-["Sachlich, gegliedert, in eigenen Worten, mit Zeilenangaben und ohne Deutung",5,"B8","w","Text 14: Beobachtung (Grundlagentext), Beschreibung und Deutung trennen","k-aufgabe1"]
+["Sachlich, gegliedert, in eigenen Worten, mit Zeilenangaben und ohne Deutung",5,"B8","w","05 Text 14: Beobachtung (Grundlagentext), Beschreibung und Deutung trennen","k-aufgabe1"]
 ],[
-["Resilienz erklärt. Risikofaktoren benannt, belegt und ihre Häufung beurteilt",6,"R3, R4","r","Text 2: Vulnerabilität, Stressoren, Risiko (Abschnitt Resilienz)","r-risiko"],
-["Resilienzfaktoren in der Person erklärt und belegt, auch solche, die geschwächt sind",6,"R5","r","Text 3: Schutzfaktoren und Resilienzfaktoren (Abschnitt Resilienz)","r-schutz"],
-["Schutzfaktoren in Familie und Umfeld genannt und eingeschätzt",4,"R5","r","Text 3: Schutzfaktoren und Resilienzfaktoren (Abschnitt Resilienz)","r-schutz"],
+["Resilienz erklärt. Risikofaktoren benannt, belegt und ihre Häufung beurteilt",6,"R3, R4","r","10 Text 2: Vulnerabilität, Stressoren, Risiko (Abschnitt Resilienz)","r-risiko"],
+["Resilienzfaktoren in der Person erklärt und belegt, auch solche, die geschwächt sind",6,"R5","r","15 Text 3: Schutzfaktoren und Resilienzfaktoren (Abschnitt Resilienz)","r-schutz"],
+["Schutzfaktoren in Familie und Umfeld genannt und eingeschätzt",4,"R5","r","15 Text 3: Schutzfaktoren und Resilienzfaktoren (Abschnitt Resilienz)","r-schutz"],
 ["Innere und äußere Realität und produktive Verarbeitung erklärt und auf Nora bezogen",6,"S1, S2","s","Station P1 und P2 mit Fachtexten","s-realitaet"],
 ["Mindestens zwei Entwicklungsaufgaben erklärt und mit Textstellen belegt",7,"S11, S12, S13, S14","s","Station E1 bis E4 mit Fachtexten","s-aufgaben"],
-["Nächtliches Bestellen und Rückzug als Problemverhalten und Bewältigungsversuch gedeutet",5,"S15, S16","s","Station K: Wenn es eng wird mit Fachtext K","s-krise"],
+["Nächtliches Bestellen und Rückzug als Problemverhalten und Bewältigungsversuch gedeutet",5,"S15, S16","s","25 Station K: Wenn es eng wird mit Fachtext K","s-krise"],
 ["Aussagen von Vater und Lehrer geprüft und Fazit, das beide Themen verbindet",6,"R3, S17","r","Klausur-Werkstatt, Schritt „Analyse“","k-analyse"]
 ],[
-["Erste Handlungsstrategie: Problem benannt und Entlastung konkret geplant (wer, was, wann)",6,"R8, S17","r","Theo plant für Felix (Abschnitt Resilienz)","r-handeln"],
-["Erste Strategie mit Risiko- und Schutzfaktoren begründet",4,"R4, R5","r","Text 3: Schutzfaktoren und Resilienzfaktoren (Abschnitt Resilienz)","r-schutz"],
-["Zweite Handlungsstrategie konkret geplant und an einer Stärke oder Ressource angesetzt",6,"R8, S16","r","Station K: Wenn es eng wird mit Fachtext K","r-handeln"],
+["Erste Handlungsstrategie: Problem benannt und Entlastung konkret geplant (wer, was, wann)",6,"R8, S17","r","25 Theo plant für Felix (Abschnitt Resilienz)","r-handeln"],
+["Erste Strategie mit Risiko- und Schutzfaktoren begründet",4,"R4, R5","r","15 Text 3: Schutzfaktoren und Resilienzfaktoren (Abschnitt Resilienz)","r-schutz"],
+["Zweite Handlungsstrategie konkret geplant und an einer Stärke oder Ressource angesetzt",6,"R8, S16","r","25 Station K: Wenn es eng wird mit Fachtext K","r-handeln"],
 ["Zweite Strategie mit Hurrelmann begründet (Entwicklungsaufgabe, Ressourcen)",4,"S11, S16","s","Station E1 bis E4 mit Fachtexten","s-aufgaben"],
-["Beteiligte einbezogen: Eltern, Lehrkraft oder Fachdienste, mit Noras Einverständnis",4,"S17","s","KV G: Transfer Fall Sally, Aufgabe 3","k-handeln"],
-["Widerstände und Grenzen der eigenen Rolle bedacht, auch beim Thema Verschwiegenheit",3,"S17","s","KV G: Übung zur eigenen Lücke, Übung 6","k-handeln"],
+["Beteiligte einbezogen: Eltern, Lehrkraft oder Fachdienste, mit Noras Einverständnis",4,"S17","s","26 KV G: Transfer Fall Sally, Aufgabe 3","k-handeln"],
+["Widerstände und Grenzen der eigenen Rolle bedacht, auch beim Thema Verschwiegenheit",3,"S17","s","26 KV G: Übung zur eigenen Lücke, Übung 6","k-handeln"],
 ["Abschließendes Urteil: Was ist am wichtigsten und warum?",3,"S17","s","Klausur-Werkstatt, Schritt „Handeln“","k-handeln"]
 ]]
 });

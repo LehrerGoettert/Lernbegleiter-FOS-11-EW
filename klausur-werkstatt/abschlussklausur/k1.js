@@ -52,22 +52,22 @@ k: [[
 ["Bruno: Begleitung durch den Vater, Weinen, Trost durch Herrn Tekin, Wiedersehen, Urteil „verwöhnt“",4,"BZ11","b","Fall, Absatz 4","k-aufgabe1"],
 ["Deine erste und zweite Beobachtung und ihre unterschiedlichen Ergebnisse",4,"B8","w","Fall, Absatz 5 und 6","k-aufgabe1"],
 ["Gespräch mit der Mutter (allein erziehend, Schichtdienst, Umgang mit Weinen, Frau Hinrichs) und Auftrag des Teams",3,"BZ11","b","Fall, Absatz 7 und 8","k-aufgabe1"],
-["Sachlich, gegliedert, in eigenen Worten, mit Zeilenangaben und ohne Deutung",5,"B8","w","Text 14: Beobachtung (Grundlagentext), Beschreibung und Deutung trennen","w-beobachten"]
+["Sachlich, gegliedert, in eigenen Worten, mit Zeilenangaben und ohne Deutung",5,"B8","w","05 Text 14: Beobachtung (Grundlagentext), Beschreibung und Deutung trennen","w-beobachten"]
 ],[
-["Wahrnehmung als selektiv und subjektiv erklärt. Einstellungseffekt bei Bruno erklärt und belegt",6,"W2, W6","w","Text 1: Wie Wahrnehmung funktioniert; Fehler-Detektive: Acht Fälle (Abschnitt Wahrnehmung)","w-effekte"],
-["Halo-Effekt bei Lotta erklärt und belegt",4,"W5","w","Text 1: Wie Wahrnehmung funktioniert; Fehler-Detektive: Acht Fälle (Abschnitt Wahrnehmung)","w-effekte"],
-["Notizen geprüft: Beschreibung, Deutung, Bewertung getrennt. Beobachtungsarten verglichen",7,"B6, B8","w","Text 14: Beobachtung (Grundlagentext), Abschnitt 3 und 6","w-beobachten"],
-["Bindungstheorie in Grundzügen erklärt: sichere Basis, Exploration, Bindungsverhalten",4,"BZ2, BZ3","b","Text 2: Der Bindungskreislauf (nach Bowlby)","b-kreislauf"],
-["Bruno mit dem Bindungskreislauf und Herr Tekin mit Feinfühligkeit gedeutet",6,"BZ3, BZ4","b","Text 2: Der Bindungskreislauf; Text 3: Feinfühligkeit","b-feinfuehlig"],
-["Lotta: Nähe zum unsicher-vermeidenden Muster belegt und erklärt, Stresszeichen erkannt, keine Diagnose gestellt",7,"BZ5, BZ6","b","Text 4: Die vier Bindungstypen – und warum wir keine Diagnose stellen","b-typen"],
-["Fördernde und hemmende Einflüsse genannt, zum Beispiel Frau Hinrichs, Schichtdienst, kurze Eingewöhnung",3,"BZ7, BZ8","b","Text 6: Eingewöhnung nach dem Berliner Modell","b-einfluss"],
+["Wahrnehmung als selektiv und subjektiv erklärt. Einstellungseffekt bei Bruno erklärt und belegt",6,"W2, W6","w","06 Text 1: Wie Wahrnehmung funktioniert; 22 Fehler-Detektive: Acht Fälle (Abschnitt Wahrnehmung)","w-effekte"],
+["Halo-Effekt bei Lotta erklärt und belegt",4,"W5","w","06 Text 1: Wie Wahrnehmung funktioniert; 22 Fehler-Detektive: Acht Fälle (Abschnitt Wahrnehmung)","w-effekte"],
+["Notizen geprüft: Beschreibung, Deutung, Bewertung getrennt. Beobachtungsarten verglichen",7,"B6, B8","w","05 Text 14: Beobachtung (Grundlagentext), Abschnitt 3 und 6","w-beobachten"],
+["Bindungstheorie in Grundzügen erklärt: sichere Basis, Exploration, Bindungsverhalten",4,"BZ2, BZ3","b","14 Text 2: Der Bindungskreislauf (nach Bowlby)","b-kreislauf"],
+["Bruno mit dem Bindungskreislauf und Herr Tekin mit Feinfühligkeit gedeutet",6,"BZ3, BZ4","b","14 Text 2: Der Bindungskreislauf; 19 Text 3: Feinfühligkeit","b-feinfuehlig"],
+["Lotta: Nähe zum unsicher-vermeidenden Muster belegt und erklärt, Stresszeichen erkannt, keine Diagnose gestellt",7,"BZ5, BZ6","b","23 Text 4: Die vier Bindungstypen – und warum wir keine Diagnose stellen","b-typen"],
+["Fördernde und hemmende Einflüsse genannt, zum Beispiel Frau Hinrichs, Schichtdienst, kurze Eingewöhnung",3,"BZ7, BZ8","b","33 Text 6: Eingewöhnung nach dem Berliner Modell","b-einfluss"],
 ["Fazit, das beide Themen verbindet",3,"BZ11","b","Klausur-Werkstatt, Schritt „Analyse“","k-analyse"]
 ],[
-["Erste Handlungsstrategie: Problem benannt und konkret geplant (wer, was, wann), zum Beispiel feste Bezugsperson für Lotta",6,"BZ8, BZ11","b","Text 6: Eingewöhnung nach dem Berliner Modell","b-einfluss"],
-["Erste Strategie mit der Bindungstheorie begründet und an einer Stärke angesetzt",5,"BZ3, BZ4","b","Text 3: Feinfühligkeit","b-feinfuehlig"],
-["Zweite Handlungsstrategie konkret geplant und begründet, zum Beispiel systematische Beobachtung im Team",7,"B4, B10, W10","w","Mein Schutzplan gegen Wahrnehmungsfehler (Abschnitt Wahrnehmung)","w-schutz"],
-["Beteiligte einbezogen, zum Beispiel ein wertschätzendes Gespräch mit der Mutter",5,"BZ4, BZ11","b","Text 3: Feinfühligkeit","b-feinfuehlig"],
-["Widerstände, Schwierigkeiten und Grenzen der eigenen Rolle bedacht",4,"BZ9","b","Text 7: Nähe, Distanz und Schutz","b-grenzen"],
+["Erste Handlungsstrategie: Problem benannt und konkret geplant (wer, was, wann), zum Beispiel feste Bezugsperson für Lotta",6,"BZ8, BZ11","b","33 Text 6: Eingewöhnung nach dem Berliner Modell","b-einfluss"],
+["Erste Strategie mit der Bindungstheorie begründet und an einer Stärke angesetzt",5,"BZ3, BZ4","b","19 Text 3: Feinfühligkeit","b-feinfuehlig"],
+["Zweite Handlungsstrategie konkret geplant und begründet, zum Beispiel systematische Beobachtung im Team",7,"B4, B10, W10","w","23 Mein Schutzplan gegen Wahrnehmungsfehler (Abschnitt Wahrnehmung)","w-schutz"],
+["Beteiligte einbezogen, zum Beispiel ein wertschätzendes Gespräch mit der Mutter",5,"BZ4, BZ11","b","19 Text 3: Feinfühligkeit","b-feinfuehlig"],
+["Widerstände, Schwierigkeiten und Grenzen der eigenen Rolle bedacht",4,"BZ9","b","37 Text 7: Nähe, Distanz und Schutz","b-grenzen"],
 ["Abschließendes Urteil: Was ist am wichtigsten und warum?",3,"BZ11","b","Klausur-Werkstatt, Schritt „Handeln“","k-handeln"]
 ]]
 });
