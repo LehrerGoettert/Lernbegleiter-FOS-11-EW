@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Abruf-Quiz: Erziehung 1</title>
-<meta name="claude:search" content="Abruf-Quiz: Erziehung 1: sieben Anwendungsfragen (FOS 11 Erziehungswissenschaften, Erziehung: Was ist Erziehung?). Antworten tippen oder mit dem Stift schreiben, Auswertung mit Note je Frage, Rückmeldung was gut und was noch nicht so gut war, Abgabe an die Lehrkraft.">
+<meta name="claude:search" content="Abruf-Quiz: Erziehung 1: sieben Anwendungsfragen (FOS 11 Erziehungswissenschaften, Erziehung: Was ist Erziehung?). Antworten tippen oder mit dem Stift schreiben, sofort Rückmeldung mit Lösung, offene Fragen kommen gleich noch einmal, ohne Note.">
 <style>
 /* Ruhig, schulisch, ermutigend. Petrol als Leitfarbe wie beim SRL-Begleiter. Systemschrift, keine externen Dateien. */
 :root{color-scheme:light dark;--bg:light-dark(#f7fafb,#0d1b21);--card:light-dark(#fff,#13262e);--ink:light-dark(#12262e,#e5eef1);--mut:light-dark(#4d636b,#a5b7bd);--pe:light-dark(#1f4e66,#7fb6cf);--pe2:light-dark(#dbe9ef,#1c3a47);--line:light-dark(#c9d6db,#2b4652);--r:#d33a2c;--y:#e8b10e;--g:#2f9a4a}
@@ -80,6 +80,7 @@ textarea.hand{min-height:96px;line-height:1.6}
 .n1,.n2{color:var(--g)}.n3,.n4{color:light-dark(#9a6b00,#e8b10e)}.n5,.n6{color:var(--r)}
 .big{font-size:28px;font-weight:800}
 input:disabled,textarea:disabled{opacity:.75}
+.stand{font-weight:800;white-space:nowrap}.s2{color:var(--g)}.s1{color:light-dark(#8a6000,#e8b10e)}.s0{color:var(--r)}.items.ohnenr .st{padding-left:0}.items.ohnenr .st::before{content:none}.items.ohnenr .bt{padding-left:0}details.abs p,details.abs .help{overflow-wrap:anywhere}
 .res td{overflow-wrap:anywhere}.ml{display:none}
 @media(max-width:640px){.res table,.res tbody,.res tr,.res td{display:block;width:auto!important}.res thead{display:none}.res tr{border:1px solid var(--line);border-radius:8px;margin:0 0 10px;padding:4px}.res td{border:0;padding:4px 6px}.res td:first-child,.res th:first-child{white-space:nowrap}.res td.n{text-align:left}.ml{display:inline}.res td[data-l]::before{content:attr(data-l);display:block;font-weight:700;font-size:13px;color:var(--mut)}}
 .timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:20px}
@@ -96,12 +97,13 @@ input:disabled,textarea:disabled{opacity:.75}
 <section class="card" id="intro" style="position:relative">
 <div style="position:absolute;top:10px;right:12px;text-align:right;max-width:140px;font-size:12px;line-height:1.3"><button class="ghost chip" id="tStart" style="font-size:12px;padding:3px 8px;min-height:0">10-Min.-Uhr</button> <span class="timer" id="tOut" aria-live="off" style="font-size:13px"></span><div class="mut">nur zum Üben zu Hause</div></div>
 <h2 style="margin-top:0;padding-right:150px">So geht's</h2>
-<p><b>Warum?</b> Wer sich erinnern muss, behält mehr als beim Wiederlesen. Deine Rückmeldung zeigt dir, was du schon kannst und was du noch lernen musst. So bewertest du dein Lernen selbst.</p>
+<p><b>Warum?</b> Wer sich erinnern muss, behält mehr als beim Wiederlesen. Deine Rückmeldung zeigt dir, was du schon kannst und was du noch lernen musst. <b>Es gibt keine Note.</b> Fehler gehören hier dazu.</p>
 <ol style="margin:0;padding-left:22px">
-<li>Leg Heft und Text weg. Beantworte die 7 Fragen aus dem Kopf.</li>
+<li>Leg Heft und Text weg. Beantworte die 7 Fragen aus dem Kopf. Wenn du unsicher bist, rate.</li>
 <li>Du kannst tippen oder auf dem iPad mit dem Stift direkt ins Feld schreiben. Deine Schrift wird dann in Text umgewandelt.</li>
-<li>Drück am Ende auf „Fertig: Auswerten“. Du siehst für jede Frage eine Note und was du schon gut weißt.</li>
-<li>Gib dein Ergebnis über den Knopf „Ergebnis abgeben“ ab.</li>
+<li>Drück am Ende auf „Fertig: Rückmeldung ansehen“. Du siehst, was schon sitzt und was noch fehlt.</li>
+<li>Lies die Rückmeldung. Danach kommen die offenen Fragen noch einmal, bis sie sitzen.</li>
+<li>Kopiere am Ende deinen Abgabelink und gib ihn ab.</li>
 </ol>
 <p class="mut" style="margin-bottom:0">Deine Antworten bleiben nur auf diesem Gerät gespeichert, bis du sie selbst abgibst.</p>
 </section>
@@ -116,13 +118,11 @@ const KEY='abruf_erz1_v1',WAHLKEY='abruf_erz1_wahl',KIKEY='abruf_ki';
 const GH_URL='https://lehrergoettert.github.io/Lernbegleiter-FOS-11-EW/abruf-erziehung-1/';
 const CLAUDE_URL='https://claude.ai/artifact/6ZsnQyNFeq1FdTpqw6EGe8';
 const QUIZ='Abruf-Quiz: Erziehung 1';
-/* Microsoft-Forms-Link mit Vorbelegung. In Forms vorbelegen: Quiz=QUIZ, Name=NAME, Frage 1 bis 7 = F1 … F7, Durchschnitt = SCHNITT, Antworten = TEXT */
-const FORMS_LINK='';
-/* Abgabelink: führt zur Auswertungsseite der Lehrkraft. Name, Punkte und Antworten stehen hinter dem #, sie werden nicht an einen Server geschickt. */
+/* Abgabelink: führt zur Auswertungsseite der Lehrkraft. Name, Lernstand und Antworten stehen hinter dem #, sie werden nicht an einen Server geschickt. */
 const AUSW_URL='https://lehrergoettert.github.io/Lernbegleiter-FOS-11-EW/auswertung/';
 const b64e=t=>btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const hsh=t=>{let h=5381;for(const c of 'EW1-salz-26'+t)h=((h*33)^c.charCodeAt(0))>>>0;return h.toString(36).slice(-5)};
-function abgabeCode(){const body=b64e(JSON.stringify({v:1,q:'abruf_erz1',t:QUIZ,n:S.name.trim(),d:S.res.date,m:S.res.mode==='claude'?'k':'r',p:S.res.list.map(x=>x.pts),x:S.res.list.map(x=>x.max),a:Q.map(q=>ans(q).map(v=>String(v).trim().slice(0,600)))}));return 'EW1-'+body+'-'+hsh(body)}
+function abgabeCode(){const body=b64e(JSON.stringify({v:1,q:'abruf_erz1',t:QUIZ,n:S.name.trim(),d:S.res.date,m:S.res.mode==='claude'?'k':'r',p:S.res.list.map(x=>x.pts),x:S.res.list.map(x=>x.max),f:Q.map(q=>S.ok[q.n]||0),s:S.selbst.slice().sort(),w:S.alt.length+1,g:S.alt.map(x=>x.g),a:Q.map(q=>ans(q).map(v=>String(v).trim().slice(0,600)))}));return 'EW1-'+body+'-'+hsh(body)}
 const abgabeLink=()=>AUSW_URL+'#'+abgabeCode();
 const kz=s=>{s=String(s).replace(/„/g,'‚').replace(/“/g,'‘');if(s.length>50){s=s.slice(0,50);s=s.slice(0,s.lastIndexOf(' '))+' …'}return '„'+s+'“'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -214,76 +214,122 @@ const SATZ_F='Nur Stichworte. Erkläre in einem ganzen Satz, was das für diesen
 const SATZ_W='Mit Stichworten zeigst du nicht, ob du den Zusammenhang verstanden hast. In der Klausur zählen ganze Sätze.';
 Q.forEach(q=>{if(!q.satz)return;const g=q.grade;q.grade=function(a){const r=g.call(this,a);
  if(r.pts===q.max&&q.satz.some((m,i)=>m&&String(a[i]||'').trim()&&!/[.!?]\s*$/.test(String(a[i]).trim())&&words(norm(a[i]))<m)){r.pts=Math.max(0,r.pts-.5);r.fehlt.push(SATZ_F);r.warum.push(SATZ_W)}return r}});
-/* Notenschlüssel in Prozent der Punkte je Frage */
-const NOTE=p=>p>=.85?1:p>=.70?2:p>=.55?3:p>=.40?4:p>=.20?5:6; // Prozentgrenzen wie Zentralabitur NRW (Anlage 4), Notenstufen nach § 48 SchulG NRW
+/* Kein Notenschlüssel: Ein Abruf-Quiz ist Übung. Eine Frage „sitzt“, wenn alles Wichtige da ist (bei Textfragen genügen 75 % der Punkte, z. B. bei bloßen Stichworten). */
+const SITZT=(q,p)=>q.typ==='text'?p/q.max>=.75:p>=q.max;
+const STAND=(q,p)=>SITZT(q,p)?2:p>0?1:0;
+const STAND_T=['noch offen','teilweise','sitzt'],STAND_Z=['○','◐','●'];
+const MAXR=3; /* ab dieser Runde bietet die Seite an, für heute aufzuhören */
 
-/* ---------- Zustand ---------- */
+/* ---------- Zustand ----------
+ a: Antworten der ersten Runde · res: Ergebnis der ersten Runde · ok: {Frage: Runde, in der sie saß} · selbst: selbst bestätigte Fragen
+ n: laufende Wiederholung {r, ids, a, perm, res} · fertig: Durchgang abgeschlossen · alt: frühere Durchgänge {d, t, g} */
 let S=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}})()||{name:'',a:{},res:null};
+S.ok=S.ok||{};S.selbst=S.selbst||[];S.alt=S.alt||[];
+if(S.res&&!Object.keys(S.ok).length)S.res.list.forEach(x=>{if(SITZT(Q[x.n-1],x.pts))S.ok[x.n]=1});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const ans=q=>{const x=S.a[q.n];const len=q.felder?q.felder.length:q.items.length;return Array.from({length:len},(_,i)=>(x&&x[i])||'')};
-const locked=()=>!!S.res;
+const ansIn=(src,q)=>{const x=src[q.n];const len=q.felder?q.felder.length:q.items.length;return Array.from({length:len},(_,i)=>(x&&x[i])||'')};
+const ans=q=>ansIn(S.a,q);
+const phase=()=>!S.res?'quiz':S.n&&!S.n.res?'runde':S.fertig?'fertig':'rueck';
+const offen=()=>Q.filter(q=>!S.ok[q.n]);
+const mix=l=>{l=l.slice();for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l};
+const sicht=id=>{const e=document.getElementById(id);if(e)e.scrollIntoView({behavior:'smooth'})};
 
-function drawQs(){const L=locked()?' disabled':'';let h='';
- for(const q of Q){const a=ans(q);h+=`<section class="q" data-q="${q.n}"><h3>Frage ${q.n} <span class="tag">Nr. ${esc(q.nr)}</span></h3>${q.sit?`<div class="sit">${esc(q.sit)}</div>`:''}${fr(q.frage)}`;
-  if(q.typ==='text')q.felder.forEach((f,i)=>{h+=`<label><b>${esc(f)}</b><textarea class="hand" data-i="${i}"${q.hoch?` style="min-height:${q.hoch}px"`:''} spellcheck="true"${L}>${esc(a[i])}</textarea></label>`});
-  if(q.typ==='wahl'){h+='<ol class="items">';q.items.forEach(([s],i)=>{h+=`<li role="group" aria-label="${esc(s)}"><span class="st">${esc(s)}</span><span class="bt">${q.opts.map(o=>`<button class="ghost chip" data-i="${i}" data-v="${o}" aria-pressed="${a[i]===o}"${L}>${esc((q.lab||{})[o]||o)}</button>`).join('')}</span></li>`});h+='</ol>'}
-  if(q.typ==='paar')q.items.forEach((p,i)=>{h+=`<div class="paar" role="group" aria-label="Paar ${i+1}">${p.map(o=>`<button class="ghost chip" data-i="${i}" data-v="${esc(o)}" aria-pressed="${a[i]===o}"${L}>${esc(o)}</button>`).join('<span class="mut">oder</span>')}</div>`});
-  h+='</section>'}
+function qHtml(q,a,perm){let h=`<section class="q" data-q="${q.n}"><h3>Frage ${q.n} <span class="tag">Nr. ${esc(q.nr)}</span></h3>${q.sit?`<div class="sit">${esc(q.sit)}</div>`:''}${fr(q.frage)}`;
+ const ord=perm||(q.items||[]).map((_,i)=>i);
+ if(q.typ==='text')q.felder.forEach((f,i)=>{h+=`<label><b>${esc(f)}</b><textarea class="hand" data-i="${i}"${q.hoch?` style="min-height:${q.hoch}px"`:''} spellcheck="true">${esc(a[i])}</textarea></label>`});
+ if(q.typ==='wahl'){h+=`<ol class="items${perm?' ohnenr':''}">`;ord.forEach(i=>{const s=q.items[i][0];h+=`<li role="group" aria-label="${esc(s)}"><span class="st">${esc(s)}</span><span class="bt">${q.opts.map(o=>`<button class="ghost chip" data-i="${i}" data-v="${o}" aria-pressed="${a[i]===o}">${esc((q.lab||{})[o]||o)}</button>`).join('')}</span></li>`});h+='</ol>'}
+ if(q.typ==='paar')ord.forEach(i=>{const p=q.items[i];h+=`<div class="paar" role="group" aria-label="Paar ${i+1}">${p.map(o=>`<button class="ghost chip" data-i="${i}" data-v="${esc(o)}" aria-pressed="${a[i]===o}">${esc(o)}</button>`).join('<span class="mut">oder</span>')}</div>`});
+ return h+'</section>'}
+
+function drawQs(){const ph=phase();let h='';
+ if(ph==='quiz')h=Q.map(q=>qHtml(q,ans(q))).join('');
+ if(ph==='runde'){h=`<section class="card" id="rundeKopf"><h2 style="margin-top:0">${S.n.r}. Runde: Noch einmal aus dem Kopf</h2><p style="margin-bottom:0">Hier kommen die Fragen wieder, die noch nicht saßen.${S.n.fuell?' Eine oder zwei Fragen konntest du schon. Sie sind dabei, damit etwas Zeit zwischen Lesen und Erinnern liegt.':''} Die Rückmeldung ist jetzt ausgeblendet. Schreib mit eigenen Worten.</p></section>`+S.n.ids.map(n=>qHtml(Q[n-1],ansIn(S.n.a,Q[n-1]),(S.n.perm||{})[n])).join('')}
  document.getElementById('qs').innerHTML=h;
- const nm=document.getElementById('name');nm.value=S.name||'';nm.disabled=locked();drawGo()}
+ document.getElementById('intro').hidden=ph!=='quiz';
+ const nm=document.getElementById('name');nm.value=S.name||'';nm.closest('section').hidden=ph!=='quiz';drawGo()}
 
-function drawGo(){const g=document.getElementById('go');
- if(locked()){g.innerHTML=`<p style="margin-top:0">Deine Antworten sind ausgewertet und gesperrt.</p><div class="row"><button class="ghost chip" id="reset">Alles löschen und neu beginnen</button></div>`;return}
+function drawGo(){const g=document.getElementById('go'),ph=phase();g.hidden=ph==='rueck'||ph==='fertig';
+ if(g.hidden){g.innerHTML='';return}
  const kiOn=KI.enabled();
- g.innerHTML=`<div class="row"><button id="eval">${kiOn?'Fertig: Mit Claude auswerten':'Fertig: Auswerten'}</button></div><p class="mut" id="goMsg" style="margin-bottom:0">Danach kannst du deine Antworten nicht mehr ändern.</p>`}
+ g.innerHTML=`<div class="row"><button id="eval">${kiOn?'Fertig: Rückmeldung von Claude ansehen':'Fertig: Rückmeldung ansehen'}</button></div><p class="mut" id="goMsg" style="margin-bottom:0">${ph==='quiz'?'Danach siehst du zu jeder Frage die Lösung. Was noch nicht sitzt, fragt dich die Seite gleich noch einmal.':'Danach siehst du, was jetzt sitzt.'}</p>`}
 
 function fr(t){const L=String(t).split('\n');return `<p style="margin:6px 0"><b>${esc(L[0])}</b></p>`+(L.length>1?`<ul class="fl${L.slice(1).every(x=>/^[a-z]\) /.test(x))?' abc':''}">${L.slice(1).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'')}
 function clean(q,a){if(q.typ!=='text')return a;return a.map((x,i)=>{const w=norm(x).split(' ').filter(Boolean);if(w.length<3)return x;const ref=' '+norm(q.frage+' '+((q.felder||[])[i]||''))+' ';return w.every(v=>ref.includes(' '+v+' '))?'':x})}
-function evalRules(){const out=[];for(const q of Q){const r=q.grade(clean(q,ans(q)));out.push({n:q.n,pts:r.pts,max:q.max,note:NOTE(r.pts/q.max),gut:r.gut,fehlt:r.fehlt,warum:r.warum})}return out}
+const regel=(q,src)=>{const r=q.grade(clean(q,ansIn(src,q)));return{n:q.n,pts:r.pts,max:q.max,gut:r.gut,fehlt:r.fehlt,warum:r.warum}};
+const evalRules=(list,src)=>list.map(q=>regel(q,src));
+const loes=q=>q.typ==='text'?esc(q.loesung).replace(/ (b\)|Wen:|Wie:|Tipp:|Begründung:|Stil:|Folgen:|Hilfreich:|Vorschlag:|Soll:|Kann:) /g,'<br>$1 '):String(q.loesung).split(' · ').map(esc).join('<br>');
+const kurzAnt=(q,a)=>q.typ==='text'?a.map(x=>x.trim()).filter(Boolean).map(esc).join('<br>')||'<span class="mut">(leer)</span>':q.typ==='wahl'?q.items.map((it,i)=>`${i+1}. ${esc(it[0])} <b>${esc(a[i]||'nicht zugeordnet')}</b>`).join('<br>'):a.map(x=>esc(x||'nicht gewählt')).join(', ');
 
-function drawRes(){const o=document.getElementById('out');if(!S.res){o.innerHTML='';return}
- const R0=S.res.list,avg=S.res.avg;const gut=R0.filter(x=>x.pts>=x.max),weg=R0.filter(x=>x.note>=4);
- let h=`<section class="card res"><h2 style="margin-top:0">Deine Rückmeldung</h2><p>Durchschnitt: <span class="big">${avg.toFixed(1).replace('.',',')}</span> <span class="mut">(${S.res.mode==='claude'?'ausgewertet von Claude':'automatisch ausgewertet, ohne KI'})</span></p>`;
- if(gut.length)h+=`<div class="help"><b>Das weißt du schon gut:</b> ${gut.map(x=>`Frage ${x.n} (Nr. ${esc(Q[x.n-1].nr)})`).join(', ')}</div>`;
- const teil=R0.filter(x=>x.pts>0&&x.pts<x.max&&x.note<=3);if(teil.length)h+=`<div class="help"><b>Im Prinzip richtig, aber unvollständig:</b> ${teil.map(x=>`Frage ${x.n}`).join(', ')}. Unten steht, was fehlt und warum es wichtig ist.</div>`;
- if(weg.length)h+=`<div class="help warn"><b>Das solltest du wiederholen:</b> <ul class="fl">${weg.map(x=>`<li>Frage ${x.n} (Nr. ${esc(Q[x.n-1].nr)}, ${esc(Q[x.n-1].q)})</li>`).join('')}</ul>Trag diese Nummern in deinen Lernbegleiter ein und lern sie noch einmal.</div>`;
- h+=`<div class="fb"><table><thead><tr><th>Frage</th><th>Note</th><th>Gut gewusst</th><th>Noch nicht so gut</th></tr></thead><tbody>`;
- for(const x of R0){const q=Q[x.n-1];h+=`<tr><td><b>Frage ${x.n}</b><br><span class="mut">Nr. ${esc(q.nr)}</span></td><td class="n n${x.note}"><span class="ml">Note </span>${x.note}</td><td data-l="Gut gewusst">${x.gut.length?x.gut.map(esc).join('<br>'):'<span class="mut">–</span>'}</td><td data-l="Noch nicht so gut">${x.fehlt.length?(x.pts>0?`<b>${q.typ==='text'?'Im Prinzip richtig, aber unvollständig.':'Teilweise richtig.'}</b><br>`:'')+x.fehlt.map((f,i)=>esc(f)+(x.pts>0&&x.warum&&x.warum[i]?`<br><i>Warum wichtig?</i> ${esc(x.warum[i])}`:'')).join('<br>')+`<br><span class="mut">Lies nach: ${esc(q.q)}</span>`:'<span class="done">Alles da!</span>'}</td></tr>`}
- h+=`</tbody></table></div><details style="margin-top:12px"><summary><b>Musterlösung ansehen</b></summary>${Q.map(q=>`<p style="margin:10px 0"><b>Frage ${q.n}</b><br>${q.typ==='text'?esc(q.loesung).replace(/ (b\)|Wen:|Wie:|Tipp:|Begründung:|Stil:|Folgen:|Hilfreich:|Vorschlag:|Soll:|Kann:) /g,'<br>$1 '):String(q.loesung).split(' · ').map(esc).join('<br>')}</p>`).join('')}</details>`;
- h+=S.res.mode==='claude'?`<p class="mut">Claude kann sich irren. Wenn du meinst, eine Antwort ist anders gemeint, sprich deine Lehrkraft an.</p>`:`<p class="mut">Die Auswertung ohne KI sucht nach wichtigen Begriffen. Eine richtige Antwort mit ungewöhnlichen Wörtern kann sie übersehen. Deine Lehrkraft sieht deine Antworten und kann die Note ändern.</p>`;
- h+=`</section><section class="card"><h2 style="margin-top:0">Ergebnis abgeben</h2>`;
- if(FORMS_LINK)h+=`<p>Der Knopf öffnet das Abgabe-Formular. Dort ist alles schon eingetragen. Drück im Formular auf <b>Absenden</b>.</p><a class="lbtn" href="${esc(formsUrl())}" target="_blank" rel="noopener">Ergebnis abgeben</a>`;
- else h+=`<p>Kopiere deinen <b>Abgabelink</b> und gib ihn dort ab, wo deine Lehrkraft es sagt (z. B. in Teams). Im Link stehen dein Name, deine Noten und deine Antworten.</p><div class="row"><button id="copy">Abgabelink kopieren</button><span id="copyMsg" class="mut" role="status"></span></div>`;
- h+=`<div class="copy" id="resText" style="margin-top:10px;word-break:break-all;max-height:7em;overflow:auto">${esc(abgabeLink())}</div></section>`;
+/* Rückmeldekarte: offene Fragen aufgeklappt mit Lösung, sichere zugeklappt */
+function karte(x,src,wdh){const q=Q[x.n-1],st=S.selbst.includes(x.n)?2:STAND(q,x.pts);
+ const kopf=`<span class="stand s${st}">${STAND_Z[st]} ${STAND_T[st]}</span> Frage ${x.n} <span class="mut">Nr. ${esc(q.nr)}</span>`;
+ let h=`<div class="mut">Gefragt war</div>${q.sit?`<p style="margin:2px 0">${esc(q.sit)}</p>`:''}${fr(q.frage)}<div class="mut">Deine Antwort</div><p style="margin:2px 0 8px">${kurzAnt(q,ansIn(src,q))}</p>`;
+ if(x.gut.length)h+=`<p style="margin:0 0 8px"><b>Das stimmt schon:</b><br>${x.gut.map(esc).join('<br>')}</p>`;
+ if(x.fehlt.length)h+=`<p style="margin:0 0 8px"><b>${st===2?'Noch besser:':'Das fehlt noch:'}</b><br>${x.fehlt.map((f,i)=>esc(f)+(x.pts>0&&x.warum&&x.warum[i]?`<br><i>Warum wichtig?</i> ${esc(x.warum[i])}`:'')).join('<br>')}</p>`;
+ h+=`<div class="help"><b>Lösung</b><br>${loes(q)}<br><span class="mut">Lies nach: ${esc(q.q)}</span></div>`;
+ if(wdh&&st<2&&q.typ==='text'&&!S.fertig&&ansIn(src,q).join('').trim().length>7)h+=`<p class="mut" style="margin:8px 0 4px">Vergleiche genau, Punkt für Punkt. Steht alles Wichtige aus der Lösung in deiner Antwort, nur mit anderen Wörtern?</p><button class="ghost chip" data-selbst="${x.n}">Ja, meine Antwort stimmt</button>`;
+ if(S.selbst.includes(x.n))h+=`<p class="mut">Von dir selbst bestätigt.</p>`;
+ return `<details class="abs"${st<2?' open':''}><summary>${kopf}</summary><div class="inner">${h}</div></details>`}
+
+const plusTage=(d,n)=>new Date(d+n*864e5).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+function drawRes(){const o=document.getElementById('out'),ph=phase();if(ph==='quiz'||ph==='runde'){o.innerHTML='';return}
+ const R0=S.res.list,sofort=R0.filter(x=>SITZT(Q[x.n-1],x.pts)).length,off=offen(),wdh=!!(S.n&&S.n.res),r=wdh?S.n.r:1;
+ const von=S.res.mode==='claude'?'Rückmeldung von Claude':'automatische Rückmeldung, ohne KI';let h='';
+ const vor=S.alt[S.alt.length-1];
+ h+=`<section class="card" id="rueck"><h2 style="margin-top:0">${ph==='fertig'?(off.length?'Für heute genug':'Für heute geschafft'):wdh?`Rückmeldung zur ${r}. Runde`:'Deine Rückmeldung'}</h2><p><span class="big">${sofort} von ${Q.length}</span> Fragen wusstest du sofort.${wdh||ph==='fertig'?` <span class="big">${Q.length-off.length} von ${Q.length}</span> sitzen jetzt.`:''} <span class="mut">(${von})</span></p>`;
+ if(vor)h+=`<p>Beim letzten Mal (${esc(vor.d)}) wusstest du ${vor.g} von ${Q.length} sofort.</p>`;
+ if(ph==='rueck')h+=off.length?`<ol style="margin:0;padding-left:22px"><li>Lies unten bei jeder offenen Frage, was fehlt.</li><li>Drück dann ganz unten auf „Offene Fragen noch einmal“.</li></ol>`:'';
+ if(ph==='fertig'){h+=`<div class="help"><b>So bleibt es im Kopf:</b> Mach das ganze Quiz noch einmal, am besten ab ${plusTage(S.fertig,7)}, und noch einmal kurz vor der Klausur. Auch das, was heute saß, vergisst man sonst schnell wieder.</div>`;
+  if(off.length)h+=`<p><b>Trag in deinen Lernbegleiter ein:</b> ${off.map(q=>esc(q.nr)).join(', ')}. Das lernst du noch einmal.</p>`}
+ h+='</section>';
+ const zeig=wdh?S.n.res:R0,src=wdh?S.n.a:S.a;
+ const st=x=>S.selbst.includes(x.n)||SITZT(Q[x.n-1],x.pts);
+ h+=zeig.filter(x=>!st(x)).concat(zeig.filter(st)).map(x=>karte(x,src,wdh)).join('');
+ h+=S.res.mode==='claude'?`<p class="mut">Claude kann sich irren. Wenn du meinst, eine Antwort ist anders gemeint, sprich deine Lehrkraft an.</p>`:`<p class="mut">Die Auswertung ohne KI sucht nach wichtigen Begriffen. Eine richtige Antwort mit ungewöhnlichen Wörtern kann sie übersehen. Vergleiche deshalb selbst mit der Lösung.</p>`;
+ if(ph==='rueck'&&off.length)h+=`<section class="card"><div class="row"><button id="weiter">Offene Fragen noch einmal (${off.length})</button>${r>=MAXR?'<button class="ghost" id="genug">Für heute reicht es</button>':''}</div><p class="mut" style="margin-bottom:0">Die Lösungen sind dann ausgeblendet. ${r>=MAXR?'Du hast es jetzt mehrmals versucht. Eine Pause oder Nachlesen im Text hilft oft mehr.':'Wer sich nach dem Lesen noch einmal erinnern muss, merkt, ob es wirklich sitzt.'}</p></section>`;
+ h+=`<section class="card"><h2 style="margin-top:0">Ergebnis abgeben</h2>`;
+ if(ph!=='fertig')h+=`<p>Abgeben kannst du, wenn du die offenen Fragen wiederholt hast.</p><button class="ghost chip" id="genug2">Keine Zeit mehr? Jetzt schon abgeben</button>`;
+ else h+=`<p>Es gibt keine Note. Deine Lehrkraft sieht, was noch schwierig ist, und kann es noch einmal erklären.</p><p>Kopiere deinen <b>Abgabelink</b> und gib ihn dort ab, wo deine Lehrkraft es sagt (z. B. in Teams). Im Link stehen dein Name, dein Lernstand und deine Antworten.</p><div class="row"><button id="copy">Abgabelink kopieren</button><span id="copyMsg" class="mut" role="status"></span></div><div class="copy" id="resText" style="margin-top:10px;word-break:break-all;max-height:7em;overflow:auto">${esc(abgabeLink())}</div>`;
+ h+='</section>';
+ if(ph==='fertig')h+=`<section class="card"><h2 style="margin-top:0">Später noch einmal</h2><p>Die Seite merkt sich auf diesem Gerät, wie viel du heute sofort wusstest. Beim nächsten Mal siehst du deinen Fortschritt.</p><div class="row"><button class="ghost" id="neu">Ganzes Quiz wiederholen</button><button class="ghost chip" id="reset">Alles löschen</button></div><p class="mut" id="neuMsg" role="status" style="margin-bottom:0"></p></section>`;
  o.innerHTML=h}
 
-const fmt=n=>n.toFixed(1).replace('.',',');
-function answersText(){return Q.map(q=>{const a=ans(q);return `${q.n}: `+((q.typ==='text'?a.map(x=>x.trim()).filter(Boolean).join(' / '):a.map(x=>x||'–').join(', '))||'–')}).join(' | ')}
-function resText(){return `${S.name||'(ohne Name)'} · ${QUIZ} · ${S.res.date}\nAuswertung: ${S.res.mode==='claude'?'mit Claude':'ohne KI'}\nNoten: ${S.res.list.map(x=>`F${x.n}=${x.note}`).join(', ')}\nDurchschnitt: ${fmt(S.res.avg)}\nAntworten: ${answersText()}`}
-function formsUrl(){const [base,qs]=FORMS_LINK.split('?');if(!qs)return FORMS_LINK;
- const v={QUIZ:QUIZ,NAME:S.name,SCHNITT:fmt(S.res.avg),TEXT:(`[${S.res.mode==='claude'?'mit Claude':'ohne KI'}] `+answersText()).slice(0,1500)};S.res.list.forEach(x=>v['F'+x.n]=String(x.note));
- return base+'?'+qs.split('&').map(p=>{const i=p.indexOf('=');if(i<0)return p;const k=p.slice(0,i);let val=decodeURIComponent(p.slice(i+1).replace(/\+/g,' '));const q=/^".*"$/.test(val);const raw=val.replace(/^"|"$/g,'');if(raw in v){const nv=q?`"${v[raw]}"`:v[raw];return k+'='+encodeURIComponent(nv)}return p}).join('&')}
+/* ---------- Ablauf ---------- */
+function start(){const off=offen();const da=Q.filter(q=>S.ok[q.n]);
+ /* mindestens drei Fragen je Runde: So liegt etwas anderes zwischen Lesen und Erinnern */
+ const f=mix(da).slice(0,Math.max(0,3-off.length));const ids=f.map(q=>q.n).concat(mix(off).map(q=>q.n));
+ const perm={};ids.forEach(n=>{const q=Q[n-1];if(q.items)perm[n]=mix(q.items.map((_,i)=>i))});
+ S.n={r:(S.n?S.n.r:1)+1,ids,a:{},perm,fuell:f.length,res:null};S.selbst=S.selbst.filter(n=>!ids.includes(n));doEval.ok=false;save();drawQs();drawRes();sicht('rundeKopf')}
+function pruefFertig(){if(!offen().length&&!S.fertig)S.fertig=Date.now()}
+function finish(list,mode){
+ if(!S.res){S.res={list,mode,date:new Date().toLocaleDateString('de-DE')};S.ok={};list.forEach(x=>{if(SITZT(Q[x.n-1],x.pts))S.ok[x.n]=1})}
+ else{S.n.res=list;list.forEach(x=>{if(SITZT(Q[x.n-1],x.pts)){S.ok[x.n]=S.ok[x.n]||S.n.r}else delete S.ok[x.n]})}
+ pruefFertig();doEval.ok=false;save();drawQs();drawRes();sicht('rueck')}
+function neuerDurchgang(){S.alt.push({d:S.res.date,t:S.fertig,g:S.res.list.filter(x=>SITZT(Q[x.n-1],x.pts)).length});S={name:S.name,a:{},res:null,ok:{},selbst:[],alt:S.alt};save();doEval.ok=false;drawQs();drawRes();scrollTo(0,0)}
 
-function finish(list,mode){const avg=list.reduce((s,x)=>s+x.note,0)/list.length;S.res={list,avg:Math.round(avg*10)/10,mode,date:new Date().toLocaleDateString('de-DE')};save();drawQs();drawRes();document.getElementById('out').scrollIntoView({behavior:'smooth'})}
-
-async function doEval(){const msg=document.getElementById('goMsg');
- if(!S.name.trim()){msg.textContent='Trag bitte zuerst oben deinen Namen ein.';document.getElementById('name').focus();return}
- const leer=Q.filter(q=>ans(q).every(x=>!String(x).trim()));
- if(leer.length&&!doEval.ok){doEval.ok=true;msg.textContent=`Frage ${leer.map(q=>q.n).join(', ')} ist noch leer. Drück noch einmal, wenn du trotzdem auswerten willst.`;return}
- if(KI.enabled()){const b=document.getElementById('eval');b.disabled=true;b.textContent='Claude wertet aus …';
-  try{finish(await KI.eval(),'claude')}catch(e){msg.textContent=KI.err(e)+' Deine Antworten werden jetzt ohne KI ausgewertet.';finish(evalRules(),'regel')}return}
- finish(evalRules(),'regel')}
+async function doEval(){const msg=document.getElementById('goMsg'),erste=!S.res;const list=erste?Q:S.n.ids.map(n=>Q[n-1]),src=erste?S.a:S.n.a;
+ if(erste&&!S.name.trim()){msg.textContent='Trag bitte zuerst oben deinen Namen ein.';document.getElementById('name').focus();return}
+ const leer=list.filter(q=>ansIn(src,q).every(x=>!String(x).trim()));
+ if(leer.length&&!doEval.ok){doEval.ok=true;msg.textContent=`Frage ${leer.map(q=>q.n).join(', ')} ist noch leer. Rate ruhig: Auch ein falscher Versuch hilft beim Lernen, weil du gleich die Lösung siehst. Drück noch einmal, wenn du trotzdem weiter willst.`;return}
+ if(KI.enabled()){const b=document.getElementById('eval');b.disabled=true;b.textContent='Claude liest deine Antworten …';
+  try{finish(await KI.eval(list,src),'claude')}catch(e){console.warn(e);finish(evalRules(list,src),'regel');const o=document.getElementById('rueck');if(o)o.insertAdjacentHTML('beforeend',`<p class="mut">${esc(KI.err(e))} Diese Rückmeldung ist deshalb ohne KI.</p>`)}return}
+ finish(evalRules(list,src),'regel')}
 
 /* ---------- Eingaben ---------- */
+const ziel=()=>phase()==='runde'?S.n.a:phase()==='quiz'?S.a:null;
 document.addEventListener('input',e=>{const el=e.target;if(el.id==='name'){S.name=el.value;save();return}
- const sec=el.closest('[data-q]');if(!sec||el.tagName!=='TEXTAREA')return;const n=+sec.dataset.q;(S.a[n]=S.a[n]||[])[+el.dataset.i]=el.value;save()});
+ const sec=el.closest('[data-q]'),z=ziel();if(!sec||!z||el.tagName!=='TEXTAREA')return;const n=+sec.dataset.q;(z[n]=z[n]||[])[+el.dataset.i]=el.value;save()});
 let tEnd=0,tId=0;
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  const sec=b.closest('[data-q]');
- if(sec&&b.dataset.v!==undefined){if(locked())return;const n=+sec.dataset.q;const a=(S.a[n]=S.a[n]||[]);a[+b.dataset.i]=a[+b.dataset.i]===b.dataset.v?'':b.dataset.v;save();
+ if(sec&&b.dataset.v!==undefined){const z=ziel();if(!z)return;const n=+sec.dataset.q;const a=(z[n]=z[n]||[]);a[+b.dataset.i]=a[+b.dataset.i]===b.dataset.v?'':b.dataset.v;save();
   sec.querySelectorAll(`button[data-i="${b.dataset.i}"]`).forEach(x=>x.setAttribute('aria-pressed',String(a[+b.dataset.i]===x.dataset.v)));return}
+ if(b.dataset.selbst){const n=+b.dataset.selbst;S.selbst.push(n);S.ok[n]=S.n.r;pruefFertig();save();const y=scrollY;drawQs();drawRes();if(S.fertig)sicht('rueck');else scrollTo(0,y);return}
  if(b.id==='eval')doEval();
- else if(b.id==='reset'){if(b.dataset.sure){S={name:'',a:{},res:null};save();doEval.ok=false;drawQs();drawRes();scrollTo(0,0)}else{b.dataset.sure='1';b.textContent='Wirklich alles löschen? Noch einmal drücken.'}}
+ else if(b.id==='weiter')start();
+ else if(b.id==='genug'||b.id==='genug2'){S.fertig=Date.now();save();drawQs();drawRes();sicht('rueck')}
+ else if(b.id==='neu'){if(Date.now()-S.fertig<864e5&&!b.dataset.sure){b.dataset.sure='1';document.getElementById('neuMsg').textContent='Heute bringt das wenig, weil du alles noch frisch im Kopf hast. Besser ist es in etwa einer Woche. Drück noch einmal, wenn du trotzdem willst.'}else neuerDurchgang()}
+ else if(b.id==='reset'){if(b.dataset.sure){S={name:'',a:{},res:null,ok:{},selbst:[],alt:[]};save();doEval.ok=false;drawQs();drawRes();scrollTo(0,0)}else{b.dataset.sure='1';b.textContent='Wirklich alles löschen? Noch einmal drücken.'}}
  else if(b.id==='copy'){const t=abgabeLink();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{document.getElementById('copyMsg').textContent='Kopiert.'}).catch(()=>{const r=document.createRange();r.selectNodeContents(document.getElementById('resText'));const s=getSelection();s.removeAllRanges();s.addRange(r);document.getElementById('copyMsg').textContent='Text ist markiert. Kopiere ihn mit „Kopieren“.'})}
  else if(b.id==='tStart'){tEnd=Date.now()+10*60000;clearInterval(tId);const out=document.getElementById('tOut');const tick=()=>{const s=Math.max(0,Math.round((tEnd-Date.now())/1000));out.textContent=s?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:'Zeit ist um.';if(!s)clearInterval(tId)};tick();tId=setInterval(tick,1000);b.textContent='Uhr neu starten'}
 });
@@ -302,21 +348,21 @@ KI.card=()=>{const box=document.getElementById('ki');
   if(KI.wahl!=='ohne'){KI.gate(true);box.innerHTML=`<h2 style="margin-top:0">Wie willst du arbeiten?</h2><div class="wahl"><button class="ghost" id="wOhne"><b>Ohne KI</b><span>Deine Antworten werden auf deinem Gerät nach festen Regeln ausgewertet. Für alle geeignet.</span></button><button class="ghost" id="wMit"><b>Mit Claude</b><span>Claude liest deine Antworten und gibt Rückmeldung. Nur ab 18 und mit eigenem Claude-Konto.</span></button></div><div id="wInfo"></div>`;return}
   KI.gate(false);box.innerHTML=`<h3>Version ohne KI</h3><p style="margin:0 0 8px">Die Auswertung läuft nur auf deinem Gerät.</p><div class="row"><button class="ghost chip" id="wWechsel">Version wechseln</button></div>`;return}
  if(!KI.checked){KI.gate(false);box.innerHTML=`<p class="mut">Einen Moment, ich prüfe, ob Claude verfügbar ist …</p>`;return}
- if(!KI.sample){KI.gate(false);box.innerHTML=`<h3>Auswertung</h3><p>Claude ist hier gerade nicht verfügbar. Die Seite wertet deine Antworten ohne KI aus.</p><p><a href="${GH_URL}" rel="noopener">Zur Version ohne KI</a></p>`;drawGo();return}
- if(KI.consent&&KI.consent.ok){KI.gate(false);box.innerHTML=`<h3>Version mit Claude</h3><p>Du hast am ${esc(KI.consent.date)} eingewilligt. Deine Antworten gehen erst an Claude, wenn du auf „Fertig: Mit Claude auswerten“ drückst. Dein Name wird nicht an Claude gesendet.</p><div class="row"><a class="ghost chip lbtn" href="${GH_URL}" rel="noopener">Zur Version ohne KI wechseln</a><button class="ghost chip" id="kiOff">Einwilligung zurücknehmen</button></div>`;drawGo();return}
+ if(!KI.sample){KI.gate(false);box.innerHTML=`<h3>Auswertung</h3><p>Claude ist hier gerade nicht verfügbar. Die Seite gibt dir Rückmeldung ohne KI.</p><p><a href="${GH_URL}" rel="noopener">Zur Version ohne KI</a></p>`;drawGo();return}
+ if(KI.consent&&KI.consent.ok){KI.gate(false);box.innerHTML=`<h3>Version mit Claude</h3><p>Du hast am ${esc(KI.consent.date)} eingewilligt. Deine Antworten gehen erst an Claude, wenn du auf „Fertig: Rückmeldung von Claude ansehen“ drückst. Dein Name wird nicht an Claude gesendet.</p><div class="row"><a class="ghost chip lbtn" href="${GH_URL}" rel="noopener">Zur Version ohne KI wechseln</a><button class="ghost chip" id="kiOff">Einwilligung zurücknehmen</button></div>`;drawGo();return}
  KI.gate(true);box.innerHTML=`<h2 style="margin-top:0">Version mit Claude: Bitte zuerst bestätigen</h2>
 <label class="ck"><input type="checkbox" data-kic> Ich bin mindestens 18 Jahre alt.</label>
 <label class="ck"><input type="checkbox" data-kic> Ich nutze mein eigenes Claude-Konto.</label>
-<label class="ck"><input type="checkbox" data-kic> Ich willige ein, dass meine Antworten an Claude (Anthropic) gesendet werden, wenn ich auf „Fertig: Mit Claude auswerten“ drücke. Mein Name wird nicht gesendet. Ich schreibe keine persönlichen Daten in die Antworten. Ich weiß, dass ich die Einwilligung jederzeit zurücknehmen kann.</label>
+<label class="ck"><input type="checkbox" data-kic> Ich willige ein, dass meine Antworten an Claude (Anthropic) gesendet werden, wenn ich auf „Fertig: Rückmeldung von Claude ansehen“ drücke. Mein Name wird nicht gesendet. Ich schreibe keine persönlichen Daten in die Antworten. Ich weiß, dass ich die Einwilligung jederzeit zurücknehmen kann.</label>
 <div class="row"><button id="kiYes" disabled>Weiter mit Claude</button><a class="ghost chip lbtn" href="${GH_URL}" rel="noopener">Lieber ohne KI arbeiten</a></div>
 <p class="mut">Bist du unter 18 oder unsicher? Dann arbeite ohne KI. Du verpasst nichts Wichtiges.</p>`};
-KI.prompt=()=>{const L=Q.map(q=>{const a=ans(q);let s=`### Frage ${q.n} (höchstens ${q.max} Punkte)\n${q.sit?'Situation: '+q.sit+'\n':''}Aufgabe: ${q.frage}\n`;
+KI.prompt=(list,src)=>{const L=list.map(q=>{const a=ansIn(src,q);let s=`### Frage ${q.n} (höchstens ${q.max} Punkte)\n${q.sit?'Situation: '+q.sit+'\n':''}Aufgabe: ${q.frage}\n`;
   if(q.typ==='text')s+=q.felder.map((f,i)=>`${f}: ${a[i].trim()||'(leer)'}`).join('\n');
   else s+=q.items.map((it,i)=>`${Array.isArray(it)&&q.typ==='wahl'?it[0]:it.join(' oder ')} → gewählt: ${a[i]||'(nichts)'}`).join('\n');
   return s+`\nErwartung: ${q.loesung}`}).join('\n\n');
- return `Du wertest ein kurzes Abruf-Quiz einer Schülerin oder eines Schülers der FOS 11 (Erziehungswissenschaften, Thema Erziehung: Was ist Erziehung?) aus. Ziel ist Verständnis und Anwendung, nicht wörtliches Auswendigwissen. Gib Punkte, wenn die Antwort sinngemäß stimmt, auch mit eigenen Worten oder Rechtschreibfehlern. Halbe Punkte sind erlaubt. Bewerte fair und wohlwollend wie eine erfahrene Lehrkraft nach § 48 SchulG NRW: volle Punkte, wenn die Antwort den Anforderungen voll entspricht; Abzug nur, wenn ein verlangter Teil wirklich fehlt oder fachlich falsch ist. Was sich aus der Antwort sinngemäß oder selbstverständlich ergibt, zählt mit (Beispiel: Wer stattdessen verdeckt oder von außen beobachten will, spielt dann natürlich nicht mehr mit). Verlange nichts, was die Situation nicht vorgibt. Die Erwartung ist ein Beispiel, keine Pflichtformulierung: Andere fachlich richtige Antworten bekommen volle Punkte. Eine genauere Verhaltensbeschreibung (z. B. „redet dazwischen“, „ruft rein“) ist besser als ein allgemeines Wort wie „stört“; fordere nie ein allgemeineres oder wertendes Wort ein. Bei Umschreibe-Aufgaben gibt es nur Punkte, wenn die neue Notiz wirklich nur sichtbares oder hörbares Verhalten enthält.\n\n${L}\n\nAntworte NUR mit JSON in genau dieser Form, ohne weiteren Text:\n[{"nr":1,"punkte":0,"gut":["…"],"fehlt":["…"]}, … für alle 7 Fragen]\n"gut": was die Person richtig verstanden hat (kurz, konkret, duzen). "fehlt": was fehlt oder falsch ist und wie es richtig wäre (kurz, konkret, freundlich, duzen). Stimmt eine Antwort im Prinzip, ist aber unvollständig oder zu knapp, gib Teilpunkte und schreib in "fehlt", was fehlt und in einem kurzen Satz, warum das wichtig ist. Leere Liste, wenn nichts passt.`};
-KI.eval=async()=>{const r=await KI.sample(KI.prompt());const t=(r&&r.text)||'';const m=t.match(/\[[\s\S]*\]/);if(!m)throw new Error('format');const arr=JSON.parse(m[0]);
- return Q.map(q=>{if(q.typ!=='text'){const r=q.grade(clean(q,ans(q)));return{n:q.n,pts:r.pts,max:q.max,note:NOTE(r.pts/q.max),gut:r.gut,fehlt:r.fehlt,warum:r.warum}}const x=arr.find(y=>+y.nr===q.n)||{};let p=Math.round(Math.max(0,Math.min(q.max,+x.punkte||0))*2)/2;const li=v=>(Array.isArray(v)?v:v?[v]:[]).map(String).filter(Boolean).slice(0,4);return{n:q.n,pts:p,max:q.max,note:NOTE(p/q.max),gut:li(x.gut),fehlt:li(x.fehlt)}})};
+ return `Du wertest ein kurzes Abruf-Quiz einer Schülerin oder eines Schülers der FOS 11 (Erziehungswissenschaften, Thema Erziehung: Was ist Erziehung?) aus. Ziel ist Verständnis und Anwendung, nicht wörtliches Auswendigwissen. Gib Punkte, wenn die Antwort sinngemäß stimmt, auch mit eigenen Worten oder Rechtschreibfehlern. Halbe Punkte sind erlaubt. Bewerte fair und wohlwollend wie eine erfahrene Lehrkraft nach § 48 SchulG NRW: volle Punkte, wenn die Antwort den Anforderungen voll entspricht; Abzug nur, wenn ein verlangter Teil wirklich fehlt oder fachlich falsch ist. Was sich aus der Antwort sinngemäß oder selbstverständlich ergibt, zählt mit (Beispiel: Wer stattdessen verdeckt oder von außen beobachten will, spielt dann natürlich nicht mehr mit). Verlange nichts, was die Situation nicht vorgibt. Die Erwartung ist ein Beispiel, keine Pflichtformulierung: Andere fachlich richtige Antworten bekommen volle Punkte. Eine genauere Verhaltensbeschreibung (z. B. „redet dazwischen“, „ruft rein“) ist besser als ein allgemeines Wort wie „stört“; fordere nie ein allgemeineres oder wertendes Wort ein. Bei Umschreibe-Aufgaben gibt es nur Punkte, wenn die neue Notiz wirklich nur sichtbares oder hörbares Verhalten enthält.\n\n${L}\n\nAntworte NUR mit JSON in genau dieser Form, ohne weiteren Text:\n[{"nr":1,"punkte":0,"gut":["…"],"fehlt":["…"]}, … für jede der ${list.length} Fragen oben, mit ihrer Nummer]\n"gut": was die Person richtig verstanden hat (kurz, konkret, duzen). "fehlt": was fehlt oder falsch ist und wie es richtig wäre (kurz, konkret, freundlich, duzen). Stimmt eine Antwort im Prinzip, ist aber unvollständig oder zu knapp, gib Teilpunkte und schreib in "fehlt", was fehlt und in einem kurzen Satz, warum das wichtig ist. Leere Liste, wenn nichts passt.`};
+KI.eval=async(list,src)=>{const r=await KI.sample(KI.prompt(list,src));const t=(r&&r.text)||'';const m=t.match(/\[[\s\S]*\]/);if(!m)throw new Error('format');const arr=JSON.parse(m[0]);
+ return list.map(q=>{if(q.typ!=='text')return regel(q,src);const x=arr.find(y=>+y.nr===q.n);if(!x)return regel(q,src);const p=Math.round(Math.max(0,Math.min(q.max,+x.punkte||0))*2)/2;const li=v=>(Array.isArray(v)?v:v?[v]:[]).map(String).filter(Boolean).slice(0,4);return{n:q.n,pts:p,max:q.max,gut:li(x.gut),fehlt:li(x.fehlt)}})};
 KI.err=e=>{const c=e&&(e.code||e.name);return c==='not_granted'?'Claude darf hier nicht antworten, weil die Erlaubnis im Claude-Fenster nicht erteilt wurde.':c==='rate_limited'?'Claude ist gerade ausgelastet oder dein Kontingent ist aufgebraucht.':'Die Auswertung mit Claude hat nicht geklappt.'};
 document.addEventListener('change',e=>{if(e.target.matches('#ki [data-kic]')){document.getElementById('kiYes').disabled=![...document.querySelectorAll('#ki [data-kic]')].every(x=>x.checked)}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
