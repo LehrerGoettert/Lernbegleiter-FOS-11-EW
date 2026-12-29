@@ -175,7 +175,7 @@ const A=[
  mis:[[/(meinung|bewertung|deutung|wertung)\w*[^.]*\b(gehör|rein|schreib|notier)/,"Achtung: Meinungen, Deutungen und Wertungen gehören nicht in die Beschreibung des Protokolls.",true]],
  m:"Ein Protokoll enthält Rahmendaten (Datum, Uhrzeit, Ort, Anlass, Art der Beobachtung), die Beteiligten, genaue Zeiten und wörtliche Rede. Es beschreibt genau und detailliert, auch Mimik, Gestik und Blicke, und bleibt sachlich und neutral, ohne Deutung oder Meinung."}
 ];
-const TEIL={1:"Teil 1: Was ist Beobachtung? (DS 1)",2:"Teil 2: Wozu und wie beobachtet man? (Hausaufgabe)",3:"Teil 3: Das Beobachtungsprotokoll (DS 2)"};
+const TEIL={1:"Teil 1: Was ist Beobachtung?",2:"Teil 2: Wozu und wie beobachtet man? (Hausaufgabe)",3:"Teil 3: Das Beobachtungsprotokoll"};
 const KEY='t14lesen_v1';const ART=!!(window.claude&&window.claude.use);
 let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -239,7 +239,7 @@ ${d.stufe==='Profi'?`<label>Meine Notiz am Rand: Wie hängen die markierten Begr
 </div>
 <div class="step"><h3><span class="sn">5</span>Prüfen</h3>
 ${['Ich habe nur in diesem Abschnitt markiert.','Meine Frage steht am Rand.','Ich habe nur die Antwort markiert.','Ich kann die Antwort ohne Text sagen.'].map((t,i)=>`<label class="ck"><input type="checkbox" data-c="${i}"${(d.ck||[])[i]?' checked':''}> ${t}</label>`).join('')}
-<label>Deck den Text ab. Erkläre die Antwort auf deine Frage in eigenen Worten. Profis nennen ein Beispiel aus ihrer Praxisstelle. Danach schreibst du die Antwort in 3 bis 5 Wörtern unter deine Frage am Rand: Frage und Kurzantwort sind deine Lernkarte.<textarea data-f="erkl">${esc(d.erkl||'')}</textarea></label>
+<ol style="margin:12px 0 6px;padding-left:22px"><li>Deck den Text ab.</li><li>Erkläre die Antwort auf deine Frage in eigenen Worten. Profis nennen ein Beispiel aus ihrer Praxisstelle.</li><li>Schreib die Antwort danach in 3 bis 5 Wörtern unter deine Frage am Rand. Frage und Kurzantwort sind deine Lernkarte.</li></ol><label>Deine Erklärung<textarea data-f="erkl">${esc(d.erkl||'')}</textarea></label>
 <p style="margin:8px 0 4px"><b>Wie sicher bist du?</b></p>
 <div class="row">${[['sicher','sicher'],['etwas','etwas unsicher'],['sehr','sehr unsicher']].map(([k,t])=>`<button class="ghost chip" data-sicher="${k}" aria-pressed="${d.sicher===k}">${t}</button>`).join('')}</div>
 ${d.sicher&&d.sicher!=='sicher'?reflHelp(a,d):''}
@@ -265,7 +265,7 @@ function reflHelp(a,d){
  const lvl=d.hl||0;
  let h=`<div class="help"><b>Hilfe beim Prüfen</b> – nimm nur so viel, wie du brauchst.<div class="row" style="margin-top:8px">`;
  h+=`<button class="ghost chip" data-hl="1" aria-pressed="${lvl>=1}">Tipp 1: Prüffragen</button><button class="ghost chip" data-hl="2" aria-pressed="${lvl>=2}">Tipp 2: Schlüsselbegriffe</button><button class="ghost chip" data-hl="3" aria-pressed="${lvl>=3}">Tipp 3: Musterantwort</button></div>`;
- if(lvl>=1)h+=`<p><b>Prüffragen:</b> Beantwortet deine Antwort wirklich deine Frage? Steht sie in diesem Abschnitt oder in einem anderen? Deck den Text ab und sag die Antwort halblaut. Wo stockst du? Dort liest du noch einmal nach.</p>`;
+ if(lvl>=1)h+=`<p><b>Prüffragen:</b></p><ul><li>Beantwortet deine Antwort wirklich deine Frage?</li><li>Steht sie in diesem Abschnitt oder in einem anderen?</li><li>Deck den Text ab und sag die Antwort halblaut. Wo stockst du? Dort liest du noch einmal nach.</li></ul>`;
  if(lvl>=2)h+=`<p><b>Darauf kommt es in diesem Abschnitt an.</b> Hake ab, was du markiert oder erklärt hast:</p>`+a.k.map((k,i)=>`<label class="ck"><input type="checkbox" data-kk="${i}"${(d.kk||[])[i]?' checked':''}> ${esc(k[0])}</label>`).join('');
  if(lvl>=3)h+=`<p><b>Musterantwort:</b> ${esc(a.m)}</p><p class="mut">Vergleiche: Was fehlt bei dir? Ergänze es in Schritt 6.</p>`;
  if(d.sicher==='sehr')h+=`<div style="margin-top:12px"><b>Foto-Vergleich:</b> Leg dein Foto neben die Schlüsselbegriffe. Hast du die wichtigen Stellen markiert? Hast du zu viel markiert? ${PHOTO[a.n]?'Hier ist dein Foto aus Schritt 4.':'Wähle ein Foto deiner markierten Textstelle.'} Das Foto bleibt nur auf diesem Gerät.<div class="row" style="margin-top:8px"><label class="filebtn">📷 ${PHOTO[a.n]?'Anderes Foto wählen':'Foto wählen'}<input type="file" accept="image/*" data-photo="1"></label></div><div class="photo" id="ph${a.n}" hidden><img alt="Dein Foto der markierten Textstelle"><div><b>Hast du das markiert?</b>`+(lvl>=2?'<p class="mut">Hake oben bei Tipp 2 ab, was du auf dem Foto markiert siehst.</p>':a.k.map((k,i)=>`<label class="ck"><input type="checkbox" data-kk="${i}"${(d.kk||[])[i]?' checked':''}> ${esc(k[0])}</label>`).join(''))+`<p class="mut">Markiert sind höchstens ein paar Wörter pro Punkt? Dann ist es genau richtig.</p></div></div></div>`;

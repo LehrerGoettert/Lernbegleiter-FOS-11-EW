@@ -111,9 +111,9 @@ textarea,textarea.hand{min-height:130px;line-height:1.6}input[type=text]{min-hei
 </div></details>
 <section id="v-pass">
 <h2>Strategie-Pass</h2>
-<div class="card" style="border-left:4px solid #7FA7C9"><b>Worum geht es?</b> Auch in dieser Reihe lernst du nicht nur Stoff, sondern steuerst dein Lernen immer selbstständiger: <b>planen</b> (Was will ich können, wie gehe ich vor?), <b>überwachen</b> (Klappt meine Technik gerade?) und <b>bewerten</b> (Was hat geklappt, was mache ich nächstes Mal anders?). Hier schätzt du ein, wie gut du eine Lerntechnik schon kannst. Die Hilfen werden über die Reihen weniger, bis du die Techniken allein nutzt.</div>
+<div class="card" style="border-left:4px solid #7FA7C9"><b>Worum geht es?</b> Auch in dieser Reihe lernst du nicht nur Stoff, sondern steuerst dein Lernen immer selbstständiger: <ul style="margin:6px 0;padding-left:22px"><li><b>Planen:</b> Was will ich können? Wie gehe ich vor?</li><li><b>Überwachen:</b> Klappt meine Technik gerade?</li><li><b>Bewerten:</b> Was hat geklappt? Was mache ich nächstes Mal anders?</li></ul>Hier schätzt du ein, wie gut du eine Lerntechnik schon kannst. Die Hilfen werden über die Reihen weniger, bis du die Techniken allein nutzt.</div>
 <div class="card">
-<div class="row"><label style="flex:1">Doppelstunde<select id="pDs"></select></label><label style="flex:1">Technik<select id="pT"></select></label></div>
+<div class="row"><label style="flex:1">Stunde<select id="pDs"></select></label><label style="flex:1">Technik<select id="pT"></select></label></div>
 <div class="flash" id="pWhy" style="display:block"></div>
 <h3>Einschätzungstabelle – tippe für jedes Kriterium die Stufe an, die erfüllt ist</h3>
 <div class="scroll"><table id="rub"></table></div>
@@ -134,7 +134,7 @@ textarea,textarea.hand{min-height:130px;line-height:1.6}input[type=text]{min-hei
 <p class="mut">Rot = große Lücken, zuerst lernen · Gelb = geht so, üben · Grün = kann ich, kurz wiederholen. Grün erst, wenn du die Nummer ohne Heft erklären kannst.</p>
 <div class="row" style="margin-bottom:12px"><div class="seg" id="secs"></div></div>
 <div class="card" id="itemlist"></div>
-<div class="card"><h3 style="margin-top:0">Eigene Nummer ergänzen</h3><div class="row"><input id="ownT" placeholder="Ich kann …" style="flex:1"><button id="ownAdd">Hinzufügen</button></div><p class="mut">Ab der 5. Doppelstunde formulierst du eigene Nummern, wenn du eine Lücke entdeckst, die keine Nummer hat.</p></div>
+<div class="card"><h3 style="margin-top:0">Eigene Nummer ergänzen</h3><div class="row"><input id="ownT" placeholder="Ich kann …" style="flex:1"><button id="ownAdd">Hinzufügen</button></div><p class="mut">Hier formulierst du eigene Nummern, wenn du eine Lücke entdeckst, die keine Nummer hat.</p></div>
 </section>
 
 <section id="v-abruf">
@@ -149,7 +149,7 @@ textarea,textarea.hand{min-height:130px;line-height:1.6}input[type=text]{min-hei
 <h2>Erklären</h2>
 <div class="card">
 <label>Begriff<select id="eT"></select></label>
-<p class="mut"><b>Warum?</b> Beim Erklären merkst du, ob du etwas wirklich verstanden hast oder es nur wiedererkennst.<br>Schreib eine Erklärung mit drei Teilen: Was bedeutet der Begriff? Ein eigenes Beispiel. Womit hängt er zusammen?</p>
+<p class="mut"><b>Warum?</b> Beim Erklären merkst du, ob du etwas wirklich verstanden hast oder es nur wiedererkennst.</p><p style="margin-bottom:0">Schreib eine Erklärung mit drei Teilen:</p><ol style="margin:4px 0 12px;padding-left:22px"><li>Was bedeutet der Begriff?</li><li>Nenne ein eigenes Beispiel.</li><li>Womit hängt der Begriff zusammen?</li></ol>
 <textarea id="eTx" placeholder="Meine Erklärung …"></textarea>
 <h3>Selbstcheck</h3>
 <div id="eChk"></div>
@@ -213,7 +213,9 @@ function drawItems(){const list=sec==='X'?S.own.map((t,i)=>['X'+(i+1),t]):D.item
 $('itemlist').onclick=e=>{const b=e.target.closest('.dot');if(!b)return;const a=S.a[b.dataset.nr]||['',''];a[+b.dataset.w]=a[+b.dataset.w]===b.dataset.c?'':b.dataset.c;S.a[b.dataset.nr]=a;save();drawItems()};
 $('ownAdd').onclick=()=>{const t=$('ownT').value.trim();if(!t)return;S.own.push(t);$('ownT').value='';save();sec='X';drawSecs();drawItems()};
 // Pass
-$('pDs').innerHTML=DS.map(d=>`<option>${d}</option>`).join('');
+/* Gespeicherte Einträge behalten ihren alten Wert, angezeigt wird „Stunde“ */
+function STD(d){return String(d??'').replace('Doppelstunde','Stunde der Reihe')}
+$('pDs').innerHTML=DS.map(d=>`<option value="${d}">${STD(d)}</option>`).join('');
 $('pT').innerHTML=Object.entries(D.rub).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('');
 $('pDs').onchange=()=>{const t=(PASS.find(x=>x[0]===$('pDs').value)||[])[1];if(t){$('pT').value=t;drawRub()}};
 let pick={};
@@ -237,10 +239,10 @@ $('pSave').onclick=()=>{const s=stufe();if(!s){$('pMsg').textContent='Bitte alle
  S.p.push({d:new Date().toLocaleDateString('de-DE'),ds:$('pDs').value,t:$('pT').value,s,b,pa:$('pPar').value,nx:$('pNext').value.trim()});save();
  $('pBel').value='';$('pNext').value='';$('pPar').value='';$('pMsg').textContent='Gespeichert.';drawRub();drawPass()};
 function drawPass(){
- $('stamps').innerHTML=Object.keys(D.rub).map(t=>`<div><b>${esc(D.rub[t].name)}</b></div><div class="st">${S.p.filter(e=>e.t===t).map(e=>`<span class="stamp ${e.s.toLowerCase()}" title="${esc(e.ds)}">${STU[e.s]}</span>`).join('')||'<span class="mut">noch kein Eintrag</span>'}</div>`).join('');
+ $('stamps').innerHTML=Object.keys(D.rub).map(t=>`<div><b>${esc(D.rub[t].name)}</b></div><div class="st">${S.p.filter(e=>e.t===t).map(e=>`<span class="stamp ${e.s.toLowerCase()}" title="${esc(STD(e.ds))}">${STU[e.s]}</span>`).join('')||'<span class="mut">noch kein Eintrag</span>'}</div>`).join('');
  const v={E:0,S:1,P:2};const withP=S.p.filter(e=>e.pa);const last2=withP.slice(-2);
  $('calib').innerHTML=last2.length===2&&last2.every(e=>v[e.s]>v[e.pa])?'<div class="flash warn">Du hast dich zweimal hintereinander höher eingeschätzt als deine Partnerin oder dein Partner. Wähle für die nächste Stunde ein Kriterium aus und achte gezielt darauf.</div>':'';
- $('plist').innerHTML='<tr><th>Datum</th><th>Stunde</th><th>Technik</th><th>Ich</th><th>Partner</th><th>Beleg</th><th>Nächster Schritt</th></tr>'+(S.p.map(e=>`<tr><td>${esc(e.d)}</td><td>${esc(e.ds)}</td><td>${esc((D.rub[e.t]||{}).name||e.t)}</td><td>${esc(STU[e.s]||e.s)}</td><td>${esc(STU[e.pa]||'–')}</td><td>${esc(e.b)}</td><td>${esc(e.nx)}</td></tr>`).join('')||'<tr><td colspan="7" class="mut">Noch keine Einträge.</td></tr>')}
+ $('plist').innerHTML='<tr><th>Datum</th><th>Stunde</th><th>Technik</th><th>Ich</th><th>Partner</th><th>Beleg</th><th>Nächster Schritt</th></tr>'+(S.p.map(e=>`<tr><td>${esc(e.d)}</td><td>${esc(STD(e.ds))}</td><td>${esc((D.rub[e.t]||{}).name||e.t)}</td><td>${esc(STU[e.s]||e.s)}</td><td>${esc(STU[e.pa]||'–')}</td><td>${esc(e.b)}</td><td>${esc(e.nx)}</td></tr>`).join('')||'<tr><td colspan="7" class="mut">Noch keine Einträge.</td></tr>')}
 // Abruf
 let qsec=RH,cur=null,shown=false;
 const QS={E:'Erziehung',alle:'Alle drei Reihen gemischt'};

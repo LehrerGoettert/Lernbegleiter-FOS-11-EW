@@ -336,7 +336,9 @@ function drawGo(){const g=document.getElementById('go'),ph=phase();g.hidden=ph==
  const kiOn=KI.enabled();
  g.innerHTML=`<div class="row"><button id="eval">${kiOn?'Fertig: Rückmeldung von Claude ansehen':'Fertig: Rückmeldung ansehen'}</button></div><p class="mut" id="goMsg" style="margin-bottom:0">${ph==='quiz'?'Danach siehst du zu jeder Frage die Lösung. Was noch nicht sitzt, fragt dich die Seite gleich noch einmal.':'Danach siehst du, was jetzt sitzt.'}</p>`}
 
-function fr(t){const L=String(t).split('\n');return `<p style="margin:6px 0"><b>${esc(L[0])}</b></p>`+(L.length>1?`<ul class="fl${L.slice(1).every(x=>/^[a-z]\) /.test(x))?' abc':''}">${L.slice(1).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'')}
+/* Jede Frage und jeder Arbeitsauftrag in einer eigenen Zeile */
+const ZEILEN=t=>esc(t).replace(/([a-zäöüß0-9)][.?]) (?=[A-ZÄÖÜ])/g,'$1<br>');
+function fr(t){const L=String(t).split('\n');return `<p style="margin:6px 0;line-height:1.7"><b>${ZEILEN(L[0])}</b></p>`+(L.length>1?`<ul class="fl${L.slice(1).every(x=>/^[a-z]\) /.test(x))?' abc':''}">${L.slice(1).map(x=>`<li>${ZEILEN(x)}</li>`).join('')}</ul>`:'')}
 /* „Weiß ich nicht“ zählt als leer, sonst findet der Wortvergleich darin zufällig etwas */
 const LEER=/^ (?:(?:das |es )?(?:weiss|wei) (?:ich )?(?:es |das )?(?:leider |gerade )?(?:nicht|nix)(?: mehr| genau| so| leider)*|ich weiss (?:es |das )?(?:leider )?(?:nicht|nix)(?: mehr| genau)*|(?:(?:da |dazu |hier )?(?:ich habe |habe ich |hab ich |hab |habe )?)kein(?:e|en)? (?:ahnung|plan|idee)(?: mehr| dazu)?|(?:da |dazu |mir )?faellt mir (?:leider |gerade )?nichts ein|(?:das )?(?:haben|hatten) wir (?:noch )?nicht(?: gemacht| gelernt| gehabt)?|(?:das )?habe? ich vergessen) $/;
 function clean(q,a){if(q.typ!=='text')return a;return a.map((x,i)=>{if(LEER.test(norm(x)))return '';const w=norm(x).split(' ').filter(Boolean);if(w.length<3)return x;const ref=' '+norm(q.frage+' '+((q.felder||[])[i]||''))+' ';return w.every(v=>ref.includes(' '+v+' '))?'':x})}
