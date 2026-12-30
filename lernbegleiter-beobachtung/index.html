@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lernbegleiter Beobachtung</title>
-<meta name="claude:search" content="Lernbegleiter für die Reihe Beobachtung in Erziehungswissenschaften (FOS 11): Ampel zu den Nummern, Strategie-Pass mit Einschätzungstabellen, Abruf-Training, Erklären und Abgabe-Code für die Lehrkraft.">
+<title>Abruf-Training Beobachtung</title>
+<meta name="claude:search" content="Abruf-Training für die Reihe Beobachtung in Erziehungswissenschaften (FOS 11): Fragen aus dem Kopf beantworten und Begriffe erklären">
 <style>
 /* VOICE: ruhig, schulisch, ermutigend, klar
    IDEA: ein Strategie-Pass wie ein Ausweisheft mit Stempeln
@@ -79,18 +79,18 @@ textarea,textarea.hand{min-height:130px;line-height:1.6}input[type=text]{min-hei
 </head>
 <body>
 <header>
-<h1>Lernbegleiter Beobachtung</h1>
+<h1>Abruf-Training Beobachtung</h1>
 <div>FOS 11 · Erziehungswissenschaften</div>
 <div class="who"><label for="nm">Dein Name</label><input id="nm" autocomplete="off" placeholder="Vorname N."></div>
 <nav id="nav">
-<a href="#ampel">Lernbegleiter</a><a href="#pass">Strategie-Pass</a><a href="#abruf">Abruf-Training</a><a href="#erklaeren">Erklären</a><a href="#abgabe">Abgabe</a><a href="#lehrkraft">Lehrkraft</a><a href="https://lehrergoettert.github.io/Lernbegleiter-FOS-11-EW/text14/">Text 14 üben ↗</a>
+<a href="#abruf">Abruf-Training</a><a href="#erklaeren">Erklären</a><a href="https://lehrergoettert.github.io/Lernbegleiter-FOS-11-EW/text14/">Text 14 üben ↗</a>
 </nav>
 </header>
 <main>
 <div id="wahl">
 <h2>Wie willst du arbeiten?</h2>
 <div class="wahl2">
-<div class="card"><h3 style="margin-top:0">Ohne Claude, für alle</h3><p>Du nutzt alle Teile des Lernbegleiters. Beim Erklären prüfst du dich mit Selbstcheck und Musterantwort. Alles bleibt auf deinem Gerät.</p><button id="wOhne">Ohne Claude starten</button></div>
+<div class="card"><h3 style="margin-top:0">Ohne Claude, für alle</h3><p>Du übst mit allen Fragen und Begriffen. Beim Erklären prüfst du dich mit Selbstcheck und Musterantwort. Alles bleibt auf deinem Gerät.</p><button id="wOhne">Ohne Claude starten</button></div>
 <div class="card"><h3 style="margin-top:0">Mit Claude, ab 18, freiwillig</h3><p>Beim Erklären kann zusätzlich die KI Claude deine Erklärung lesen und dir eine Rückmeldung geben. Alles andere ist gleich.</p><label class="ok18"><input type="checkbox" id="w18"><span>Ich bin mindestens 18 Jahre alt, habe ein eigenes Konto bei claude.ai und bin einverstanden, dass Claude meine Erklärungen liest.</span></label><a class="btn aus" id="wMit" aria-disabled="true" tabindex="-1" href="https://claude.ai/artifact/6nMzG1eeka98V2JsDgB3fT" rel="noopener">Mit Claude öffnen</a></div>
 </div>
 <p class="mut">Bleib am besten bei einer Fassung. Deine Einträge wandern nicht von der einen in die andere.</p>
@@ -175,6 +175,7 @@ textarea,textarea.hand{min-height:130px;line-height:1.6}input[type=text]{min-hei
 </section>
 <p class="mut" id="wZeile" style="text-align:center;margin-top:24px" hidden>Du arbeitest ohne Claude. <button class="ghost" id="wNeu">Auswahl ändern</button></p>
 <p class="mut" style="text-align:center;margin-top:24px">Andere Reihen: <a href="https://lehrergoettert.github.io/Lernbegleiter-FOS-11-EW/lernbegleiter-gruppe/">Gruppe</a> · <a href="https://lehrergoettert.github.io/Lernbegleiter-FOS-11-EW/lernbegleiter-erziehung/">Erziehung</a></p>
+<p class="mut" style="text-align:center">Deine Ampel und dein Strategie-Pass stehen in OneNote. Frühere Einträge auf dieser Seite: <a href="#ampel">Ampel</a> · <a href="#pass">Pass</a> · <a href="#abgabe">Code</a></p>
 </main>
 <script>
 {
@@ -190,10 +191,10 @@ const $=id=>document.getElementById(id);
 $('nm').value=S.n;$('nm').oninput=e=>{S.n=e.target.value.trim();save()};
 // routing
 const views=['ampel','pass','abruf','erklaeren','abgabe','lehrkraft'];
-function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'ampel';
+function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'abruf';
  views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
- if(v==='pass')drawPass();if(v==='abruf')drawQ();}
+ document.querySelector('.who').style.display=['ampel','pass','abgabe'].includes(v)?'':'none';if(v==='pass')drawPass();if(v==='abruf')drawQ();}
 window.addEventListener('hashchange',route);
 // Auswahl am Anfang: ohne oder mit Claude (nicht auf claude.ai und nicht in der Lehrkraft-Ansicht)
 {const W='lernbegleiter-wahl',aufClaude=!!window.claude||/claude/.test(location.hostname);let w=null;try{w=localStorage.getItem(W)}catch(e){}
@@ -257,7 +258,7 @@ function drawQ(){if(cur===null){cur=next();shown=false}const q=D.q[cur];
  $('qcard').innerHTML=`<span class="tag">${esc(q.nr)}</span><p class="big">${esc(q.q)}</p><label>Meine Antwort aus dem Kopf<textarea id="qa"></textarea></label><div class="row" style="margin-top:10px">${shown?'':'<button id="qs">Lösung zeigen</button>'}</div>`+(shown?`<div class="flash"><b>Lösung:</b> ${esc(q.a)}</div><p>Wie gut wusstest du es?</p><div class="row"><button data-k="0">gewusst</button><button class="ghost" data-k="1">teilweise</button><button class="ghost" data-k="2">nicht gewusst</button></div>`:'');
  const r=Object.values(S.r);const t=r.reduce((a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],[0,0,0]);
  const weak={};Object.entries(S.r).forEach(([i,v])=>{if(v[2]>v[0]&&D.q[i])weak[D.q[i].nr]=1});
- $('qstat').innerHTML=`<b>Bisher:</b> ${t[0]} gewusst · ${t[1]} teilweise · ${t[2]} nicht gewusst`+(Object.keys(weak).length?`<p>Diese Nummern sollten im Lernbegleiter rot oder gelb sein: <b>${Object.keys(weak).map(esc).join(', ')}</b></p>`:'')}
+ $('qstat').innerHTML=`<b>Bisher:</b> ${t[0]} gewusst · ${t[1]} teilweise · ${t[2]} nicht gewusst`+(Object.keys(weak).length?`<p>Diese Nummern sollten in deinem Lernbegleiter in OneNote rot oder gelb sein: <b>${Object.keys(weak).map(esc).join(', ')}</b></p>`:'')}
 $('qcard').onclick=e=>{if(e.target.id==='qs'){const a=$('qa').value;shown=true;drawQ();$('qa').value=a;return}
  const b=e.target.closest('button[data-k]');if(!b)return;const r=S.r[cur]||[0,0,0];r[+b.dataset.k]++;S.r[cur]=r;save();cur=null;drawQ()};
 // Erklären
