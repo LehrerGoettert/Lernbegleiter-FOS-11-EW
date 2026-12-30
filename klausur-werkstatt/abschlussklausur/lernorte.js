@@ -12,16 +12,16 @@ const LERNORTE = (() => {
   return {
     // Wahrnehmung und Beobachtung
     "w-prozess": {name: "Wie Wahrnehmung funktioniert", orte: [on("Wahrnehmung", "06 Text 1: Wie Wahrnehmung funktioniert")]},
-    "w-effekte": {name: "Wahrnehmungsfehler erkennen und erklären", orte: [on("Wahrnehmung", "22 Fehler-Detektive: Acht Fälle"), kw("Wahrnehmung und Beobachtung", "Theorie")]},
-    "w-schutz": {name: "Sich vor Wahrnehmungsfehlern schützen", orte: [on("Wahrnehmung", "23 Mein Schutzplan gegen Wahrnehmungsfehler")]},
+    "w-effekte": {name: "Wahrnehmungsfehler erkennen und erklären", orte: [on("Wahrnehmung", "25 Fehler-Detektive: Acht Fälle"), kw("Wahrnehmung und Beobachtung", "Theorie")]},
+    "w-schutz": {name: "Sich vor Wahrnehmungsfehlern schützen", orte: [on("Wahrnehmung", "26 Mein Schutzplan gegen Wahrnehmungsfehler")]},
     "w-beobachten": {name: "Beschreibung, Deutung und Bewertung trennen", orte: [on("Beobachtung", "06 Übung 1: Aussagen über Mia (Material 15)", "05 Text 14: Beobachtung (Grundlagentext)"), seite("„Abruf-Quiz: Beobachtung“", "abruf-beobachtung")]},
     "w-planen": {name: "Eine Beobachtung planen", orte: [on("Beobachtung", "05 Text 14: Beobachtung (Grundlagentext)"), seite("„Lesen mit Fragen: Text 14“", "text14")]},
     // Bindung
     "b-kreislauf": {name: "Bindungskreislauf nach Bowlby", orte: [on("Bindung", "14 Text 2: Der Bindungskreislauf (nach Bowlby)", "15 Bindungskreislauf zum Beschriften"), kw("Bindung", "Theorie")]},
     "b-feinfuehlig": {name: "Feinfühligkeit nach Ainsworth", orte: [on("Bindung", "19 Text 3: Feinfühligkeit"), kw("Bindung", "Theorie")]},
-    "b-typen": {name: "Bindungstypen und warum wir keine Diagnose stellen", orte: [on("Bindung", "23 Text 4: Die vier Bindungstypen – und warum wir keine Diagnose stellen")]},
-    "b-einfluss": {name: "Eingewöhnung", orte: [on("Bindung", "33 Text 6: Eingewöhnung nach dem Berliner Modell", "34 Salims zwei Eingewöhnungen")]},
-    "b-grenzen": {name: "Nähe, Distanz und Schutz", orte: [on("Bindung", "37 Text 7: Nähe, Distanz und Schutz", "36 Ampelkarten: Max und Lena")]},
+    "b-typen": {name: "Bindungstypen und warum wir keine Diagnose stellen", orte: [on("Bindung", "24 Text 4: Die vier Bindungstypen – und warum wir keine Diagnose stellen")]},
+    "b-einfluss": {name: "Eingewöhnung", orte: [on("Bindung", "34 Text 6: Eingewöhnung nach dem Berliner Modell", "35 Salims zwei Eingewöhnungen")]},
+    "b-grenzen": {name: "Nähe, Distanz und Schutz", orte: [on("Bindung", "38 Text 7: Nähe, Distanz und Schutz", "37 Ampelkarten: Max und Lena")]},
     // Resilienz
     "r-risiko": {name: "Risikofaktoren und Verletzlichkeit", orte: [on("Resilienz", "10 Text 2: Vulnerabilität, Stressoren, Risiko"), kw("Resilienz", "Theorie")]},
     "r-schutz": {name: "Schutzfaktoren und Resilienzfaktoren", orte: [on("Resilienz", "15 Text 3: Schutzfaktoren und Resilienzfaktoren", "16 Erklär-Runde: Was schützt Felix?"), kw("Resilienz", "Theorie")]},
@@ -39,8 +39,8 @@ const LERNORTE = (() => {
     "g-rang": {name: "Rangdynamik nach Schindler", orte: [on("Gruppe", "17 Text 3: Gruppendruck und Rangdynamik", "18 Fallanalyse: Die Fußball-AG"), seite("„Abschluss-Quiz: Gruppe“", "quiz-gruppe-abschluss")]},
     "g-druck": {name: "Gruppendruck", orte: [on("Gruppe", "17 Text 3: Gruppendruck und Rangdynamik"), seite("„Abschluss-Quiz: Gruppe“", "quiz-gruppe-abschluss")]},
     // Erziehung
-    "e-ziele": {name: "Erziehungsziele und Mündigkeit", orte: [on("Erziehung", "19 Text 2: Wozu erziehen wir?"), seite("„Abruf-Quiz: Erziehung 2“", "abruf-erziehung-2")]},
-    "e-stile": {name: "Erziehungsstile nach Lewin", orte: [on("Erziehung", "23 Text 3: Erziehungsstile"), seite("„Abruf-Quiz: Erziehung 2“", "abruf-erziehung-2")]},
+    "e-ziele": {name: "Erziehungsziele und Mündigkeit", orte: [on("Erziehung", "20 Text 2: Wozu erziehen wir?"), seite("„Abruf-Quiz: Erziehung 2“", "abruf-erziehung-2")]},
+    "e-stile": {name: "Erziehungsstile nach Lewin", orte: [on("Erziehung", "25 Text 3: Erziehungsstile"), seite("„Abruf-Quiz: Erziehung 2“", "abruf-erziehung-2")]},
     "e-saeulen": {name: "Säulen der Erziehung nach Tschöpe-Scheffler", orte: [kw("Erziehung", "Theorie"), seite("„Abruf-Quiz: Erziehung 3“", "abruf-erziehung-3")]},
     // Können in der Klausur
     "k-aufgabe1": {name: "Einen Fall zusammenfassen", orte: [kw("", "Aufgabe 1")]},
