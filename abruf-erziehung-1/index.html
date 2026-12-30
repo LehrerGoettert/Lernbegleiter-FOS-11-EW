@@ -181,7 +181,7 @@ const Q=[
   return r}},
 {n:2,nr:'E1',q:'Text 1, Abschnitt 3',max:3,typ:'wahl',
  frage:'Was ist das? Ordne jede Situation zu.',
- items:[['Ein Werbespot im Kinderfernsehen bringt Kinder dazu, bei den Eltern um ein Spielzeug zu betteln.','Manipulation'],['Ein Kind übernimmt das Fluchen seines Vaters, obwohl der das gar nicht will.','funktionale Erziehung'],['Ein Kind bekommt jedes Mal ein Gummibärchen, wenn es beim Klingeln aufsteht. Erklärt wird nie etwas.','Dressur']],opts:['Manipulation','funktionale Erziehung','Dressur','Sozialisation'],
+ items:[['Ein Werbespot im Kinderfernsehen bringt Kinder dazu, bei den Eltern um ein Spielzeug zu betteln.','Manipulation'],['Ein Kind übernimmt das Fluchen seines Vaters, obwohl der das gar nicht will.','funktionale Erziehung'],['Ein Kind bekommt jedes Mal ein Gummibärchen, wenn es beim Klingeln aufsteht. Erklärt wird nie etwas.','Dressur']],opts:['Manipulation','funktionale Erziehung','Dressur','intentionale Erziehung'],
  loesung:'1. Manipulation (verdeckt, nützt vor allem dem Hersteller) · 2. funktionale Erziehung (unbeabsichtigte Wirkung eines Erwachsenen) · 3. Dressur (Verhalten antrainiert, ohne Einsicht).',
  grade(a){const r=new R(this);this.items.forEach(([s,k],i)=>r.c(a[i]===k,1,`${i+1}. ${k}: richtig.`,a[i]?`${i+1}. ${kz(s)} ist ${k}, nicht ${a[i]}.`:`${i+1}. Nicht zugeordnet. Es ist ${k}.`));return r}},
 {n:3,nr:'E1',q:'Text 1, Abschnitt 3',max:2,typ:'text',satz:[0, 4],warum:["Ohne Fachbegriff bleibt deine Erklärung Alltagssprache.", "Wer einen Begriff nur nennt, zeigt noch nicht, dass er ihn verstanden hat."],
